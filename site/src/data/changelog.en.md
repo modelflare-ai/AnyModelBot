@@ -4,6 +4,18 @@
 
 This covers changes you'll notice in the app. For older versions, see the [GitHub releases](https://github.com/modelflare-ai/AnyModelBot/releases).
 
+## 0.1.51 - 2026-12-02
+
+### New
+
+- **Read PDF, Word, Excel and PowerPoint; create Excel and Word files:** drag a PDF, Word (.docx), Excel (.xlsx) or PowerPoint (.pptx) file into web chat, up to 30 MiB each, and the bot reads its text: PDFs page by page, Word with headings, lists and tables, Excel sheet by sheet, PowerPoint with speaker notes. In agent mode the bot keeps reading long documents and can also read documents sent from chat apps. Bots can also put data into Excel spreadsheets and write content as Word documents. Old .doc / .xls / .ppt files, files with an open password and scans without text can't be read, and you're told why when you add them.
+- **Fallback model when the main one fails:** in agent mode, when the main model is temporarily unavailable (server errors, no available route, rate limits or no response for minutes) and still fails after the automatic retries, the rest of the turn uses a fallback model and the reply says so first; the next message tries the main model again. Problems such as low balance or an invalid key don't trigger a switch. You can turn it off or choose the fallback model in the bot's settings.
+
+### Improvements and fixes
+
+- **Retired models are replaced automatically:** if the model saved for a bot or chat no longer exists on the current service (retired or renamed), it's replaced before the message is sent with the newest model of the same family, or with the default model when there's none, and the reply mentions it. Scheduled rules check before they run. Web chat warns above the message box and lets you pick another model.
+- **The × on notices works on Windows:** notices at the top of the window (such as the one after switching keys) are no longer covered by the window's minimize and close buttons.
+
 ## 0.1.50 - 2026-12-01
 
 ### New

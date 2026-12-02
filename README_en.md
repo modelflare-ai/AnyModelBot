@@ -61,7 +61,7 @@ Conversations, memory, files, and API keys stay on your device. Models can come 
 
 Ready to use after install: background tasks, scheduled rules, and items waiting for your OK are built in.
 
-**0.1.50:** LaTeX formulas and Mermaid diagrams are drawn right in replies, code is highlighted by language, and the skill list and details are easier to read. [Changelog](./CHANGELOG_en.md#0150---2026-12-01)
+**0.1.51:** Web chat reads PDF, Word, Excel and PowerPoint files, and bots can create Excel spreadsheets and Word documents; a fallback model takes over when the main one fails, and replies appear as they're written. [Changelog](./CHANGELOG_en.md#0151---2026-12-02)
 
 📥 [Download](#-download-and-run) · 🌠 [Screenshots](#-screenshots) · 🌟 [Features](#-key-features) · 🆚 [Compare](#-anymodelbot-vs-grok-bot-openai-dots-and-claude-duet) · 🔐 [Privacy](#-how-it-works--privacy)
 
@@ -203,6 +203,7 @@ A bot is more than a chat window: it has a persona, a default model, its own wor
 - **Bots that message each other.** In the app, tell a bot "hand this to B": B works in the background with its own model, permissions and budget and replies when done, and the first bot checks the result before telling you. B asks for approvals in the same chat under its own name, and you can read their conversation any time. Requires signing in to Modelflare, with both bots on Modelflare models.
 - **Search chat history.** Search all messages saved on your device from the sidebar, filter by bot, conversation, channel or date, and jump to the original message. `Ctrl/Cmd+Shift+F` opens global search; `Ctrl/Cmd+F` searches the current chat. Searches do not call a model. Before you type, the search dialog lists recent chats by date.
 - **Work folders and ZIP files.** In the desktop app, choose a folder above the message box and the bot reads and edits the files in place (with Workspace access, changes inside that folder need no approval each time); drag a ZIP into a chat and the bot extracts it safely once you say what to do.
+- **PDF, Word and Excel.** Drag a PDF, Word, Excel or PowerPoint file into a chat and the bot reads its text; it can also deliver results as an Excel spreadsheet or a Word document. Old .doc / .xls / .ppt files and scans can't be read.
 - **Images as generation references.** Signed in to Modelflare, add images to a chat and turn on “Use as image-generation references”: the model selected at the bottom right generates a new image from them. You can also pick an image-generation model and generate from a sentence. When something blocks it, a note above the message box says why.
 - **Import skills from this machine.** The desktop app finds skills that Claude Code, Codex, Cursor and similar tools installed on this computer and, after a review, imports them into My skill library in one go; the library keeps one copy of each skill and every bot decides whether to turn it on.
 - **Formulas and diagrams.** Replies show LaTeX formulas, Mermaid diagrams, highlighted code, callouts and footnotes in place; you can copy a formula's source and enlarge a diagram.

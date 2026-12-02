@@ -11,6 +11,8 @@ import { createRequire } from "node:module";
 import { App } from "../src/app.js";
 import { loadConfig } from "../src/config.js";
 import { mockOpenAI, signIn } from "./helpers.js";
+import { buildDocx } from "../src/documents/docx-write.js";
+import { makePdf } from "./doc-fixtures.js";
 
 const require = createRequire(import.meta.url);
 let chromium: any;
@@ -48,7 +50,7 @@ const pasteImage = (page: any, opts: { w?: number; h?: number; text?: string; fi
   }, { w: opts.w ?? 320, h: opts.h ?? 200, text: opts.text ?? "", fileName: opts.fileName ?? "image.png" });
 
 /** 把几份文件当成系统文件拖进对话主区（phase：只进入不松开 / 松开） */
-const dragFiles = (page: any, files: Array<{ name: string; type?: string; text?: string; bytes?: number }>, phase: "enter" | "drop" | "leave" = "drop", target = "section.chat") =>
+const dragFiles = (page: any, files: Array<{ name: string; type?: string; text?: string; bytes?: number[] }>, phase: "enter" | "drop" | "leave" = "drop", target = "section.chat") =>
   page.evaluate(({ files, phase, target }: any) => {
     const dt = new DataTransfer();
     for (const f of files) dt.items.add(new File([f.bytes ? new Uint8Array(f.bytes) : f.text ?? "x"], f.name, { type: f.type ?? "" }));
@@ -128,10 +130,13 @@ describe.skipIf(!browserAvailable)("消息附件界面", () => {
       await page.evaluate(() => { const dt = new DataTransfer(); dt.setData("text/plain", "abc"); document.querySelector("section.chat")!.dispatchEvent(new DragEvent("dragenter", { dataTransfer: dt, bubbles: true })); });
       expect(await page.locator(".att-drop").count()).toBe(0);
       // 逐项核对（PRD R4）：只有一份不支持的，给它的完整原因；几份都不支持的，汇总名字和原因；文件夹提示用上方的选择文件夹
-      await dragFiles(page, [{ name: "b.pdf", type: "application/pdf", text: "%PDF" }]);
-      await page.waitForFunction(() => document.querySelector(".composer-note")?.textContent === "暂不支持此文件格式，请使用 Markdown、HTML、TXT 或 ZIP");
-      await dragFiles(page, [{ name: "b.pdf", type: "application/pdf", text: "%PDF" }, { name: "c.rar", text: "Rar!" }]);
-      await page.waitForFunction(() => document.querySelector(".composer-note")?.textContent === "未添加：b.pdf（格式不支持）、c.rar（压缩包仅支持 ZIP）");
+      await dragFiles(page, [{ name: "b.exe", type: "application/x-msdownload", text: "MZ" }]);
+      await page.waitForFunction(() => document.querySelector(".composer-note")?.textContent === "暂不支持此文件格式，请使用 PDF、Word、Excel、PowerPoint、Markdown、HTML、TXT 或 ZIP");
+      await dragFiles(page, [{ name: "b.exe", type: "application/x-msdownload", text: "MZ" }, { name: "c.rar", text: "Rar!" }]);
+      await page.waitForFunction(() => document.querySelector(".composer-note")?.textContent === "未添加：b.exe（格式不支持）、c.rar（压缩包仅支持 ZIP）");
+      // 旧版 Office：说清楚要先另存
+      await dragFiles(page, [{ name: "旧合同.doc", type: "application/msword", text: "x" }]);
+      await page.waitForFunction(() => document.querySelector(".composer-note")?.textContent === "请先用 Word、Excel、PowerPoint 或 WPS 另存为 .docx、.xlsx、.pptx 或 PDF 再添加");
       expect(await page.locator(".att-tray .att").count()).toBe(4);
       // 两份文本文件：按顺序加入，文件卡是类型方块 + 文件名 + 类型和大小 + ×
       await dragFiles(page, [{ name: "需求说明.md", text: "# 需求\n正文" }, { name: "页面说明.html", text: "<html><script>window.__ran = 1</script><body>页面</body></html>" }]);
@@ -287,6 +292,43 @@ describe.skipIf(!browserAvailable)("消息附件界面", () => {
       await page.close();
     }
   }, 120_000);
+
+  it("PDF、Word 拖进来读出文字：文件卡显示类型和大小；扫描件这一项给原因；发给模型的是读出的文字", async () => {
+    app.store.createBot({ id: "doc", name: "小文", defaultModel: "gpt-4o-mock" });
+    const page = await browser.newPage({ viewport: { width: 1280, height: 860 }, locale: "zh-CN" });
+    await signIn(page, base);
+    const errors: string[] = [];
+    page.on("pageerror", (e: Error) => errors.push(e.message));
+    await page.addInitScript(() => { try { localStorage.setItem("amb-lang", "zh-CN"); } catch { /* 私密窗口 */ } });
+    try {
+      await page.goto(`${base}/#/chat/doc`);
+      await page.waitForSelector(".composer textarea", { timeout: 15_000 });
+      const docx = [...buildDocx("# 需求说明\n\n首页要能搜索。").data];
+      const pdf = [...makePdf(["合同第一页：甲方乙方"])];
+      const scan = [...makePdf([""])];
+      await dragFiles(page, [{ name: "需求.docx", bytes: docx as any }, { name: "合同.pdf", type: "application/pdf", bytes: pdf as any }]);
+      await page.waitForFunction(() => document.querySelectorAll(".att-tray .att-file.ready[data-kind='document']").length === 2);
+      expect(await page.locator(".att-tray .att-file .att-type").allInnerTexts()).toEqual(["DOCX", "PDF"]);
+      expect(await page.locator(".att-tray .att-file").first().locator(".att-meta").innerText()).toMatch(/^DOCX · [\d.]+ (B|KB|KiB)$/);
+      // 扫描件：这一项失败，说明是扫描件、改发图片
+      await dragFiles(page, [{ name: "扫描.pdf", type: "application/pdf", bytes: scan as any }]);
+      await page.waitForSelector(".att-tray .att-file.failed");
+      expect(await page.locator(".att-tray .att-file.failed .att-meta").innerText()).toBe("这个 PDF 里没有文字（可能是扫描件），请改发图片");
+      await page.locator(".att-tray .att-file.failed .att-x").click();
+      const ta = page.locator(".composer textarea");
+      await ta.fill("对照需求看看合同");
+      const before = llm.calls.length;
+      await page.locator(".composer .send").click();
+      await page.waitForFunction(() => [...document.querySelectorAll(".msg-row.assistant .msg")].some((m) => m.textContent?.includes("收到，我看过了")));
+      expect(llm.calls.length).toBe(before + 1);
+      const sent = String(llm.calls.at(-1)!.messages.at(-1).content);
+      expect(sent).toMatch(/name="需求\.docx" type=Word chars=\d+>>>\n# 需求说明\n首页要能搜索。/);
+      expect(sent).toMatch(/name="合同\.pdf" type=PDF chars=\d+>>>\n--- Page 1 ---\n合同第一页：甲方乙方/);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 60_000);
 
   it("扩展名写错、带尾部数据、.jfif 的图片照常加入；收不了的图片给图片那一句提示，不说成只支持文本", async () => {
     app.store.createBot({ id: "pic", name: "小图", defaultModel: "gpt-4o-mock" });

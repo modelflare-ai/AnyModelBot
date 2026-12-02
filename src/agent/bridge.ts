@@ -32,6 +32,8 @@ export interface BridgeHandlers {
   apps?(body: any, signal: AbortSignal): Promise<unknown>;
   /** amb-zip 插件：zip_list / zip_extract（可能要等用户批准解到别处；signal = 连接断了：工具超时或回合被中止，解压随之停下清理） */
   zip?(body: any, signal: AbortSignal): Promise<unknown>;
+  /** amb-docs 插件：read_document / write_spreadsheet / write_document（写到可写目录之外要等用户批准；signal = 连接断了） */
+  docs?(body: any, signal: AbortSignal): Promise<unknown>;
   /** amb-control 插件：长轮询取宿主的指令（signal = 连接断了）、回报结果 */
   control?: { poll(body: any, signal: AbortSignal): Promise<unknown>; result(body: any): void };
   /** amb-computer-use-gate 插件：电脑操作工具调用前查系统权限（macOS 桌面版） */
@@ -40,6 +42,10 @@ export interface BridgeHandlers {
   compaction?: ServerCompaction;
   /** amb-tasks 插件：task_report（report）、收尾结束（settled）、聊天代理的任务工具（tool）、规则会话的配置（config） */
   tasks?(route: "report" | "settled" | "tool" | "config", body: any): Promise<unknown>;
+  /** amb-stream 插件：模型这一次请求到目前为止的输出（在想、在写、在准备哪个工具，写了的正文），见 LiveOutput */
+  stream?(body: any): void;
+  /** amb-control 插件：模型请求重试后仍然失败，要一个备用模型（{} = 不换），见 AgentHost.modelFallback */
+  fallback?(body: any): Promise<unknown>;
 }
 
 /** 模型代理的一次请求（故障排查的"测试代理"用它判断模型调用这一步） */
@@ -67,6 +73,8 @@ export const BOT_HEADER = "x-amb-bot";
  * - /dsh/search：amb-web-search 插件（web_search 由宿主联网搜索）
  * - /dsh/connections、/dsh/apps：amb-connections 插件（连接应用：现有账号的工具和三个固定的应用工具，凭证只在宿主这边）
  * - /dsh/task-report|task-settled|task-tool|task-config：amb-tasks 插件（后台任务的报告、收尾结束、聊天代理的任务工具、规则会话的配置）
+ * - /dsh/stream：amb-stream 插件（模型正在返回的输出，回合进行中实时显示、看门狗算进展）
+ * - /dsh/fallback：amb-control 插件（模型请求重试后仍然失败：这一轮换哪个备用模型）
  */
 export class AgentBridge {
   readonly token = crypto.randomBytes(24).toString("base64url");
@@ -307,6 +315,13 @@ export class AgentBridge {
       });
       return this.longCall(res, this.h.zip(body, ac.signal));
     }
+    else if (url === "/dsh/docs" && this.h.docs) {
+      const ac = new AbortController();
+      res.on("close", () => {
+        if (!res.writableEnded) ac.abort();
+      });
+      return this.longCall(res, this.h.docs(body, ac.signal));
+    }
     else if (url === "/dsh/control/poll" && this.h.control) {
       const ac = new AbortController();
       res.on("close", () => ac.abort());
@@ -316,6 +331,8 @@ export class AgentBridge {
     else if (url === "/dsh/task-settled" && this.h.tasks) out = await this.h.tasks("settled", body);
     else if (url === "/dsh/task-tool" && this.h.tasks) out = await this.h.tasks("tool", body);
     else if (url === "/dsh/task-config" && this.h.tasks) out = await this.h.tasks("config", body);
+    else if (url === "/dsh/stream" && this.h.stream) out = (this.h.stream(body), { ok: true });
+    else if (url === "/dsh/fallback" && this.h.fallback) out = await this.h.fallback(body);
     else return void res.writeHead(404).end();
     res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(out));
   }

@@ -486,8 +486,14 @@ a.text { display: inline-flex; align-items: center; text-decoration: none; }
 .community-btn:is(:hover, :focus-visible) .brand-ic { color: var(--brand); }
 .account-menu > .danger:is(:hover, :focus-visible):not(:disabled) { background: var(--red-soft); }
 .account-menu > .danger:is(:hover, :focus-visible):not(:disabled) .menu-icon { color: var(--red); }
-/* 切换 Key 后的提示（第 19 项）：主内容顶部一行，只有关闭按钮 */
+/* 切换 Key 后的提示（第 19 项）：主内容顶部一行，只有关闭按钮。
+   它在主区最上面，窗口角上的东西会盖住它：侧栏收起时左上角浮着顶部三个按钮（macOS 还有红绿灯），提示从按钮右边开始；
+   Windows 上主区在角上时，右上角是系统的最小化 / 最大化 / 关闭（点击归系统），提示右边让出按钮，自己的关闭钮不能落到它们底下。
+   这时窗口按钮那一行是提示，下面的页面不再往上伸进角里、也不再给窗口按钮让位（--corner-gap、--main-corner 归零） */
 .key-change-note { flex: none; padding: var(--pane-gap) var(--pane-px) 0; }
+.app.side-off > .main > .key-change-note { padding-left: calc(var(--rail-l) + var(--rail-w) - var(--pane-gap) + var(--space-2)); }
+:root.win-app .main > .key-change-note { padding-right: calc(var(--pane-px) + var(--caption-w) * var(--main-corner, 0)); }
+:root.win-app .main:has(> .key-change-note) > .route-content { --corner-gap: 0px; --main-corner: 0; }
 }
 
 @layer app {

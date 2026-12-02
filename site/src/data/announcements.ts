@@ -52,6 +52,17 @@ export const RELEASE = {
   days: 30,
   /** 各版本的一句话亮点（可选），没有就显示"AnyModelBot {version} 已发布" */
   highlights: {
+    "0.1.51": {
+      "zh": "读 PDF、Word、Excel，出错自动换备用模型",
+      "zh-TW": "讀 PDF、Word、Excel，出錯自動換備用模型",
+      "en": "Reads PDF, Word and Excel; fallback model on errors",
+      "ja": "PDF・Word・Excel を読み取り、エラー時は予備モデルへ",
+      "ko": "PDF·Word·Excel 읽기, 오류 시 예비 모델로 전환",
+      "ru": "Чтение PDF, Word и Excel, резервная модель при сбоях",
+      "es": "Lee PDF, Word y Excel; modelo de respaldo ante errores",
+      "pt": "Lê PDF, Word e Excel; modelo reserva em caso de erro",
+      "tr": "PDF, Word ve Excel okur; hatada yedek model",
+    },
     "0.1.50": {
       "zh": "公式和图表直接显示，技能更好读",
       "zh-TW": "公式和圖表直接顯示，技能更好讀",

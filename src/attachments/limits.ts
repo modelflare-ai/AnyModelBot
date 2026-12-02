@@ -1,5 +1,5 @@
 /**
- * 消息附件（粘贴图片、拖入图片、文本文件和 ZIP 压缩包）的硬上限与格式表。界面经 GET …/attachments/state 读到同一份数字，
+ * 消息附件（粘贴图片、拖入图片、文本文件、PDF / Office 文档和 ZIP 压缩包）的硬上限与格式表。界面经 GET …/attachments/state 读到同一份数字，
  * 前后端按它核算；服务端的核算是准的（绕开界面也过不去）。
  */
 
@@ -14,8 +14,9 @@ export const LIMITS = {
   /** 每条消息最多几个附件、其中几张图片 */
   maxItems: 8,
   maxImages: 4,
-  /** 图片 / 文本单份 10 MiB、ZIP 单份 50 MiB（压缩件的原字节）、原始附件合计 50 MiB */
+  /** 图片 / 文本单份 10 MiB、PDF / Office 文档 30 MiB、ZIP 单份 50 MiB（压缩件的原字节）、原始附件合计 50 MiB */
   maxFileBytes: 10 * MIB,
+  maxDocBytes: 30 * MIB,
   maxZipBytes: 50 * MIB,
   maxTotalBytes: 50 * MIB,
   /** 原图：最长边、总像素 */
@@ -26,6 +27,8 @@ export const LIMITS = {
   /** 文本：单份、单条累计的 Unicode 码点 */
   maxTextChars: 100_000,
   maxTextCharsTotal: 200_000,
+  /** PDF / Office 文档读出的文字每份随消息给多少字（更长的给开头，代理用 read_document 接着读） */
+  docInlineChars: 30_000,
   /** 没有可信的上下文长度资料时的保守预算（tokens） */
   fallbackContextTokens: 8192,
   /** 没发出的副本最长保留、已发的受管副本保留 */
@@ -44,19 +47,23 @@ export const TEXT_TYPES: Readonly<Record<string, string>> = {
 export const IMAGE_TYPES: Readonly<Record<string, string>> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", jfif: "image/jpeg", jpe: "image/jpeg" };
 /** 要先转成 PNG / JPG 的图片 */
 const IMAGE_CONVERT = new Set(["heic", "heif", "avif", "bmp", "tif", "tiff", "svg", "svgz", "ico", "apng", "jxl", "psd"]);
-/** ZIP 只认扩展名 .zip（大小写不限）；.docx / .xlsx / .jar 这类内部也是 ZIP 的照原规则不收 */
+/** ZIP 只认扩展名 .zip（大小写不限）；.docx / .xlsx 按文档收，.jar 这类内部也是 ZIP 的照原规则不收 */
 export const ZIP_EXT = "zip";
 /** 别的压缩格式：提示「压缩包仅支持 ZIP」，不当 ZIP 收 */
 const OTHER_ARCHIVES = new Set(["rar", "7z", "tar", "gz", "tgz", "bz2", "tbz", "tbz2", "xz", "txz", "zst", "lz", "lzma", "cab", "arj", "z", "001"]);
 
+import { DOC_EXTS, LEGACY_EXTS } from "../documents/read.js";
+export { DOC_EXTS, LEGACY_EXTS };
 export type { AttachmentKind } from "../domain/attachments.js";
 import type { AttachmentKind } from "../domain/attachments.js";
 /**
  * 拒绝原因（界面按它选一句提示）：format 不支持的格式 · imageConvert 请转成 PNG/JPG · archive 别的压缩格式（仅支持 ZIP）·
  * empty 空文件 · size 单份或合计超限 · count 数量超限 · unreadable 读不了 · encoding 编码认不出 · content 文字太多 ·
- * context 超出模型上下文 · expired 过期 · agentOff 代理模式关着（ZIP 要靠代理的文件工具处理）· storage 保存空间不足
+ * context 超出模型上下文 · expired 过期 · agentOff 代理模式关着（ZIP 要靠代理的文件工具处理）· storage 保存空间不足 ·
+ * docConvert 旧版 Office / WPS / OpenDocument / iWork 格式（请另存为 .docx / .xlsx / .pptx 或 PDF）· docEncrypted 文档设了打开密码 ·
+ * docNoText PDF 里没有文字（扫描件、图片）
  */
-export type RejectCode = "format" | "imageConvert" | "archive" | "empty" | "size" | "count" | "unreadable" | "encoding" | "content" | "context" | "expired" | "agentOff" | "storage";
+export type RejectCode = "format" | "imageConvert" | "archive" | "empty" | "size" | "count" | "unreadable" | "encoding" | "content" | "context" | "expired" | "agentOff" | "storage" | "docConvert" | "docEncrypted" | "docNoText";
 
 export const extOf = (name: string): string => {
   const base = String(name ?? "").replace(/\\/g, "/").split("/").pop() ?? "";
@@ -73,6 +80,8 @@ export function classify(name: string, mime: string): { kind: AttachmentKind; ex
   const ext = extOf(name);
   const type = String(mime ?? "").toLowerCase().split(";")[0].trim();
   if (ext === ZIP_EXT) return { kind: "zip", ext };
+  if (ext in DOC_EXTS) return /^(image|audio|video|text)\//.test(type) ? { reject: "format" } : { kind: "document", ext };
+  if (LEGACY_EXTS.includes(ext)) return { reject: "docConvert" };
   if (OTHER_ARCHIVES.has(ext) || /\.tar\.[a-z0-9]+$/i.test(String(name ?? ""))) return { reject: "archive" };
   if (ext in IMAGE_TYPES) return type && !type.startsWith("image/") ? { reject: "format" } : { kind: "image", ext };
   if (IMAGE_CONVERT.has(ext)) return { reject: "imageConvert" };
@@ -89,8 +98,8 @@ export function classify(name: string, mime: string): { kind: AttachmentKind; ex
 export interface BatchItem { name: string; mime: string; size: number; }
 export interface Usage { items: number; images: number; bytes: number; }
 
-/** 这一类附件单份最多多少字节：ZIP 50 MiB，其余 10 MiB */
-export const maxBytesOf = (kind: AttachmentKind): number => (kind === "zip" ? LIMITS.maxZipBytes : LIMITS.maxFileBytes);
+/** 这一类附件单份最多多少字节：ZIP 50 MiB，文档 30 MiB，其余 10 MiB */
+export const maxBytesOf = (kind: AttachmentKind): number => (kind === "zip" ? LIMITS.maxZipBytes : kind === "document" ? LIMITS.maxDocBytes : LIMITS.maxFileBytes);
 
 /**
  * 一个批次逐项核对（拖入、粘贴都一样）：按原顺序核算剩余的数量、图片数和合计字节，合格的依次加入、占掉名额；

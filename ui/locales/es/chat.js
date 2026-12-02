@@ -12,6 +12,8 @@ export default {
   },
   toBottom: "Desplazarse al final",
   copyMessage: "Copiar mensaje",
+  modelGone: "El modelo actual “{model}” ya no está en la lista de modelos de este servicio. Puede que se haya retirado o cambiado de nombre.",
+  modelGoneSwitch: "Elegir otro modelo",
   commandsLabel: "Comandos",
   commands: {
     stop: "Detener el mensaje en curso",

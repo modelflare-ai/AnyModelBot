@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { firstUseModel } from "./account/first-model.js";
+import { ModelCheck, chooseFallback } from "./core/model-check.js";
 import { CuPermissions, type CuPermissionHooks } from "./tools/computer-use/permissions.js";
 import { saveConfigFile, type AppConfig, type ReasoningEffort } from "./config.js";
 import { Store, type Bot, type ChannelAccount } from "./store/db.js";
@@ -228,6 +229,8 @@ export class App {
   readonly access: AccessControl;
   /** 后台任务：自己的会话和文件夹，结果经出站队列回到请求它的会话；规则（3d）也由它跑（定时器是 tasks.scheduler） */
   readonly tasks: TaskService;
+  /** 存下的模型不在当前服务的列表里时换掉（core/model-check.ts）；外部端点的列表不一定完整，不核对 */
+  readonly modelCheck: ModelCheck | undefined;
   /** 机器人之间发消息（collab/service.ts） */
   readonly collab: CollabService;
   /** 事件触发的规则的入口：以后用户配置的 workload（事件源）在这里把事件交进来（见 tasks/rule-events.ts） */
@@ -423,6 +426,7 @@ export class App {
         return info && { endpoints: info.endpoints, reasoning: info.reasoning, vision: info.vision };
       },
       effort: () => this.config.llm.reasoningEffort,
+      fallbackModel: (botId, failed) => this.fallbackModelFor(botId, failed),
       // 服务端压缩：价格目录列出压缩端点只是提示，bridge 用之前会探测
       serverCompaction: {
         listed: async (model) => {
@@ -463,7 +467,19 @@ export class App {
       onNotice: (text) => this.notice("warn", text),
     });
     this.attention = new Attention({ store: this.store });
+    this.modelCheck = this.magpie
+      ? new ModelCheck({
+          store: this.store,
+          list: (force) => this.runtime.listModels(force),
+          defaultModel: () => this.config.llm.defaultModel,
+          setDefaultModel: (model) => this.setDefaultModel(model),
+          pick: async (list) => firstUseModel(list, await this.modelInfo().catch(() => ({})), this.account?.knownBalanceUsd()).model,
+          exempt: (model) => this.imageOnlyModel(model),
+        })
+      : undefined;
     this.tasks = new TaskService({
+      // 规则运行前核对一次模型（只用定时规则的人不发消息，下线的模型会让规则天天失败）
+      settleModel: async (botId, conversationId) => void (await this.modelCheck?.settle(botId, conversationId)),
       ruleActor: (conv) => this.agent.turnsInProgress.get(conv.id)?.senderId,
       canManageAllRules: (conv, senderId) => {
         const owner = this.access.owner(conv.account || conv.botId, conv.channel);
@@ -577,6 +593,7 @@ export class App {
         return effort !== "auto" && (await this.infoOf(model))?.reasoning === true ? effort : undefined;
       },
       route: (botId, model) => this.routeModel(botId, model),
+      modelCheck: this.modelCheck,
       access: this.access,
       // Key 可能在 Modelflare 控制台被删了：核对一下，重新签发了就让失败的那条消息再试一次
       recoverKey: () => (this.account?.signedIn ? this.account.repairKeys(15_000) : Promise.resolve(false)),
@@ -591,6 +608,35 @@ export class App {
         run: (plan, out, signal) => this.imageGen!.run(plan, out, signal),
       },
     });
+  }
+
+  /** 主模型重试后仍然失败时这一轮换哪个（规则见 core/model-check.ts chooseFallback）；空串 = 不换 */
+  private async fallbackModelFor(botId: string, failed: string): Promise<string> {
+    const bot = this.store.getBot(botId);
+    if (!bot) return "";
+    const list = await this.runtime.listModels().catch(() => [] as string[]);
+    return chooseFallback({
+      setting: bot.settings.fallback,
+      botDefault: bot.defaultModel,
+      globalDefault: this.config.llm.defaultModel,
+      failed,
+      list,
+      trustSetting: !this.magpie,
+      route: (m) => this.routeModel(botId, m),
+      bare: bareModel,
+      cheap: async () => firstUseModel(list, await this.modelInfo().catch(() => ({})), this.account?.knownBalanceUsd()).model,
+    });
+  }
+
+  /**
+   * 纯图片生成型号（在原选择器里选的，不在对话模型列表里）：模型核对不把它当成下线了。
+   * 只有账号登录才选得到；能力读不到时按名字认，宁可不换
+   */
+  private async imageOnlyModel(model: string): Promise<boolean> {
+    if (!this.capsAccount() || officialOf(model)) return false;
+    const snap = await this.modelCaps.within(3000);
+    if (snap.models.size) return pureImageModel(capsFor(snap, bareModel(model)));
+    return /image|imagen|seedream|seedance|flux|dall-e|recraft|ideogram|midjourney|kling|veo|sora|wan\d/i.test(model);
   }
 
   /** 型号能力绑定的账户摘要：账号登录（不是只填 Key）时才有 */

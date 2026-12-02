@@ -68,6 +68,11 @@ export default {
     utility: "Arka plan görev modeli",
     utilitySub: "Bellek düzenleme, bağlam sorumlusu ve devir notları",
     sameAsChat: "Sohbet modeliyle aynı",
+    fallback: "Ana model çalışmazsa yedek modele geç",
+    fallbackSub: "Ana model yeniden denemelere rağmen hata verirse (sunucu hataları, sınırlar, dakikalarca yanıt yok) turun kalanı yedek modelle sürer",
+    fallbackModel: "Yedek model",
+    fallbackModelSub: "Otomatik: bot varsayılanı → genel varsayılan → düşük maliyetli model",
+    fallbackAuto: "Otomatik",
   },
   budget: {
     name: "Bütçe",

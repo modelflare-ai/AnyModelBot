@@ -403,7 +403,7 @@ export function ErrorNotice({ text, onRetry, onFixKey, onSwitchModel, source = "
  * 专业 Bot 的页面（screens/bot-app.js）另外给：ctl —— 这里填上 { send(text) }，面板里界面上的操作经它发出，和打字一样进对话流
  * （正在回复时不发，返回 false）；starters —— 空对话时代替通用示例的那几句。
  */
-export function ChatScreen({ bot, models, modelsError, reloadModels, defaultModel, infoOpen, onToggleInfo, onWorking, onOpenSettings, onOpenBotSettings, onBotUpdated, pending = 0, serverBusy = false, account, onAccount, initialFocus, onBackToSearch, visible = true, cuBlocked = false, ctl, starters }) {
+export function ChatScreen({ bot, models, modelsError, reloadModels, defaultModel, onDefaultModelStale, infoOpen, onToggleInfo, onWorking, onOpenSettings, onOpenBotSettings, onBotUpdated, pending = 0, serverBusy = false, account, onAccount, initialFocus, onBackToSearch, visible = true, cuBlocked = false, ctl, starters }) {
   const viewId = `${bot.id}:web:console`;
   const ruleActions = useRuleActions(viewId);
   const savedView = useRef(chatView(viewId));
@@ -440,6 +440,8 @@ export function ChatScreen({ bot, models, modelsError, reloadModels, defaultMode
   const attachRef = useRef(null);
   // 处理中又发的消息（并进正在进行的回复）结束后重新读一次历史：存下的顺序是两条用户消息、一条回复
   const reloadAfter = useRef(false);
+  // 这一轮里服务端换掉了已不在列表里的模型：回复结束后重新读对话设置（右下角的模型跟着变）
+  const modelStale = useRef(false);
   // 开始新对话（新建按钮、加号菜单、手动输入 /new）：正在请求；回复进行中手动输入的 /new 排到回复结束后
   const [newBusy, setNewBusy] = useState(false);
   // macOS 桌面版才有系统设置的入口（其他系统不展示）
@@ -522,6 +524,9 @@ export function ChatScreen({ bot, models, modelsError, reloadModels, defaultMode
     });
   }, [fillReq && fillReq.at]);
 
+  // 页面上的机器人默认、全局默认（load 只随机器人重建，读最新的值）
+  const shownDefaults = useRef({});
+  shownDefaults.current = { bot: bot.defaultModel || "", app: defaultModel || "" };
   // ended：刚接着的那条消息结束了 { since, ms }，存下的回复照样显示"用时"（和一直停在这页时一样）
   const load = useCallback(async (ended = undefined) => {
     try {
@@ -529,6 +534,9 @@ export function ChatScreen({ bot, models, modelsError, reloadModels, defaultMode
       if (!mounted.current) return;
       convId.current = d.conversationId || "";
       setConvModel(bot.id, d.model || "");
+      // 服务端换掉了已不在列表里的模型（机器人默认、全局默认）：重新读，右下角跟着变
+      if (d.botModel !== undefined && d.botModel !== shownDefaults.current.bot) onBotUpdated?.();
+      if (d.defaultModel !== undefined && d.defaultModel !== shownDefaults.current.app) onDefaultModelStale?.();
       setCanOpen(!!d.canOpen);
       if (d.aboutMe) setAboutMe(d.aboutMe);
       const list = withDividers(withInstalls(toItems(d.messages || []), d.installs, d.live), d.dividers);
@@ -685,6 +693,9 @@ export function ChatScreen({ bot, models, modelsError, reloadModels, defaultMode
             patchLive(liveId, (it) => ({ ...it, files: addFile(it.files, d) }));
           },
           stopping: () => mounted.current && setStopping(true),
+          done: (d) => {
+            if (d?.modelChanged) modelStale.current = true;
+          },
           error: (d) => {
             finalText = "⚠️ " + (d.message || t("common.error"));
           },
@@ -975,7 +986,10 @@ export function ChatScreen({ bot, models, modelsError, reloadModels, defaultMode
       }
       return isReset && !isError(finalText) ? out.filter((x) => x.id === liveId) : out;
     });
-    if (/^\/model\s+\S/i.test(msg)) load();
+    if (/^\/model\s+\S/i.test(msg) || modelStale.current) {
+      modelStale.current = false;
+      load();
+    }
   };
 
   /**

@@ -68,6 +68,11 @@ export default {
     utility: "背景小任務模型",
     utilitySub: "記憶整理、上下文管家與交接便條",
     sameAsChat: "與對話模型相同",
+    fallback: "主模型無法使用時改用備用模型",
+    fallbackSub: "上游出錯、限流或幾分鐘沒有回應，重試後仍失敗時，這一輪改用備用模型接著做",
+    fallbackModel: "備用模型",
+    fallbackModelSub: "自動：機器人預設 → 全域預設 → 低價模型",
+    fallbackAuto: "自動",
   },
   budget: {
     name: "預算",

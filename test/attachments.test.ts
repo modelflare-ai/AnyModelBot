@@ -13,6 +13,9 @@ import { loadConfig } from "../src/config.js";
 import { mockOpenAI } from "./helpers.js";
 import { LIMITS, classify, normalizedSize, planBatch } from "../src/attachments/limits.js";
 import { cleanRendition, decodeText, sniffImage } from "../src/attachments/sniff.js";
+import { buildDocx } from "../src/documents/docx-write.js";
+import { buildXlsx } from "../src/documents/xlsx-write.js";
+import { encryptedOffice, legacyDoc, makePdf } from "./doc-fixtures.js";
 
 let app: App, llm: Awaited<ReturnType<typeof mockOpenAI>>, root: string, base: string;
 const id = () => crypto.randomBytes(9).toString("base64url");
@@ -94,7 +97,7 @@ beforeAll(async () => {
   llm = await mockOpenAI({ models: ["gpt-4o-mock", "plain-text-model"], reply: () => "好的" });
   app = new App(loadConfig({ dataDir: root, env: { AMB_MAGPIE_BASE_URL: llm.url + "/v1", AMB_MAGPIE_API_KEY: "test-key", AMB_UI_PORT: "0", AMB_AGENT: "off", AMB_WEIXIN_API_BASE: "http://127.0.0.1:9", AMB_DEFAULT_MODEL: "gpt-4o-mock" } }), { printQrToTerminal: false });
   await app.start();
-  for (const b of ["a", "b", "c", "d", "e", "f", "g", "h"]) app.store.createBot({ id: b, name: b, defaultModel: "gpt-4o-mock" });
+  for (const b of ["a", "b", "c", "d", "e", "f", "g", "h", "i"]) app.store.createBot({ id: b, name: b, defaultModel: "gpt-4o-mock" });
   base = app.web!.url.replace(/\/$/, "");
 });
 afterAll(async () => { await app?.stop(); await llm?.close(); fs.rmSync(root, { recursive: true, force: true }); });
@@ -113,8 +116,14 @@ describe("附件的格式与上限（纯函数）", () => {
     // 扩展名不在表里、但系统说它是图片：给图片那一句提示，不说成"请用 Markdown"
     expect(classify("a.jp2", "image/jp2")).toEqual({ reject: "imageConvert" });
     expect(classify("raw.dng", "image/x-adobe-dng")).toEqual({ reject: "imageConvert" });
-    // 内部也是 ZIP 结构的 .docx / .xlsx / .jar / .epub 照原规则不收（只有扩展名是 .zip 才走 ZIP）
-    for (const n of ["a.pdf", "a.docx", "a.xlsx", "a.pptx", "a.odt", "a.jar", "a.apk", "a.epub", "a.exe", "a.msi", "a.dmg", "a.dll", "a.so", "a.lnk", "a.mp4", "a.mp3", "noext"]) expect(classify(n, "")).toEqual({ reject: "format" });
+    // PDF 和新版 Office 文档按文档收（读出文字）；系统说是图片 / 音视频 / 文本的不按文档收
+    for (const n of ["a.pdf", "a.docx", "a.XLSX", "a.pptx", "a.xlsm"]) expect(classify(n, "")).toMatchObject({ kind: "document" });
+    expect(classify("a.pdf", "application/pdf")).toEqual({ kind: "document", ext: "pdf" });
+    expect(classify("a.pdf", "image/png")).toEqual({ reject: "format" });
+    // 旧版 Office、WPS、OpenDocument、iWork：提示先另存成新格式或 PDF
+    for (const n of ["a.doc", "a.xls", "a.ppt", "a.wps", "a.et", "a.odt", "a.rtf", "a.pages", "a.numbers", "a.key"]) expect(classify(n, "")).toEqual({ reject: "docConvert" });
+    // 内部也是 ZIP 结构的 .jar / .epub 照原规则不收（只有扩展名是 .zip 才走 ZIP）
+    for (const n of ["a.jar", "a.apk", "a.epub", "a.exe", "a.msi", "a.dmg", "a.dll", "a.so", "a.lnk", "a.mp4", "a.mp3", "noext"]) expect(classify(n, "")).toEqual({ reject: "format" });
     // ZIP：只认 .zip（大小写不限），不看 MIME；别的压缩格式提示「仅支持 ZIP」
     expect(classify("资料.zip", "")).toEqual({ kind: "zip", ext: "zip" });
     expect(classify("A.ZIP", "application/x-zip-compressed")).toEqual({ kind: "zip", ext: "zip" });
@@ -132,7 +141,10 @@ describe("附件的格式与上限（纯函数）", () => {
     expect(planBatch([f("a.md", LIMITS.maxFileBytes)], { items: 0, images: 0, bytes: 0 })).toEqual([ok("text")]);
     expect(planBatch([f("a.md", LIMITS.maxFileBytes + 1)], { items: 0, images: 0, bytes: 0 })).toEqual([{ ok: false, code: "size" }]);
     expect(planBatch([f("a.md"), f("b.md", 0)], { items: 0, images: 0, bytes: 0 })).toEqual([ok("text"), { ok: false, code: "empty" }]);
-    expect(planBatch([f("a.md"), f("b.pdf"), f("c.rar")], { items: 0, images: 0, bytes: 0 })).toEqual([ok("text"), { ok: false, code: "format" }, { ok: false, code: "archive" }]);
+    expect(planBatch([f("a.md"), f("b.exe"), f("c.rar"), f("d.doc")], { items: 0, images: 0, bytes: 0 })).toEqual([ok("text"), { ok: false, code: "format" }, { ok: false, code: "archive" }, { ok: false, code: "docConvert" }]);
+    // 文档：单份 30 MiB
+    expect(planBatch([f("a.pdf", 30 * MIB)], { items: 0, images: 0, bytes: 0 })).toEqual([ok("document")]);
+    expect(planBatch([f("a.pdf", 30 * MIB + 1)], { items: 0, images: 0, bytes: 0 })).toEqual([{ ok: false, code: "size" }]);
     // ZIP：单份 50 MiB（等于上限可以、多 1 字节不行），算 1 个附件、0 张图；和图片、文本共用总量 50 MiB
     expect(planBatch([f("a.zip", 50 * MIB)], { items: 0, images: 0, bytes: 0 })).toEqual([ok("zip")]);
     expect(planBatch([f("a.zip", 50 * MIB + 1)], { items: 0, images: 0, bytes: 0 })).toEqual([{ ok: false, code: "size" }]);
@@ -219,7 +231,7 @@ describe("附件接口", () => {
     expect((await one()).body.rejected[0].code).toBe("count");
     expect((await state("b")).items).toHaveLength(4);
     // 混合批次：合格的加进去，不支持的、别的压缩格式各自给原因
-    const mixed = await reserve("b", [{ name: "a.md", mime: "", size: 10 }, { name: "b.pdf", mime: "application/pdf", size: 10 }, { name: "c.rar", mime: "", size: 10 }]);
+    const mixed = await reserve("b", [{ name: "a.md", mime: "", size: 10 }, { name: "b.exe", mime: "application/x-msdownload", size: 10 }, { name: "c.rar", mime: "", size: 10 }]);
     expect(mixed.status).toBe(200);
     expect(mixed.body.items.map((a: any) => a.name)).toEqual(["a.md"]);
     expect(mixed.body.rejected.map((r: any) => r.code)).toEqual(["format", "archive"]);
@@ -313,6 +325,69 @@ describe("附件接口", () => {
     expect(svc.compose([ref], "g", "解压看看", { images: true }).text).not.toMatch(/想让我怎么处理这个 ZIP/);
     svc.remove("g", real.id);
     svc.remove("g", fake.id);
+  });
+
+  it("PDF / Word / Excel：添加时读出文字，旧格式、有密码、扫描件、伪装的各给原因；发给模型的是读出的文字，太长的给开头并说明", async () => {
+    const s = await state("i");
+    expect(s.formats.document).toEqual(expect.arrayContaining(["pdf", "docx", "xlsx", "pptx"]));
+    expect(s.limits.maxDocBytes).toBe(30 * 1024 * 1024);
+    // 旧格式按扩展名就拒绝（不必上传）
+    const legacy = await reserve("i", [{ name: "旧合同.doc", mime: "application/msword", size: 2048 }]);
+    expect(legacy.body.rejected.map((x: any) => x.code)).toEqual(["docConvert"]);
+    const files: Array<[string, Buffer]> = [
+      ["报告.docx", buildDocx("# 复核报告\n\n申请表的版本号是 **V1.0**。").data],
+      ["申请表.pdf", makePdf(["软件名称：任意模型机器人", "开发完成日期：2026年10月1日"])],
+      ["评论.xlsx", buildXlsx([{ name: "评论", rows: [["用户", "内容"], ["小王", "失眠三个月了"]] }]).data],
+      ["加密.docx", encryptedOffice()],
+      ["扫描.pdf", makePdf(["", ""])],
+      ["改名的.xlsx", legacyDoc()],
+      ["假的.pdf", Buffer.from("just some text, not a pdf")],
+    ];
+    const r = await reserve("i", files.map(([name, data]) => ({ name, mime: "", size: data.length })));
+    expect(r.body.rejected).toEqual([]);
+    expect(r.body.items.map((x: any) => x.kind)).toEqual(Array(7).fill("document"));
+    const got = [];
+    for (let k = 0; k < files.length; k++) got.push((await put("i", r.body.items[k].id, "content", files[k][1])).body.item);
+    expect(got.map((x: any) => [x.status, x.error ?? ""])).toEqual([["ready", ""], ["ready", ""], ["ready", ""], ["failed", "docEncrypted"], ["failed", "docNoText"], ["failed", "docConvert"], ["failed", "format"]]);
+    expect(got[0].textChars).toBeGreaterThan(10);
+    // 读出的文字和原文件一起存下；移除时一起删
+    const svc = app.attachments;
+    const docx = svc.get("i", got[0].id)!;
+    expect(docx.mime).toBe("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    expect(svc.docText(docx)).toContain("# 复核报告");
+    for (const x of got.slice(3)) await api(`/bots/i/attachments/${x.id}`, { method: "DELETE" });
+    // 发出去：模型收到的是带类型的文字块（这个 App 没开代理，不提 read_document）
+    expect((await sendMsg("i", "帮我核对这三份材料")).body.status).toBe("accepted");
+    await settled("i");
+    const text = String(llm.calls.at(-1)!.messages.at(-1).content);
+    expect(text).toMatch(/<<<FILE 1 [0-9a-f]{10} name="报告\.docx" type=Word chars=\d+>>>\n# 复核报告\n申请表的版本号是 V1\.0。\n<<<END FILE 1/);
+    expect(text).toMatch(/<<<FILE 2 [0-9a-f]{10} name="申请表\.pdf" type=PDF chars=\d+>>>\n--- Page 1 ---\n软件名称：任意模型机器人\n\n--- Page 2 ---\n开发完成日期：2026年10月1日/);
+    expect(text).toMatch(/type=Excel[\s\S]*2\t小王\t失眠三个月了/);
+    expect(text).not.toContain("read_document");
+    expect(text.trimEnd().endsWith("帮我核对这三份材料")).toBe(true);
+    // 太长的：只给开头 docInlineChars 字，说明后面还有多少；走代理时说可以用 read_document 按附件编号接着读
+    const long = buildDocx(Array.from({ length: 800 }, (_, k) => `第 ${k + 1} 段 ${"内容".repeat(30)}`).join("\n\n")).data;
+    const conv = "i:web:console";
+    const res = svc.reserve("i", conv, { segment: svc.segmentOf(conv), batch: id(), items: [{ clientId: id(), name: "长文.docx", mime: "", size: long.length }] }, {});
+    const a = await svc.receiveDocument("i", res.items[0].id, long);
+    expect(a.status).toBe("ready");
+    expect(a.textChars).toBeGreaterThan(LIMITS.docInlineChars);
+    const ref = { id: a.id, kind: "document" as const, name: "长文.docx", size: long.length, version: a.version };
+    const plain = svc.compose([ref], "i", "总结", { images: true }).text;
+    expect(plain).toMatch(new RegExp(`type=Word chars=${a.textChars} shown=\\d+>>>`));
+    const shown = Number(/shown=(\d+)/.exec(plain)![1]);
+    expect(shown).toBeLessThanOrEqual(LIMITS.docInlineChars);
+    expect(shown).toBeGreaterThan(LIMITS.docInlineChars * 0.8);
+    expect(plain).not.toContain("read_document");
+    const agent = svc.compose([ref], "i", "总结", { images: true, agent: true }).text;
+    expect(agent).toContain(`source=${a.id}`);
+    expect(agent).toContain("read_document");
+    // 界面只算随消息给的那部分字数
+    expect((await state("i")).items.find((x: any) => x.id === a.id).textChars).toBe(LIMITS.docInlineChars);
+    const sidecar = `${svc.fileOf(a)}.txt`;
+    expect(fs.existsSync(sidecar)).toBe(true);
+    svc.remove("i", a.id);
+    expect(fs.existsSync(sidecar)).toBe(false);
   });
 
   it("移除立即释放名额、幂等，迟到的内容不让它复活", async () => {

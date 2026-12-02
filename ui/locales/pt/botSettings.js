@@ -68,6 +68,11 @@ export default {
     utility: "Modelo para tarefas em segundo plano",
     utilitySub: "Organização da memória, gestor de contexto e notas de transição",
     sameAsChat: "Igual ao modelo do chat",
+    fallback: "Usar um modelo reserva quando o principal falhar",
+    fallbackSub: "Se o modelo principal continuar falhando após as novas tentativas (erros do servidor, limites, sem resposta por minutos), o restante do turno usa o reserva",
+    fallbackModel: "Modelo reserva",
+    fallbackModelSub: "Automático: padrão do bot → padrão global → um modelo de baixo custo",
+    fallbackAuto: "Automático",
   },
   budget: {
     name: "Orçamento",

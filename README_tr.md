@@ -61,7 +61,7 @@ Sohbetler, bellek, dosyalar ve API anahtarları cihazında kalır. Modeller [Mod
 
 Kurulumdan sonra kullanıma hazır: arka plan görevleri, zamanlanmış kurallar ve onayını bekleyen öğeler yerleşiktir.
 
-**0.1.50:** LaTeX formülleri ve Mermaid diyagramları yanıtların içinde çizilir, kod diline göre renklendirilir; beceri listesi ve ayrıntıları daha okunaklı. [Değişiklik günlüğü](./CHANGELOG_tr.md#0150---2026-12-01)
+**0.1.51:** web sohbeti PDF, Word, Excel ve PowerPoint dosyalarını okur, botlar Excel tabloları ve Word belgeleri oluşturabilir; ana model hata verdiğinde yedek model devralır ve yanıtlar yazılırken görünür. [Değişiklik günlüğü](./CHANGELOG_tr.md#0151---2026-12-02)
 
 📥 [İndir](#-paketi-indir-ve-çalıştır) · 🌠 [Ekran görüntüleri](#-ekran-görüntüleri) · 🌟 [Özellikler](#-temel-özellikler) · 🆚 [Karşılaştır](#-anymodelbot-vs-grok-bot-openai-dots-ve-claude-duet) · 🔐 [Gizlilik](#-nasıl-çalışır-ve-gizlilik)
 
@@ -203,6 +203,7 @@ Bir bot bir sohbet penceresinden fazlasıdır: bir kişiliği, bir varsayılan m
 - **Birbirine mesaj atan botlar.** Uygulamada bir bota “bunu B'ye ver” de: B kendi modeli, izinleri ve bütçesiyle arka planda çalışır ve bitince yanıtlar; ilk bot sonucu sana söylemeden önce denetler. B onayları aynı sohbette kendi adıyla ister ve konuşmalarını istediğin zaman okuyabilirsin. Modelflare'de oturum açmak gerekir ve iki bot da Modelflare modellerinde olmalıdır.
 - **Sohbet geçmişinde ara.** Kenar çubuğundan cihazında kayıtlı tüm mesajlarda ara, bota, sohbete, kanala veya tarihe göre süz ve özgün mesaja atla. `Ctrl/Cmd+Shift+F` genel aramayı açar; `Ctrl/Cmd+F` geçerli sohbeti arar. Aramalar bir model çağırmaz. Yazmadan önce arama iletişim kutusu son sohbetleri tarihe göre listeler.
 - **Çalışma klasörleri ve ZIP.** Masaüstü uygulamasında mesaj kutusunun üstünden bir klasör seçin; bot dosyaları yerinde okur ve düzenler (çalışma alanı erişimiyle bu klasördeki değişiklikler her seferinde onay istemez). Bir ZIP'i sohbete sürükleyin; ne yapılacağını söyleyince bot onu güvenle açar.
+- **PDF, Word ve Excel.** Sohbete bir PDF, Word, Excel veya PowerPoint dosyası sürükleyin, bot içindeki metni okur; sonuçları Excel tablosu ya da Word belgesi olarak da verebilir. Eski .doc / .xls / .ppt dosyaları ve taramalar okunamaz.
 - **Görseller oluşturma referansı olarak.** Modelflare'e giriş yapıp sohbete görsel ekleyin ve “Görsel oluşturmada referans olarak kullan”ı açın: sağ altta seçili model bunlardan yeni bir görsel oluşturur. Bir görsel oluşturma modeli seçip tek cümleyle de görsel oluşturabilirsiniz. Bir engel olduğunda mesaj kutusunun üstündeki not nedenini söyler.
 - **Bu bilgisayardan beceri içe aktarma.** Masaüstü uygulaması Claude Code, Codex, Cursor ve benzeri araçların bu bilgisayara kurduğu becerileri bulur ve gözden geçirdikten sonra tek seferde Beceri kitaplığıma aktarır; kitaplık her becerinin tek kopyasını tutar, açıp açmamaya her bot kendisi karar verir.
 - **Formüller ve diyagramlar.** Yanıtlarda LaTeX formülleri, Mermaid diyagramları, renkli kod, uyarı kutuları ve dipnotlar yerinde gösterilir; formülün kaynağını kopyalayabilir, diyagramı büyütebilirsin.

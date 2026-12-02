@@ -27,7 +27,7 @@ export const RULE_RUN_CAP_MS = 15 * 60_000;
  */
 const COMMON_DENY = ["present", "ask_user_question", "app_connect", "task_start", "task_message", "task_list", "rule_create", "rule_update", "routine_library", "background_pause", "message_bot", "bot_request", "generate_image", "generate_video", "media_models", "media_docs"];
 export const RULE_DENY: Readonly<Record<"observe" | "act", string[]>> = {
-  observe: [...COMMON_DENY, "remember", "forget", "notion_create_page", "notion_update_page"],
+  observe: [...COMMON_DENY, "remember", "forget", "notion_create_page", "notion_update_page", "write_spreadsheet", "write_document"],
   act: COMMON_DENY,
 };
 /** 按前缀拒绝的工具（MCP 的电脑操作，名字随平台变化，没法列全） */

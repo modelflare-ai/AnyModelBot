@@ -275,6 +275,49 @@ describe("idle watchdog: long tool calls are work, a silent turn is still stoppe
     expect(await stoppedIdle(s.turn())).toBeLessThan(5000);
   });
 
+  it("a model response that keeps streaming is work: not stopped however long it takes; drafts reach the observer, late reports are ignored", async () => {
+    const drafts: string[] = [];
+    const steps: Array<{ id: string; live?: unknown; status: string }> = [];
+    const out = (o: Record<string, unknown>) => ({ botId: "b", sessionId: "R", attempt: "R:1", turn: 1, step: 1, phase: "", text: "", chunks: 0, ...o });
+    const s = setupHost(async (emit, { mgr }) => {
+      const host = mgr.host("b");
+      emit(ev("R", "step/start", { turn: 1, step: 1 }));
+      host.liveOutput(out({}));
+      // 想了两倍于看门狗阈值那么久，一直有输出
+      for (let i = 0; i < 8; i++) {
+        await sleep(150);
+        host.liveOutput(out({ phase: "thinking", chunks: 3 }));
+      }
+      let text = "";
+      for (const piece of ["好的，", "这是", "回答。"]) {
+        await sleep(150);
+        text += piece;
+        host.liveOutput(out({ phase: "writing", text, chunks: 1 }));
+      }
+      emit(ev("R", "assistant/message", { turn: 1, step: 1, message: { content: [{ type: "text", text }] } }));
+      // 这一步记完以后才到的报告：不再改这一步，也不再当草稿
+      host.liveOutput(out({ phase: "writing", text: text + "多出来的", chunks: 1 }));
+      return text;
+    });
+    const r = await s.mgr.runTurn("b", { conversationId: CONV, text: "q", model: "m", observer: { onDraft: (t) => drafts.push(t) }, onStep: (st) => steps.push({ id: st.id, live: st.live, status: st.status }) });
+    expect(r.text).toBe("好的，这是回答。");
+    expect(drafts).toEqual(["好的，", "好的，这是", "好的，这是回答。"]);
+    // 步骤：等服务器 → 在想 → 在写 → 写完（不再带 live）；阶段没变时不重复发
+    expect(steps.map((x) => (x.live as any)?.phase ?? x.status)).toEqual(["running", "thinking", "writing", "ok"]);
+  });
+
+  it("a response that stops streaming is still stopped: reports without new output are not progress", async () => {
+    const s = setupHost(async (emit, { mgr }) => {
+      emit(ev("R", "step/start", { turn: 1, step: 1 }));
+      mgr.host("b").liveOutput({ botId: "b", sessionId: "R", attempt: "R:1", turn: 1, step: 1, phase: "thinking", text: "", chunks: 2 });
+      const hang = s.hang();
+      const t = setInterval(() => mgr.host("b").liveOutput({ botId: "b", sessionId: "R", attempt: "R:1", turn: 1, step: 1, phase: "thinking", text: "", chunks: 0 }), 100);
+      void hang.then(() => clearInterval(t));
+      return hang;
+    });
+    expect(await stoppedIdle(s.turn())).toBeLessThan(5000);
+  });
+
   it("still stops a turn whose subagent hangs on its model, or only retries it", async () => {
     for (const retry of [false, true]) {
       const s = setupHost(async (emit) => {

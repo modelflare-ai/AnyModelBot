@@ -1,7 +1,7 @@
 {
   "name": "anymodel-bot",
   "productName": "anymodel bot",
-  "version": "0.1.50",
+  "version": "0.1.51",
   "private": true,
   "description": "anymodel bot：任意模型的个人 AI 助手（飞书 + 微信 iLink），内置 magpie 模型网关",
   "license": "MIT",
@@ -49,6 +49,7 @@
     "preact": "^11.0.2",
     "qrcode": "^1.5.4",
     "qrcode-terminal": "^0.12.0",
+    "unpdf": "2.2.3",
     "ws": "8.22.0",
     "yaml": "2.9.1",
     "yauzl": "3.4.0"

@@ -118,6 +118,7 @@ export function botsRoutes(ctx: WebContext, previews = new FilePreviews()): Rout
           ...cur,
           ...(b.permission !== undefined ? { permission: b.permission } : {}),
           ...(b.utilityModel !== undefined ? { utilityModel: b.utilityModel } : {}),
+          ...(b.fallback !== undefined ? { fallback: { ...cur.fallback, ...b.fallback } } : {}),
           ...(b.avatar !== undefined ? { avatar: b.avatar } : {}),
           ...(b.computerUse !== undefined ? { computerUse: { ...cur.computerUse, ...b.computerUse } } : {}),
           ...(b.media !== undefined ? { media: { ...cur.media, ...b.media } } : {}),
@@ -194,6 +195,9 @@ export function botsRoutes(ctx: WebContext, previews = new FilePreviews()): Rout
         return send(res, 200, {
           conversationId: consoleConvId(id),
           model: conv?.model ?? "",
+          // 机器人默认和全局默认：发消息时服务端可能换掉了已不在列表里的模型（core/model-check.ts），页面据此刷新
+          botModel: app.store.getBot(id)?.defaultModel ?? "",
+          defaultModel: app.config.llm.defaultModel || "",
           messages: conv ? app.store.listMessages(conv.id, 200).filter((x) => x.id <= cut).map(publicMessage) : [],
           // 用户主动开新对话的时刻：对话里在这些位置画「已开始新对话」分隔线（上下文管家自动换段不画）
           dividers: conv ? app.store.manualSegmentTimes(conv.id) : [],

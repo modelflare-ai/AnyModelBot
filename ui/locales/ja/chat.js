@@ -11,6 +11,8 @@ export default {
   },
   "toBottom": "一番下にスクロール",
   "copyMessage": "メッセージをコピー",
+  "modelGone": "現在のモデル「{model}」はこのサービスのモデル一覧にありません。提供終了か、名前が変わった可能性があります。",
+  "modelGoneSwitch": "別のモデルを選ぶ",
   "commandsLabel": "コマンド",
   "commands": {
     "stop": "処理中のメッセージを停止",

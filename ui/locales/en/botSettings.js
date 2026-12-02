@@ -68,6 +68,11 @@ export default {
     utility: "Background task model",
     utilitySub: "Memory tidying, context steward, and handoff notes",
     sameAsChat: "Same as chat model",
+    fallback: "Use a fallback model when the main one fails",
+    fallbackSub: "If the main model keeps failing after retries (server errors, rate limits, no response for minutes), the rest of the turn uses the fallback",
+    fallbackModel: "Fallback model",
+    fallbackModelSub: "Automatic: bot default → global default → a low-cost model",
+    fallbackAuto: "Automatic",
   },
   budget: {
     name: "Budget",

@@ -4,6 +4,19 @@
 
 Aquí se recogen los cambios que notarás en la app. Para versiones anteriores, consulta las [versiones publicadas en GitHub](https://github.com/modelflare-ai/AnyModelBot/releases).
 
+## 0.1.51 - 2026-12-02
+
+### Novedades
+
+- **Leer PDF, Word, Excel y PowerPoint; crear archivos de Excel y Word:** arrastra al chat web un PDF, Word (.docx), Excel (.xlsx) o PowerPoint (.pptx) de hasta 30 MiB y el bot lee su texto: los PDF página a página, Word con títulos, listas y tablas, Excel hoja a hoja y PowerPoint con las notas del orador. En modo agente sigue leyendo los documentos largos y también lee los que llegan desde apps de chat. Los bots también pueden pasar datos a hojas de cálculo de Excel y escribir contenido como documentos de Word. No se pueden leer los .doc / .xls / .ppt antiguos, los archivos con contraseña de apertura ni los escaneos sin texto; al añadirlos se explica el motivo.
+- **Modelo de respaldo cuando falla el principal:** en modo agente, si el modelo principal no está disponible por un momento (errores del servidor, sin ruta disponible, límites de uso o sin respuesta durante minutos) y sigue fallando tras los reintentos automáticos, el resto del turno usa un modelo de respaldo y la respuesta lo avisa primero; el siguiente mensaje vuelve a probar el principal. Problemas como saldo insuficiente o una clave no válida no provocan el cambio. Puedes desactivarlo o elegir el modelo de respaldo en los ajustes del bot.
+- **Las respuestas aparecen mientras se escriben:** en el chat web, la respuesta que está escribiendo el modelo aparece poco a poco. La línea de estado indica si espera respuesta, está pensando, prepara una llamada a una herramienta, está respondiendo o reintenta tras un error; en WeChat o Feishu envía `/status` para ver lo mismo. Una respuesta larga ya no se detiene como atascada mientras se sigue escribiendo.
+
+### Mejoras y correcciones
+
+- **Los modelos retirados se sustituyen solos:** si el modelo guardado en un bot o chat ya no existe en el servicio actual (retirado o renombrado), antes de enviar el mensaje se sustituye por la versión más nueva de la misma familia, o por el modelo predeterminado si no la hay, y la respuesta lo menciona. Las reglas programadas lo comprueban antes de ejecutarse. El chat web avisa encima del cuadro de mensaje y deja elegir otro modelo.
+- **La × de los avisos funciona en Windows:** los avisos de la parte superior de la ventana (como el que aparece al cambiar de clave) ya no quedan tapados por los botones de minimizar y cerrar.
+
 ## 0.1.50 - 2026-12-01
 
 ### Novedades

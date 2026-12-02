@@ -12,6 +12,8 @@ export default {
   },
   toBottom: "Scroll to bottom",
   copyMessage: "Copy message",
+  modelGone: "The current model \"{model}\" is no longer in this service's model list. It may have been retired or renamed.",
+  modelGoneSwitch: "Pick another model",
   commandsLabel: "Commands",
   commands: {
     stop: "Stop the message in progress",

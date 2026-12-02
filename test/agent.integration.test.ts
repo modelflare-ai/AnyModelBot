@@ -96,7 +96,7 @@ function messagesError(b: any): string | undefined {
 }
 
 /** hold：用例按住了这个名字（gate）时，这一步的回复等用例放行再发 */
-type Step = { tool?: { name: string; args: any }; text?: string; hang?: boolean; hold?: string };
+type Step = { tool?: { name: string; args: any }; text?: string; hang?: boolean; hold?: string; slow?: boolean };
 
 /** OpenAI Responses 的流式事件；请求要了 encrypted_content 时先给一条加密推理 */
 function responsesStream(res: http.ServerResponse, b: any, step: Step): void {
@@ -209,7 +209,7 @@ describe.skipIf(!runtime || !hasBwrap || process.platform !== "linux")("agent ho
   function plan(messages: any[]): Step {
     let lastUser = -1;
     for (let i = messages.length - 1; i >= 0; i--) {
-      if (messages[i].role === "user" && /QUICKSORT|ESCALATE|SECRET|READFILE|LOOPBACK|PRESENT|ASKQ|NATIVES|LOOKIMG|HANG|COUNTER|OUTWRITE|RMRF|RMWS|CHILDRM|SUBRM|SUBASK|SUBHELLO|PADDED|STEERME|SLOWOK|BGJOB|TOKENS|WEBSEARCH|^background job |^Background subagent |\[用户消息\]/.test(textOf(messages[i].content))) { lastUser = i; break; }
+      if (messages[i].role === "user" && /QUICKSORT|ESCALATE|SECRET|READFILE|LOOPBACK|PRESENT|ASKQ|NATIVES|LOOKIMG|HANG|COUNTER|OUTWRITE|RMRF|RMWS|CHILDRM|SUBRM|SUBASK|SUBHELLO|PADDED|STEERME|SLOWOK|SLOWTEXT|BGJOB|TOKENS|WEBSEARCH|^background job |^Background subagent |\[用户消息\]/.test(textOf(messages[i].content))) { lastUser = i; break; }
     }
     const user = textOf(messages[lastUser]?.content);
     const tools = messages.slice(lastUser + 1).filter((m) => m.role === "tool");
@@ -218,6 +218,8 @@ describe.skipIf(!runtime || !hasBwrap || process.platform !== "linux")("agent ho
     if (/^Background subagent /.test(user)) return { text: "SUBDONE" };
     // 卡住的模型：请求收下了，一直不回
     if (/HANG/.test(user)) return { hang: true };
+    // 写得慢的回复：一小段一小段地流出来（网页对话边写边显示）
+    if (/SLOWTEXT/.test(user)) return { text: "慢慢写出来的回复，一段一段地到。", slow: true };
     // 插话：先跑一条命令（跑到用例放行，见 steerGate）；命令结束后看有没有并进来的用户消息（文字、图片）
     if (/STEERME/.test(user)) {
       const later = messages.slice(lastUser + 1).filter((m) => m.role === "user");
@@ -362,6 +364,12 @@ describe.skipIf(!runtime || !hasBwrap || process.platform !== "linux")("agent ho
         if (step.text) send({ choices: [{ index: 0, delta: { role: "assistant", content: step.text } }] });
         send({ choices: [{ index: 0, delta: { role: "assistant", tool_calls: [{ index: 0, id: "call_" + Math.random().toString(36).slice(2, 8), type: "function", function: { name: step.tool.name, arguments: JSON.stringify(step.tool.args) } }] } }] });
         send({ choices: [{ index: 0, delta: {}, finish_reason: "tool_calls" }] });
+      } else if (step.slow) {
+        for (const piece of (step.text ?? "").match(/.{1,3}/gsu) ?? []) {
+          send({ choices: [{ index: 0, delta: { role: "assistant", content: piece } }] });
+          await new Promise((r) => setTimeout(r, 200));
+        }
+        send({ choices: [{ index: 0, delta: {}, finish_reason: "stop" }] });
       } else {
         send({ choices: [{ index: 0, delta: { role: "assistant", content: step.text } }] });
         send({ choices: [{ index: 0, delta: {}, finish_reason: "stop" }] });
@@ -776,6 +784,25 @@ describe.skipIf(!runtime || !hasBwrap || process.platform !== "linux")("agent ho
     expect((await api("/agent")).busy).toEqual([]);
     expect((await chat("/reset")).reply).toMatch(/已清空/);
   }, 120_000);
+
+  it("web chat: a reply that streams slowly is shown as it is written, and the step says the model is replying", async () => {
+    const s = stream("/bots/default/chat/stream", "SLOWTEXT 慢慢说");
+    await s.done;
+    const final = "慢慢写出来的回复，一段一段地到。";
+    expect(s.events.at(-1)![0]).toBe("done");
+    expect(s.texts().at(-1)).toBe(final);
+    // 定稿之前已经一段一段地到了：每一段都是定稿的开头，越来越长
+    const drafts = s.events.filter(([e, d]) => e === "text" && !d.final).map(([, d]) => d.text as string).filter(Boolean);
+    expect(new Set(drafts).size).toBeGreaterThanOrEqual(3);
+    for (const d of drafts) expect(final.startsWith(d)).toBe(true);
+    for (let i = 1; i < drafts.length; i++) expect(drafts[i].length).toBeGreaterThanOrEqual(drafts[i - 1].length);
+    // 那一步先是在写（live），写完了不再带着
+    const model = s.events.filter(([e, d]) => e === "activity" && d.kind === "model").map(([, d]) => d);
+    expect(model.some((d) => d.status === "running" && d.live?.phase === "writing")).toBe(true);
+    expect(model.at(-1)).toMatchObject({ status: "ok" });
+    expect(model.at(-1).live).toBeUndefined();
+    await waitFor(() => idle("default:web:console"));
+  }, 60_000);
 
   it("web chat: stop while the agent is still starting ends the message at once; the agent never gets it", async () => {
     const h = app.agent.host("default");

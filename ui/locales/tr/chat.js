@@ -12,6 +12,8 @@ export default {
   },
   toBottom: "En alta kaydır",
   copyMessage: "Mesajı kopyala",
+  modelGone: "Geçerli model “{model}” artık bu servisin model listesinde yok. Kaldırılmış ya da adı değişmiş olabilir.",
+  modelGoneSwitch: "Başka bir model seç",
   commandsLabel: "Komutlar",
   commands: {
     stop: "Süren mesajı durdur",

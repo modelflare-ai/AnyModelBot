@@ -188,6 +188,12 @@ export function BotSettingsScreen({ bot, section, models, modelsError, reloadMod
         <${Row} id="utility" name=${t("botSettings.model.utility")} sub=${t("botSettings.model.utilitySub")}>
           ${s && html`<${ModelButton} value=${s.utilityModel} models=${models} modelsError=${modelsError} reloadModels=${reloadModels} resetLabel=${t("botSettings.model.sameAsChat")} onChange=${(m) => put({ utilityModel: m })} />`}
         <//>
+        <${Row} id="fallback" name=${t("botSettings.model.fallback")} sub=${t("botSettings.model.fallbackSub")}>
+          ${s && html`<${Switch} label=${t("botSettings.model.fallback")} value=${s.fallback.enabled} onChange=${(v) => put({ fallback: { enabled: v } })} />`}
+        <//>
+        ${s?.fallback.enabled && html`<${Row} id="fallback-model" name=${t("botSettings.model.fallbackModel")} sub=${t("botSettings.model.fallbackModelSub")}>
+          <${ModelButton} value=${s.fallback.model} models=${models} modelsError=${modelsError} reloadModels=${reloadModels} resetLabel=${t("botSettings.model.fallbackAuto")} onChange=${(m) => put({ fallback: { model: m } })} />
+        <//>`}
         ${s && account && html`<${BudgetRows} bot=${bot} budget=${s.budget} account=${account} onOpenSettings=${onOpenSettings}
           onSaved=${(settings) => setD((v) => ({ ...v, settings }))} />`}
       </div>

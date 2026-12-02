@@ -7,6 +7,9 @@
  * - 图片：服务端按文件头认真实格式（扩展名写错的照收）、尺寸、动画；规范化（纠正方向、去元信息、缩到 4096）由界面解码后交来，
  *   服务端再核对它是合法的 PNG / JPEG、尺寸与原图成比例，并去掉残留的元信息块。给模型的、预览的都是这一份。
  * - 文本：在这里完整解码（UTF-8 / 带 BOM 的 UTF-16），存成 UTF-8；只当资料读，不执行、不渲染、不联网。
+ * - PDF / Word / Excel / PowerPoint：按内容认格式，收到时在本机读出文字（documents/，纯 JS），原文件和读出的文字（同名加 .txt）
+ *   一起存下；交给模型的是文字（每份最多 docInlineChars 字，更长的代理用 read_document 按附件编号接着读）。
+ *   旧版格式、有密码的、没有文字层的扫描件在添加时就说明原因。
  * - ZIP：只核对签名和结尾记录、原样存下；不解码、不解压、不交内容给模型。用户发出指令后由代理经宿主的 zip 工具查看或
  *   安全解压（attachments/zip-tools.ts、unzip.ts），解出来的目录记在 attachment_extractions，随这个附件到期或删除回收。
  * - 日志只记 id、类型、字节数和错误码，不记正文、文件名和路径。
@@ -21,6 +24,8 @@ import { t } from "../i18n/index.js";
 import { LIMITS, TEXT_TYPES, estimateImageTokens, estimateTextTokens, maxBytesOf, normalizedSize, planBatch, type AttachmentKind, type RejectCode } from "./limits.js";
 import { cleanRendition, decodeText, sniffImage } from "./sniff.js";
 import { looksLikeZip } from "./unzip.js";
+import { DocError } from "../documents/errors.js";
+import { DOC_LABEL, readDocument, type DocType } from "../documents/read.js";
 import type { MessageAttachment } from "../domain/attachments.js";
 
 const log = logger("attachments");
@@ -299,6 +304,52 @@ export class Attachments {
     return this.store_(a, stored, { bytes: data.length, mime: "text/plain; charset=utf-8", textChars: decoded.chars });
   }
 
+  /**
+   * 收到一份 PDF / Office 文档：按内容认格式、读出文字（最多 60 秒），原文件和文字一起存下。读不了的按原因标这一项失败：
+   * 旧版格式 docConvert、有密码 docEncrypted、扫描件没有文字 docNoText、认不出 format、坏了 unreadable。
+   */
+  async receiveDocument(botId: string, id: string, data: Buffer): Promise<Attachment> {
+    const a = this.waiting(botId, id, "reserved");
+    if (!data.length) return this.fail(a, "empty");
+    if (data.length > maxBytesOf(a.kind)) return this.fail(a, "size");
+    const others = this.draft(botId, a.conversationId).filter((x) => x.id !== a.id).reduce((n, x) => n + x.bytes, 0);
+    if (others + data.length > LIMITS.maxTotalBytes) return this.fail(a, "size");
+    let text: string;
+    let type: DocType;
+    try {
+      const doc = await readDocument(data, { timeoutMs: 60_000 });
+      if (doc.noText) return this.fail(a, "docNoText");
+      text = doc.text;
+      type = doc.type;
+    } catch (e) {
+      const code = e instanceof DocError ? e.code : "damaged";
+      log.warn("document attachment unreadable", { id: a.id, code });
+      return this.fail(a, code === "encrypted" ? "docEncrypted" : code === "legacy" ? "docConvert" : code === "unsupported" ? "format" : code === "tooLarge" ? "size" : "unreadable");
+    }
+    // 读的这段时间里被移除了：不再存
+    const cur = this.get(botId, id);
+    if (!cur || cur.messageId || cur.status !== "reserved") throw new AttachmentError("changed");
+    return this.store_(a, data, { bytes: data.length, mime: DOC_MIME[type], textChars: [...text].length, text });
+  }
+
+  /** 文档读出的文字（随原文件存的 .txt）；不在了返回 undefined */
+  docText(a: Attachment | undefined): string | undefined {
+    const file = this.fileOf(a);
+    if (!file) return undefined;
+    try {
+      return fs.readFileSync(`${file}.txt`, "utf8");
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** 删掉一份副本（文档连同读出的文字） */
+  private dropStorage(storage: string): void {
+    if (!storage) return;
+    fs.rmSync(path.join(this.dir, storage), { force: true });
+    fs.rmSync(path.join(this.dir, `${storage}.txt`), { force: true });
+  }
+
   /** 图片规范化后的那一份（PNG / JPEG、方向已纠正、不超过 4096）：核对后去掉元信息存下 */
   rendition(botId: string, id: string, data: Buffer): Attachment {
     const a = this.waiting(botId, id, "rendition");
@@ -311,18 +362,19 @@ export class Attachments {
     return this.store_(a, clean.data, { bytes: a.bytes, mime: clean.mime, width: clean.width, height: clean.height });
   }
 
-  private store_(a: Attachment, data: Buffer, meta: { bytes: number; mime: string; width?: number; height?: number; textChars?: number }): Attachment {
+  private store_(a: Attachment, data: Buffer, meta: { bytes: number; mime: string; width?: number; height?: number; textChars?: number; text?: string }): Attachment {
     const storage = crypto.randomBytes(18).toString("hex");
     const version = crypto.createHash("sha256").update(data).digest("hex").slice(0, 24);
     fs.mkdirSync(this.dir, { recursive: true, mode: 0o700 });
     const file = path.join(this.dir, storage);
     try {
       fs.writeFileSync(file, data, { mode: 0o600, flag: "wx" });
+      if (meta.text !== undefined) fs.writeFileSync(`${file}.txt`, meta.text, { mode: 0o600, flag: "wx" });
     } catch (e) {
       const code = (e as NodeJS.ErrnoException).code;
       log.warn("attachment save failed", { id: a.id, code });
       // 没写完的字节清掉，不标就绪；磁盘满了单独说明
-      fs.rmSync(file, { force: true });
+      this.dropStorage(storage);
       return this.fail(a, code === "ENOSPC" || code === "EDQUOT" ? "storage" : "unreadable");
     }
     // 写盘期间被移除了：不留文件，也不复活
@@ -330,7 +382,7 @@ export class Attachments {
       .prepare("UPDATE attachments SET status = 'ready', bytes = ?, stored_bytes = ?, mime = ?, width = ?, height = ?, text_chars = ?, version = ?, storage = ? WHERE id = ? AND status = ? AND message_id = 0")
       .run(meta.bytes, data.length, meta.mime, meta.width ?? 0, meta.height ?? 0, meta.textChars ?? 0, version, storage, a.id, a.status);
     if (!Number(done.changes)) {
-      fs.rmSync(file, { force: true });
+      this.dropStorage(storage);
       throw new AttachmentError("changed");
     }
     this.bump(a.botId, a.conversationId);
@@ -343,7 +395,7 @@ export class Attachments {
     const a = this.get(botId, id);
     if (!a || a.messageId || a.status === "removed") return;
     this.store.db.prepare("UPDATE attachments SET status = 'removed', storage = '' WHERE id = ? AND message_id = 0").run(id);
-    if (a.storage) fs.rmSync(path.join(this.dir, a.storage), { force: true });
+    this.dropStorage(a.storage);
     this.dropExtractions(a.id);
     this.bump(botId, a.conversationId);
   }
@@ -525,6 +577,8 @@ export class Attachments {
       if (a.kind === "image") n += withImages ? estimateImageTokens(a.width, a.height) : 16;
       // ZIP 只交一行引用，内容不进上下文
       else if (a.kind === "zip") n += 64;
+      // 文档：读出的文字最多给 docInlineChars 字（按字数的比例估算），再加标记行
+      else if (a.kind === "document") n += estimateTextTokens(inlinePart(this.docText(a) ?? "").part) + 96;
       else {
         // 按存下的全文估算，再加标记行
         const data = this.read(a);
@@ -537,9 +591,9 @@ export class Attachments {
   /**
    * 一条消息的附件写成给模型的文字和图片，按加入顺序：文本文件是带来源标记的完整内容（标记里的记号从附件 id 算出，
    * 文件内容仿造不了），图片在文字里留一行位置、图像本身随消息给。images=false（模型不看图）时只留位置说明。
-   * 副本不在了（过期）的写一行说明，不拿文件名冒充内容。
+   * 副本不在了（过期）的写一行说明，不拿文件名冒充内容。文档给读出的文字；agent = 走代理（说明可以用 read_document 按附件编号接着读）。
    */
-  compose(refs: MessageAttachment[], botId: string, userText: string, opts: { images: boolean; maxImages?: number }): { text: string; images: TurnImage[] } {
+  compose(refs: MessageAttachment[], botId: string, userText: string, opts: { images: boolean; maxImages?: number; agent?: boolean }): { text: string; images: TurnImage[] } {
     const lines: string[] = [];
     const images: TurnImage[] = [];
     let n = 0;
@@ -550,6 +604,22 @@ export class Attachments {
       if (ref.kind === "zip") {
         const ok = a && a.version === ref.version && this.fileOf(a);
         lines.push(ok ? t("attachments.promptZip", { n, name: JSON.stringify(ref.name), size: sizeText(ref.size), id: ref.id }) : t("attachments.promptExpired", { n, name: ref.name }));
+        continue;
+      }
+      // 文档：读出的文字（太长的给开头，说明后面还有多少、怎么接着读）
+      if (ref.kind === "document") {
+        const text = a && a.version === ref.version ? this.docText(a) : undefined;
+        if (text === undefined) {
+          lines.push(t("attachments.promptExpired", { n, name: ref.name }));
+          continue;
+        }
+        const mark = crypto.createHash("sha256").update(ref.id).digest("hex").slice(0, 10);
+        const type = DOC_LABEL[DOC_TYPE_OF_MIME[a!.mime] ?? "pdf"];
+        const { part, shown } = inlinePart(text);
+        const cut = shown < a!.textChars;
+        lines.push(`<<<FILE ${n} ${mark} name=${JSON.stringify(ref.name)} type=${type} chars=${a!.textChars}${cut ? ` shown=${shown}` : ""}>>>`, part, `<<<END FILE ${n} ${mark}>>>`);
+        if (cut) lines.push(t(opts.agent ? "attachments.promptDocCutAgent" : "attachments.promptDocCut", { n, shown, total: a!.textChars, id: ref.id, next: part.length }));
+        else if (opts.agent) lines.push(t("attachments.promptDocId", { n, id: ref.id }));
         continue;
       }
       const data = a && a.version === ref.version ? this.read(a) : undefined;
@@ -568,7 +638,7 @@ export class Attachments {
       const type = TEXT_TYPES[a!.ext] ?? "text";
       lines.push(`<<<FILE ${n} ${mark} name=${JSON.stringify(ref.name)} type=${type} chars=${a!.textChars}>>>`, data.toString("utf8"), `<<<END FILE ${n} ${mark}>>>`);
     }
-    const head = refs.some((r) => r.kind === "text") ? t("attachments.promptIntro") : "";
+    const head = refs.some((r) => r.kind === "text" || r.kind === "document") ? t("attachments.promptIntro") : "";
     const zips = refs.some((r) => r.kind === "zip");
     // 只发了 ZIP、没说要做什么：先问用户，不自己解包、不推定可以运行里面的脚本
     const ask = zips && !userText.trim() ? t("attachments.promptZipAsk") : zips ? t("attachments.promptZipRules") : "";
@@ -595,7 +665,7 @@ export class Attachments {
       // 正在解压的 ZIP：等这次解压结束（或停下）再回收，不在半途删；到期时间不因此重置
       if (this.busyZips.has(String(r.id))) continue;
       const done = db.prepare("UPDATE attachments SET status = 'expired', storage = '' WHERE id = ? AND expires_at <= ?").run(String(r.id), now);
-      if (Number(done.changes) && r.storage) fs.rmSync(path.join(this.dir, String(r.storage)), { force: true });
+      if (Number(done.changes) && r.storage) this.dropStorage(String(r.storage));
       if (Number(done.changes)) this.bump(String(r.bot_id), String(r.conversation_id));
     }
     // 受管解压目录：所属附件已经不在（到期、移除、记录清掉）的回收
@@ -610,7 +680,7 @@ export class Attachments {
     try {
       const known = new Set((db.prepare("SELECT storage FROM attachments WHERE storage != ''").all() as Row[]).map((r) => String(r.storage)));
       for (const f of fs.readdirSync(this.dir)) {
-        if (known.has(f)) continue;
+        if (known.has(f) || known.has(f.replace(/\.txt$/, ""))) continue;
         const file = path.join(this.dir, f);
         if (now - fs.statSync(file).mtimeMs > 24 * 3600_000) fs.rmSync(file, { force: true });
       }
@@ -640,7 +710,7 @@ export class Attachments {
     const rows = (conversationId
       ? this.store.db.prepare("SELECT id, storage FROM attachments WHERE bot_id = ? AND conversation_id = ?").all(botId, conversationId)
       : this.store.db.prepare("SELECT id, storage FROM attachments WHERE bot_id = ?").all(botId)) as Row[];
-    for (const r of rows) if (r.storage) fs.rmSync(path.join(this.dir, String(r.storage)), { force: true });
+    for (const r of rows) if (r.storage) this.dropStorage(String(r.storage));
     // 受管解压目录跟着删；用户工作文件夹里的不动（dropExtractions 只删受管空间里的）
     for (const r of rows) this.dropExtractions(String(r.id));
     if (conversationId) {
@@ -651,6 +721,24 @@ export class Attachments {
       this.store.db.prepare("DELETE FROM attachment_sends WHERE bot_id = ?").run(botId);
     }
   }
+}
+
+const DOC_MIME: Readonly<Record<DocType, string>> = {
+  pdf: "application/pdf",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+};
+const DOC_TYPE_OF_MIME: Readonly<Record<string, DocType>> = Object.fromEntries(Object.entries(DOC_MIME).map(([k, v]) => [v, k as DocType]));
+
+/** 文档随消息给的那一段：最多 docInlineChars 个字，尽量断在换行处；shown = 给了多少字 */
+export function inlinePart(text: string): { part: string; shown: number } {
+  const chars = [...text];
+  if (chars.length <= LIMITS.docInlineChars) return { part: text, shown: chars.length };
+  let part = chars.slice(0, LIMITS.docInlineChars).join("");
+  const nl = part.lastIndexOf("\n");
+  if (nl > part.length * 0.8) part = part.slice(0, nl);
+  return { part, shown: [...part].length };
 }
 
 /** 给模型看的大小：12.3 MiB / 456 KiB / 789 B */
@@ -684,6 +772,7 @@ export function publicAttachment(a: Attachment) {
     name: a.kind === "image" ? "" : a.name,
     size: a.bytes, storedBytes: a.storedBytes, status: a.status, error: a.error, version: a.version, expiresAt: a.expiresAt,
     // want：规范化后该交来的尺寸，和原图的真实格式（png / jpg / webp / gif，按文件头认的，不看扩展名）
-    ...(a.kind === "image" ? { width: a.width, height: a.height, origWidth: a.origWidth, origHeight: a.origHeight, want: a.origWidth ? { ...normalizedSize(a.origWidth, a.origHeight), format: a.ext } : undefined } : { textChars: a.textChars }),
+    // 文档：只算随消息给的那部分字数（更长的不随消息给，不占这条消息的文字额度）
+    ...(a.kind === "image" ? { width: a.width, height: a.height, origWidth: a.origWidth, origHeight: a.origHeight, want: a.origWidth ? { ...normalizedSize(a.origWidth, a.origHeight), format: a.ext } : undefined } : { textChars: a.kind === "document" ? Math.min(a.textChars, LIMITS.docInlineChars) : a.textChars }),
   };
 }

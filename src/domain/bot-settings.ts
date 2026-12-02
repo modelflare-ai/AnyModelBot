@@ -45,6 +45,11 @@ export interface BotSettings {
   };
   /** 后台小任务（记忆整理、上下文管家、交接摘要）用的模型；空 = 用对话模型 */
   utilityModel: string;
+  /**
+   * 主模型暂时不可用（上游 5xx、限流、超时、连接中断、空回复）时，这一轮改用备用模型接着做（agent/host.ts modelFallback）。
+   * model 空 = 自动：机器人默认 → 全局默认 → 首次使用那套规则选的低价模型，跳过出错的那个
+   */
+  fallback: { enabled: boolean; model: string };
   /** 头像角色；空 = 由机器人 id 决定 */
   avatar: BotAvatarKey | "";
   /**
@@ -111,6 +116,7 @@ export const DEFAULT_SETTINGS: BotSettings = {
   computerUse: { enabled: true, backend: "cua", approval: "auto" },
   media: { confirm: "auto" },
   utilityModel: "",
+  fallback: { enabled: true, model: "" },
   avatar: "",
   budget: { enabled: false, limitUsd: 5 },
   taskSlots: 2,
@@ -127,6 +133,7 @@ export function normalizeSettings(raw: unknown): BotSettings {
   const cu = r.computerUse && typeof r.computerUse === "object" ? r.computerUse : {};
   const bg = r.budget && typeof r.budget === "object" ? r.budget : {};
   const md = r.media && typeof r.media === "object" ? r.media : {};
+  const fb = r.fallback && typeof r.fallback === "object" ? r.fallback : {};
   const qh = r.quietHours && typeof r.quietHours === "object" ? r.quietHours : {};
   const limit = Number(bg.limitUsd);
   const slots = Number(r.taskSlots);
@@ -147,6 +154,10 @@ export function normalizeSettings(raw: unknown): BotSettings {
     // 以前每次都问；升级后默认只在花费高时问
     media: { confirm: md.confirm === "always" ? "always" : "auto" },
     utilityModel: typeof r.utilityModel === "string" ? r.utilityModel.trim().slice(0, 200) : "",
+    fallback: {
+      enabled: b(fb.enabled, DEFAULT_SETTINGS.fallback.enabled),
+      model: typeof fb.model === "string" ? fb.model.trim().slice(0, 200) : "",
+    },
     avatar: (BOT_AVATARS as readonly string[]).includes(r.avatar) ? r.avatar : "",
     budget: {
       enabled: b(bg.enabled, DEFAULT_SETTINGS.budget.enabled),

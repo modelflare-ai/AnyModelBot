@@ -12,6 +12,8 @@ export default {
   },
   toBottom: "回到底部",
   copyMessage: "复制这条消息",
+  modelGone: "当前模型「{model}」不在这个服务的模型列表里了，可能已下线或改名。",
+  modelGoneSwitch: "换一个模型",
   commandsLabel: "命令",
   commands: {
     stop: "中止正在处理的消息",

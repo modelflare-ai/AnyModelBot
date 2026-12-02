@@ -18,6 +18,11 @@ export interface ActivityStep {
   tokens?: { input?: number; output?: number };
   /** 用到了哪个技能或应用（见 StepUse）；没用到、或没用成且不必说明时没有 */
   use?: StepUse;
+  /**
+   * 模型这一步正在返回什么（只在 kind 为 model、还在进行时有）：thinking 在推理 · writing 在写回复 · tool 在写工具调用（tool 是工具名）。
+   * 没有 = 这次请求还没收到任何输出（在等服务器）
+   */
+  live?: { phase: "thinking" | "writing" | "tool"; tool?: string };
 }
 
 /**

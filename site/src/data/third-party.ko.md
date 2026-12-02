@@ -108,6 +108,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - qrcode-terminal 0.12.0 — Apache-2.0(패키지의 LICENSE 참조)
 - ws 8.22.0 — MIT
 - yauzl 3.4.0 — MIT
+- unpdf 2.2.3 — MIT(Mozilla PDF.js 포함, Apache-2.0. 라이선스 원문은 LICENSES/Apache-2.0.txt)
 - yaml 2.9.1 — ISC
 - electron-updater 6.8.12 — MIT
 - @modelcontextprotocol/client 2.2.0 — MIT

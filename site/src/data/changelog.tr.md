@@ -4,6 +4,19 @@
 
 Uygulamada fark edeceğin değişiklikler burada. Daha eski sürümler için [GitHub sürümlerine](https://github.com/modelflare-ai/AnyModelBot/releases) bak.
 
+## 0.1.51 - 2026-12-02
+
+### Yenilikler
+
+- **PDF, Word, Excel ve PowerPoint okuma; Excel ve Word dosyası oluşturma:** web sohbetine 30 MiB'a kadar bir PDF, Word (.docx), Excel (.xlsx) veya PowerPoint (.pptx) dosyası sürükleyin, bot içindeki metni okur: PDF sayfa sayfa, Word başlık, liste ve tablolarıyla, Excel sayfa sayfa, PowerPoint konuşmacı notlarıyla. Ajan modunda uzun belgeleri okumaya devam eder ve sohbet uygulamalarından gelen belgeleri de okur. Botlar verileri Excel tablolarına dökebilir ve içeriği Word belgesi olarak yazabilir. Eski .doc / .xls / .ppt dosyaları, açma parolası olan dosyalar ve metin içermeyen taramalar okunamaz; eklerken nedeni söylenir.
+- **Ana model hata verdiğinde yedek model:** ajan modunda ana model geçici olarak kullanılamadığında (sunucu hataları, kullanılabilir hat yok, istek sınırı ya da dakikalarca yanıt yok) ve otomatik yeniden denemelerden sonra da başarısız olursa, turun geri kalanı yedek modelle sürer ve yanıt önce bunu söyler; sonraki mesaj yine önce ana modeli dener. Yetersiz bakiye veya geçersiz anahtar gibi sorunlarda geçiş yapılmaz. Bot ayarlarından kapatabilir ya da yedek modeli seçebilirsiniz.
+- **Yanıtlar yazılırken görünür:** web sohbetinde modelin yazmakta olduğu yanıt parça parça görünür. Durum satırı yanıt beklendiğini, düşünüldüğünü, araç çağrısının hazırlandığını, yanıt yazıldığını ya da hatadan sonra yeniden denendiğini söyler; WeChat veya Feishu'da `/status` aynısını gösterir. Hâlâ yazılmakta olan uzun bir yanıt artık takıldı sanılıp durdurulmaz.
+
+### İyileştirmeler ve düzeltmeler
+
+- **Kullanımdan kalkan modeller kendiliğinden değişir:** bir botta veya sohbette kayıtlı model mevcut hizmette artık yoksa (kaldırıldı ya da adı değişti), mesaj gönderilmeden önce aynı ailenin en yeni sürümüyle, yoksa varsayılan modelle değiştirilir ve yanıt bunu belirtir. Zamanlanmış kurallar da çalışmadan önce kontrol eder. Web sohbeti mesaj kutusunun üstünde önceden uyarır ve hemen başka bir model seçtirir.
+- **Windows'ta bildirimlerin × düğmesi çalışıyor:** pencerenin üstündeki bildirimler (anahtar değiştirdikten sonra çıkan gibi) artık simge durumuna küçültme ve kapatma düğmelerinin altında kalmıyor.
+
 ## 0.1.50 - 2026-12-01
 
 ### Yenilikler

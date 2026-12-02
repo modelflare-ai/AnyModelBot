@@ -33,6 +33,7 @@ import { DEFAULT_SETTINGS, type BotSettings, type MediaConfirm } from "./setting
 import { t, tl, t as tr, TARGET_LANGS, lang as currentLang } from "../i18n/index.js";
 import type { Attachments } from "../attachments/service.js";
 import { zipTool } from "../attachments/zip-tools.js";
+import { docTool } from "../attachments/doc-tools.js";
 import {
   HANDOFF_SYSTEM,
   REVIEW_SYSTEM,
@@ -100,6 +101,8 @@ export interface AgentManagerOptions {
   apiInfo?: (model: string) => Promise<ModelApiInfo | undefined>;
   /** 用户选的推理强度（全局） */
   effort?: () => ReasoningEffort;
+  /** 模型请求重试后仍然失败时，这个机器人这一轮换哪个模型（送进网关的写法；空串 = 不换），见 AgentHost.modelFallback */
+  fallbackModel?: (botId: string, failed: string) => Promise<string>;
   /** 桌面版：系统给这个地址用的代理（PAC 写法）；代理进程的环境里没设代理时用它 */
   systemProxy?: (url: string) => Promise<string | undefined>;
   /** macOS 桌面版：电脑操作的系统权限（缺项时拦下工具调用并结束这一轮），见 tools/computer-use/permissions.ts */
@@ -133,6 +136,8 @@ export interface TurnProgress {
   media: number;
   /** 模型在这一轮中间说过的话（信息面板里和步骤一起显示；步骤里不再重复这些文字） */
   interim: string[];
+  /** 最近交给观察者的草稿（模型这一步到目前为止写的回复正文，onDraft）；这一步写完后回到空的 */
+  draft?: string;
   /** 这一轮绑定的工作文件夹（PRD R2）：id 用来判断后来的消息能不能并进来；root 是核对过的真实路径（不可用时没有） */
   folderId?: string;
   folderRoot?: string;
@@ -261,6 +266,7 @@ export class AgentManager {
       search: (b, signal) => this.searchOp(b, signal),
       apps: (b, signal) => this.appOp(b, signal),
       zip: (b, signal) => this.zipOp(b, signal),
+      docs: (b, signal) => this.docsOp(b, signal),
       cuPermission: async (b) => this.cuPermissionOp(b),
       // amb-control 插件按机器人取指令；不认识的机器人（已删除、已停止）让它别再来
       control: {
@@ -268,6 +274,8 @@ export class AgentManager {
         result: (b) => this.hosts.get(String(b?.botId ?? ""))?.control.result(b),
       },
       compaction: this.serverCompaction,
+      stream: (b) => this.hosts.get(String(b?.botId ?? ""))?.liveOutput(b),
+      fallback: async (b) => (await this.hosts.get(String(b?.botId ?? ""))?.modelFallback(b)) ?? {},
       tasks: async (route, b) => {
         const t = this.tasks;
         if (!t || !this.hosts.has(String(b?.botId ?? ""))) return { error: "background tasks are not available" };
@@ -349,6 +357,7 @@ export class AgentManager {
         idle: () => this.idle(botId),
         systemProxy: this.o.systemProxy,
         cuPermissionCheck: () => !!this.o.cuPermissions?.supported,
+        fallbackModel: this.o.fallbackModel && ((failed) => this.o.fallbackModel!(botId, failed)),
       });
       // 代理进程退出（中止宽限期内没停下、设置变化、崩溃、重启、停止）：进程里的压缩跟着没了，不再等它；跑着的后台任务记为中断、排恢复。
       // 空闲时换掉的（recycled）上面什么都没在跑：之后才开始的 run 已经在用新的进程，不能当成被打断
@@ -493,6 +502,28 @@ export class AgentManager {
         input.observer?.onInterim?.(text);
       },
       onEvent: (type, data, time) => {
+        // amb-stream 报来的实时输出：进行中的那一步在想、在写还是在准备工具；收到了输出就算有进展（一次回复写上十几分钟也不算卡住），
+        // 写了的正文作为草稿交给渠道（网页对话流式显示）。晚到的报告（这一步已经记完）不管
+        if (type === "stream") {
+          const fresh = t.activity.stream(data);
+          if (fresh === undefined) return;
+          if (fresh) t.lastProgress = Date.now();
+          const draft = String(data?.text ?? "").trimStart();
+          if (draft !== (t.draft ?? "")) {
+            t.draft = draft;
+            input.observer?.onDraft?.(draft);
+          }
+          return;
+        }
+        // 主模型重试后仍然失败，这一轮换到了备用模型：状态行写新的模型名，告诉渠道（对话里说一句）
+        if (type === "model/fallback") {
+          t.lastProgress = Date.now();
+          t.activity.apply("request/context", { model: String(data?.to ?? "") }, time);
+          input.observer?.onFallback?.(String(data?.from ?? ""), String(data?.to ?? ""), String(data?.code ?? ""));
+          return;
+        }
+        // 这一步写完了：下一步的草稿从空的开始（这一步的话随后由 onInterim 或回复交出去）
+        if (type === "assistant/message") t.draft = "";
         if (type === "subagent/event") {
           // 子代理在干活：它的工具调用、命令同样记下；它在重试模型请求不算进展
           const ev = data?.event ?? {};
@@ -1744,6 +1775,31 @@ export class AgentManager {
         approve: async (botId, sessionId, detail, sig) => {
           const ctx = this.askContext(botId, sessionId);
           const row = this.approvals.create({ kind: "approval", botId, conversationId: ctx.conversationId, sessionId, tool: "zip_extract", detail, reason: "", ...ctx.fields });
+          return (await this.awaitRow(row.id, sig))?.status === "allowed";
+        },
+      },
+      b,
+      signal,
+    );
+  }
+
+  /** amb-docs 插件：读 PDF / Word / Excel / PowerPoint，写 .xlsx / .docx（attachments/doc-tools.ts）；写到可写目录之外要先问用户 */
+  private docsOp(b: any, signal: AbortSignal): Promise<{ text?: string; error?: string }> {
+    return docTool(
+      {
+        attachments: this.o.attachments,
+        dataDir: this.o.dataDir,
+        workspace: (botId) => this.host(botId).workspace,
+        // 目录 Bot 没声明写工作区：按只读
+        permission: (botId) => {
+          const ref = this.o.store.getBot(botId)?.app;
+          return ref && !ref.permissions.includes("workspace-write") ? "readonly" : this.settings(botId).permission;
+        },
+        conversationOf: (botId, sessionId) => this.resolveConversation(botId, sessionId),
+        folderOf: (botId, sessionId) => this.folderOf(botId, sessionId),
+        approve: async (botId, sessionId, detail, sig, tool) => {
+          const ctx = this.askContext(botId, sessionId);
+          const row = this.approvals.create({ kind: "approval", botId, conversationId: ctx.conversationId, sessionId, tool, detail, reason: "", ...ctx.fields });
           return (await this.awaitRow(row.id, sig))?.status === "allowed";
         },
       },

@@ -286,6 +286,10 @@ export function Composer({ bot, modelKey = bot?.id, text, setText, taRef, placeh
   }
   const barId = `ref-check-${botId || "x"}`;
   const switchBtn = (label) => html`<button type="button" class="ref-switch" onMouseDown=${keepFocus} onClick=${() => openModel(true)}>${label}</button>`;
+  // 当前模型不在这个服务的模型列表里了（下线、改名、换了 Key）：同一个位置先说一句，给个「换一个」（发送时服务端会换成同系列的新版本）。
+  // 别的说明优先；开着附件时等附件状态读到再判断（纯图片型号在 ref.imageModels 里，没读到前会误报）
+  if (!bar && botId && effective && models?.length > 0 && !(attachOn && ref === undefined) && !pickable.some((m) => sameModel(m, effective)))
+    bar = { code: "model_gone", text: html`${t("chat.modelGone", { model: shortModel(effective) })} ${switchBtn(t("chat.modelGoneSwitch"))}` };
   const barText = bar ? (bar.text || (isRefCode(bar.code) ? refText(bar.code, bar.params, switchBtn) : reasonText(bar.code, bar.params))) : "";
   const refReady = refOn && (!check.blocked || check.blocked === "ref_no_text");
   const describedBy = bar ? barId : undefined;

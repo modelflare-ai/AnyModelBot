@@ -1,4 +1,4 @@
-// 消息附件的当前输入（粘贴图片、拖入图片、文本文件和 ZIP）：每个机器人的对话一份，换页回来还在，不同机器人互不相干。
+// 消息附件的当前输入（粘贴图片、拖入图片、文本文件、PDF / Office 文档和 ZIP）：每个机器人的对话一份，换页回来还在，不同机器人互不相干。
 // 流程：逐项硬校验（合格的加入、不合格的汇总成一句）→ 本地同步占位 → 服务端逐项预约 → 传真实字节 → 图片在这里解码规范化后再传一份 → 就绪。
 // 加入不等于发送，就绪不等于模型已读；发送由对话页走原来的发送按钮（screens/chat.js）。
 // 这里只在内存里记状态和预览用的 Blob 地址：刷新页面后从服务端取回还在的那些，不承诺重启后一定能恢复。
@@ -9,10 +9,13 @@ import { getLang, t } from "./i18n.js";
 export const ATTACH_PROTOCOL = 1;
 const MIB = 1024 * 1024;
 /** 服务端的数字读到之前先用这一份（和 src/attachments/limits.ts 一致，读到后以服务端为准） */
-const DEFAULTS = { maxItems: 8, maxImages: 4, maxFileBytes: 10 * MIB, maxZipBytes: 50 * MIB, maxTotalBytes: 50 * MIB, maxTextChars: 100000, maxTextCharsTotal: 200000 };
+const DEFAULTS = { maxItems: 8, maxImages: 4, maxFileBytes: 10 * MIB, maxDocBytes: 30 * MIB, maxZipBytes: 50 * MIB, maxTotalBytes: 50 * MIB, maxTextChars: 100000, maxTextCharsTotal: 200000 };
 const TEXT_EXT = ["md", "markdown", "html", "htm", "txt", "csv", "json", "log", "yaml", "yml", "xml", "css", "js", "ts", "py", "sh", "ps1", "bat", "cmd"];
 const IMAGE_EXT = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", jfif: "image/jpeg", jpe: "image/jpeg" };
 const IMAGE_CONVERT = ["heic", "heif", "avif", "bmp", "tif", "tiff", "svg", "svgz", "ico", "apng", "jxl", "psd"];
+/** PDF / Office 文档：机器人那台设备读出文字交给模型；旧格式提示先另存（和 src/documents/read.ts 一致） */
+const DOC_EXT = ["pdf", "docx", "docm", "dotx", "dotm", "xlsx", "xlsm", "xltx", "xltm", "pptx", "pptm", "potx", "ppsx"];
+const LEGACY_EXT = ["doc", "dot", "xls", "xlt", "ppt", "pot", "pps", "wps", "et", "dps", "rtf", "odt", "ods", "odp", "pages", "numbers", "key"];
 /** 别的压缩格式：提示「压缩包仅支持 ZIP」（和 src/attachments/limits.ts 一致） */
 const OTHER_ARCHIVES = ["rar", "7z", "tar", "gz", "tgz", "bz2", "tbz", "tbz2", "xz", "txz", "zst", "lz", "lzma", "cab", "arj", "z", "001"];
 
@@ -37,8 +40,10 @@ export function classifyFile(name, mime, formats) {
   const ext = extOf(name);
   const type = String(mime || "").toLowerCase().split(";")[0].trim();
   const text = formats?.text || TEXT_EXT;
-  // ZIP 只认扩展名 .zip；.docx / .jar 这类内部也是 ZIP 的照原规则不收
+  // ZIP 只认扩展名 .zip；.docx / .xlsx 按文档收，.jar 这类内部也是 ZIP 的照原规则不收
   if (ext === "zip") return { kind: "zip" };
+  if ((formats?.document || DOC_EXT).includes(ext)) return /^(image|audio|video|text)\//.test(type) ? { reject: "format" } : { kind: "document" };
+  if ((formats?.legacy || LEGACY_EXT).includes(ext)) return { reject: "docConvert" };
   if (OTHER_ARCHIVES.includes(ext) || /\.tar\.[a-z0-9]+$/i.test(String(name || ""))) return { reject: "archive" };
   if (ext in IMAGE_EXT) return type && !type.startsWith("image/") ? { reject: "format" } : { kind: "image" };
   if (IMAGE_CONVERT.includes(ext)) return { reject: "imageConvert" };
@@ -49,8 +54,8 @@ export function classifyFile(name, mime, formats) {
   return { reject: "format" };
 }
 
-/** 这一类单份最多多少字节：ZIP 50 MiB，其余 10 MiB */
-const maxBytesOf = (kind, limits) => (kind === "zip" ? limits.maxZipBytes ?? DEFAULTS.maxZipBytes : limits.maxFileBytes);
+/** 这一类单份最多多少字节：ZIP 50 MiB，文档 30 MiB，其余 10 MiB */
+const maxBytesOf = (kind, limits) => (kind === "zip" ? limits.maxZipBytes ?? DEFAULTS.maxZipBytes : kind === "document" ? limits.maxDocBytes ?? DEFAULTS.maxDocBytes : limits.maxFileBytes);
 
 /**
  * 一批文件逐项核对（PRD R4）：按原顺序核算剩余的数量、图片数和合计字节，合格的依次占名额，不合格的各给原因，
@@ -78,7 +83,7 @@ export function planBatch(files, items, limits = DEFAULTS, formats, zipOk = true
 
 /** 一项没加进去的短原因（汇总在「部分文件未添加：名字（原因）、…」里） */
 export function whyText(code) {
-  const map = { format: "attach.whyFormat", archive: "attach.whyArchive", empty: "attach.whyEmpty", size: "attach.whySize", count: "attach.whyCount", agentOff: "attach.whyAgentOff", dir: "attach.whyDir", imageConvert: "attach.whyImageConvert", storage: "attach.whyStorage" };
+  const map = { format: "attach.whyFormat", archive: "attach.whyArchive", empty: "attach.whyEmpty", size: "attach.whySize", count: "attach.whyCount", agentOff: "attach.whyAgentOff", dir: "attach.whyDir", imageConvert: "attach.whyImageConvert", storage: "attach.whyStorage", docConvert: "attach.whyDocConvert", docEncrypted: "attach.whyDocEncrypted", docNoText: "attach.whyDocNoText" };
   return t(map[code] || "attach.whyUnreadable");
 }
 
@@ -128,6 +133,7 @@ export function reasonText(code, params) {
   const map = {
     count: "attach.limitCount", size: "attach.limitSize", format: "attach.format", imageConvert: "attach.imageConvert", empty: "attach.empty",
     archive: "attach.archive", agentOff: "attach.agentOff", storage: "attach.storageFull", dir: "attach.dropDir", folderChanged: "attach.sendChanged",
+    docConvert: "attach.docConvert", docEncrypted: "attach.docEncrypted", docNoText: "attach.docNoText",
     uploadFailed: "attach.uploadFailed", sourceChanged: "attach.sourceChanged",
     unreadable: "attach.unreadable", encoding: "attach.encoding", content: "attach.content", context: "attach.context", expired: "attach.expired",
     busy: "attach.busy", changed: "attach.changed", vision_unsupported: "attach.visionUnsupported", vision_unknown: "attach.visionUnknown",

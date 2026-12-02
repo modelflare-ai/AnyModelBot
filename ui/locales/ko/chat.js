@@ -11,6 +11,8 @@ export default {
   },
   "toBottom": "맨 아래로 이동",
   "copyMessage": "메시지 복사",
+  "modelGone": "현재 모델 ‘{model}’이(가) 이 서비스의 모델 목록에 없습니다. 제공이 끝났거나 이름이 바뀌었을 수 있습니다.",
+  "modelGoneSwitch": "다른 모델 선택",
   "commandsLabel": "명령어",
   "commands": {
     "stop": "처리 중인 메시지 중지",

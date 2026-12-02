@@ -131,7 +131,11 @@ export async function startWebServer(app: App, opts: { port?: number; host?: str
   /** 排进会话队列交给运行时；结束时先移出登记，再通知发消息的请求和所有接上的界面。不抛错 */
   async function runLive(t: LiveTurn, ev: InboundEvent, out: ReplySession = t): Promise<void> {
     let err: Error | undefined;
+    // 这一轮里会话、机器人默认或全局默认的模型变了（已不在列表里的模型被换掉，core/model-check.ts）：done 里告诉界面重新读
+    const models = () => [app.store.getConversation(t.conversationId)?.model ?? "", app.store.getBot(t.botId)?.defaultModel ?? "", app.config.llm.defaultModel].join("\n");
+    let before = "";
     await app.queue.run(t.conversationId === consoleConvId(t.botId) ? `web:${t.botId}:console` : `web:${t.conversationId}`, async () => {
+      before = models();
       try {
         await app.runtime.handle(ev, out, { signal: t.abort.signal });
       } catch (e) {
@@ -141,7 +145,7 @@ export async function startWebServer(app: App, opts: { port?: number; host?: str
     if (err) {
       log.warn("web chat failed", { message: err.message.slice(0, 300) });
       live.end(t, "error", { message: err.message });
-    } else live.end(t, "done", { conversationId: t.conversationId });
+    } else live.end(t, "done", { conversationId: t.conversationId, ...(models() !== before ? { modelChanged: true } : {}) });
   }
 
   // —— 应用内群聊（core/groups.ts）：一轮就是成员会话里的一条网页消息，事件转给接着这个群的界面 ——

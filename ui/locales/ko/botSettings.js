@@ -66,7 +66,12 @@ export default {
     "followGlobalWith": "전역 기본값 사용({model})",
     "utility": "백그라운드 작업 모델",
     "utilitySub": "기억 정리, 컨텍스트 관리, 인계 메모 작성에 사용합니다",
-    "sameAsChat": "대화 모델과 동일"
+    "sameAsChat": "대화 모델과 동일",
+    "fallback": "기본 모델을 쓸 수 없으면 예비 모델로 전환",
+    "fallbackSub": "서버 오류, 요청 제한, 몇 분간 응답 없음으로 재시도 후에도 실패하면 이번 턴의 나머지를 예비 모델로 이어갑니다",
+    "fallbackModel": "예비 모델",
+    "fallbackModelSub": "자동: 봇 기본값 → 전체 기본값 → 저렴한 모델",
+    "fallbackAuto": "자동"
   },
   "budget": {
     "name": "예산",

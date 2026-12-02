@@ -68,6 +68,11 @@ export default {
     utility: "后台小任务模型",
     utilitySub: "记忆整理、上下文管家与交接便条",
     sameAsChat: "与对话模型相同",
+    fallback: "主模型不可用时换用备用模型",
+    fallbackSub: "上游出错、限流或几分钟没有返回，重试后仍失败时，这一轮改用备用模型接着做",
+    fallbackModel: "备用模型",
+    fallbackModelSub: "自动：机器人默认 → 全局默认 → 低价模型",
+    fallbackAuto: "自动",
   },
   budget: {
     name: "预算",

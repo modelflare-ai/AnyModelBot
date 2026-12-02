@@ -116,12 +116,12 @@ describe.skipIf(!browserAvailable)("工作文件夹与 ZIP 界面", () => {
       await page.evaluate(({ bytes }: any) => {
         const dt = new DataTransfer();
         dt.items.add(new File([new Uint8Array(bytes)], "季度资料.zip", { type: "application/zip" }));
-        dt.items.add(new File(["%PDF"], "合同.pdf", { type: "application/pdf" }));
+        dt.items.add(new File(["x"], "合同.wps", { type: "" }));
         dt.items.add(new File(["Rar!"], "旧版.7z", { type: "" }));
         const el = document.querySelector("section.chat")!;
         for (const t of ["dragenter", "dragover", "drop"]) el.dispatchEvent(new DragEvent(t, { dataTransfer: dt, bubbles: true, cancelable: true }));
       }, { bytes });
-      await page.waitForFunction(() => document.querySelector(".composer-note")?.textContent === "部分文件未添加：合同.pdf（格式不支持）、旧版.7z（压缩包仅支持 ZIP）");
+      await page.waitForFunction(() => document.querySelector(".composer-note")?.textContent === "部分文件未添加：合同.wps（请另存为 .docx / .xlsx / .pptx 或 PDF）、旧版.7z（压缩包仅支持 ZIP）");
       await page.waitForSelector(".att-tray .att-file.ready[data-kind='zip']");
       const card = page.locator(".att-tray .att-file[data-kind='zip']");
       expect(await card.locator(".att-type").innerText()).toBe("ZIP");

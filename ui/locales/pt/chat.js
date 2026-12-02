@@ -12,6 +12,8 @@ export default {
   },
   toBottom: "Rolar até o fim",
   copyMessage: "Copiar mensagem",
+  modelGone: "O modelo atual “{model}” não está mais na lista de modelos deste serviço. Ele pode ter sido descontinuado ou renomeado.",
+  modelGoneSwitch: "Escolher outro modelo",
   commandsLabel: "Comandos",
   commands: {
     stop: "Parar a mensagem em andamento",

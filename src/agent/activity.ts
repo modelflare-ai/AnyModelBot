@@ -231,6 +231,23 @@ export class ActivityLog {
     }
   }
 
+  /**
+   * amb-stream 报来的实时输出（见 LiveOutput，不是 DSH 会话事件）：只更新还在进行的那一步，记下它在想、在写还是在准备调用工具。
+   * 返回 undefined = 不是进行中的这一步（报告晚到，这一步已经记完了），不用管；否则返回自上次报告以来有没有收到输出（看门狗算进展）
+   */
+  stream(out: { turn: number; step: number; phase: string; tool?: string; chunks: number }): boolean | undefined {
+    const cur = this.find(`m${out.turn}.${out.step}`);
+    if (!cur || cur.kind !== "model" || cur.status !== "running") return undefined;
+    const phase = out.phase === "thinking" || out.phase === "writing" || out.phase === "tool" ? out.phase : undefined;
+    // 工具调用开头那一块还没带出工具名：等下一次报告（最多几百毫秒），先不改
+    const live = phase === "tool" && !out.tool ? cur.live : phase ? { phase, ...(phase === "tool" ? { tool: out.tool } : {}) } : undefined;
+    if (live?.phase !== cur.live?.phase || live?.tool !== cur.live?.tool) {
+      const { live: _old, ...rest } = cur;
+      this.put(live ? { ...rest, live } : rest);
+    }
+    return out.chunks > 0;
+  }
+
   /** 回合正常结束：还在后台跑的命令不算失败，注明回复时它仍在运行（结束后代理会被唤醒，另发一条回复） */
   finish(time = Date.now()): void {
     for (const s of this.steps) if (s.kind === "job" && s.status === "running") this.put({ ...s, status: "ok", summary: [s.summary, tr("activity.stillRunning")].filter(Boolean).join(" "), ms: Math.max(0, time - s.at) });
@@ -267,6 +284,8 @@ export class ActivityLog {
 
   private put(step: ActivityStep): void {
     for (const k of Object.keys(step) as Array<keyof ActivityStep>) if (step[k] === undefined) delete step[k];
+    // 正在返回什么只对进行中的那一步有意义（结束、被打断后不再带着）
+    if (step.status !== "running") delete step.live;
     const i = this.steps.findIndex((s) => s.id === step.id);
     if (i >= 0) this.steps[i] = step;
     else {
@@ -282,8 +301,15 @@ export function describeStep(s: ActivityStep): string {
   const what = s.summary ? `${s.title}：${s.summary}` : s.title;
   const doing = s.status === "running" || !!s.cut;
   switch (s.kind) {
-    case "model":
-      return doing ? tr("activity.descWaiting", { model: s.title }) : tr("activity.descReplied", { model: s.title, summary: s.summary ? tr("activity.withSummary", { text: s.summary }) : "" });
+    case "model": {
+      if (!doing) return tr("activity.descReplied", { model: s.title, summary: s.summary ? tr("activity.withSummary", { text: s.summary }) : "" });
+      // 还在返回时说它在想、在写还是在准备工具；还没收到任何输出时是在等它
+      const live = s.status === "running" ? s.live : undefined;
+      if (live?.phase === "thinking") return tr("activity.descThinking", { model: s.title });
+      if (live?.phase === "writing") return tr("activity.descWriting", { model: s.title });
+      if (live?.phase === "tool" && live.tool) return tr("activity.descPreparing", { model: s.title, tool: live.tool });
+      return tr("activity.descWaiting", { model: s.title });
+    }
     case "tool":
       return doing ? tr("activity.descRunning", { what }) : tr(s.status === "error" ? "activity.descFailed" : "activity.descDone", { what });
     case "retry":

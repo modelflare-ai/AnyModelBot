@@ -185,6 +185,8 @@ export interface TaskServiceOptions {
   approvals?: TaskApprovals;
   /** 机器人没设模型时用的默认模型 */
   defaultModel?: () => string;
+  /** 规则运行前核对模型：存下的模型不在当前服务的列表里了就换掉（core/model-check.ts） */
+  settleModel?: (botId: string, conversationId: string) => Promise<void>;
   /** 发给网关前限定到机器人用的 Key（同聊天） */
   route?: (botId: string, model: string) => string;
   maxBackground?: number;
@@ -2963,6 +2965,7 @@ export class TaskService {
     const mode = run.mode === "act" ? "act" : "observe";
     const permission = rulePermission(mode, this.o.host.settings(rule.botId).permission);
     this.store.updateRun(run.id, { state: "running", startedAt: now, permission });
+    await this.o.settleModel?.(rule.botId, rule.conversationId).catch((e: Error) => log.warn("model check before a rule run failed", { rule: rule.id, message: e.message.slice(0, 200) }));
     const model = this.checkModel(rule);
     const l: Live = {
       runId: run.id,

@@ -15,14 +15,28 @@ const kTokens = (n) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1)}k
 
 /** 正在进行的那一步，用在工作状态行上："运行 bash" / "等待 grok-4.7 回复"（和用时合成一句：activity.stepFor） */
 export function currentStep(steps) {
-  const s = (steps || []).findLast((x) => x.status === "running");
+  const list = steps || [];
+  const s = list.findLast((x) => x.status === "running");
   if (!s) return "";
-  if (s.kind === "model") return t("activity.waitingModel", { model: s.title });
+  if (s.kind === "model") return modelPhase(s, list.slice(list.indexOf(s) + 1).some((x) => x.kind === "retry"));
   if (s.kind === "tool") return t("activity.runningTool", { tool: s.title });
   if (s.kind === "subagent") return t("activity.subagent");
   if (s.kind === "compact") return t("activity.compact");
   if (s.kind === "job") return t("activity.job");
   return s.title;
+}
+
+/**
+ * 模型那一步在做什么（step.live 是服务端按实时输出记的，见 src/domain/activity.ts）：在想、在写、在准备调用工具；
+ * 还没收到任何输出时是在等服务器，这一步之后记过重试（请求失败、超时没回应）就说在重试
+ */
+function modelPhase(s, retried) {
+  const model = s.title;
+  const live = s.live;
+  if (live?.phase === "writing") return t("activity.modelWriting", { model });
+  if (live?.phase === "thinking") return t("activity.modelThinking", { model });
+  if (live?.phase === "tool") return live.tool ? t("activity.modelTool", { model, tool: live.tool }) : t("activity.modelToolAny", { model });
+  return retried ? t("activity.modelRetrying", { model }) : t("activity.waitingModel", { model });
 }
 
 /** 按 id 新增或覆盖一步（SSE 的 activity 事件） */
@@ -50,7 +64,7 @@ function Step({ s, now }) {
   const ms = s.status === "running" ? now - s.at : s.ms;
   const head = html`<span class=${`dot ${DOT[s.status] || ""}`} aria-hidden="true"></span>
     <${Icon} name=${KIND_ICON[s.kind] || "info"} size="sm" class="k" />
-    <span class="t">${s.kind === "model" && (s.status === "running" || s.cut) ? t("activity.waitingModel", { model: s.title }) : s.title}</span>
+    <span class="t">${s.kind === "model" && s.status === "running" ? modelPhase(s, false) : s.kind === "model" && s.cut ? t("activity.waitingModel", { model: s.title }) : s.title}</span>
     ${s.summary && html`<span class="s">${s.summary}</span>`}
     <span class="grow"></span>
     ${ms != null && html`<span class=${`d num${s.status === "running" ? " shimmer" : ""}`}>${stepDur(ms)}</span>`}

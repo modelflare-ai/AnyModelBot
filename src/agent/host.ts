@@ -3,7 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFile, execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { lineLogger, logger } from "../log.js";
+import { lineLogger, logger, redactText } from "../log.js";
+import { bareModel } from "../providers/modelflare.js";
 import type { Store } from "../store/db.js";
 import { BOT_HEADER, type AgentBridge, type Rejection } from "./bridge.js";
 import { ApiFallbacks, shapeRejection, type ApiFallback } from "./api-fallback.js";
@@ -155,6 +156,29 @@ export interface TurnObserver {
   onInterim?(text: string): void;
   /** 代理用 present 交付了文件：已按 deliverables 过滤（工作区里真实存在的普通文件，真实路径） */
   onPresent?(files: string[]): void;
+  /**
+   * 模型这一步到目前为止写出的回复正文（流式，累计的全文；换了一次尝试、或这一步写完了以后从空的开始）。
+   * 这一步最后带了工具调用时，这段话随后以 onInterim 交来；不带时它就是回复
+   */
+  onDraft?(text: string): void
+  /** 主模型重试后仍然失败，这一轮余下的请求改用备用模型（code 是 DSH 的失败码） */
+  onFallback?(from: string, to: string, code: string): void;
+}
+
+/**
+ * amb-stream 插件报来的一次模型请求的实时输出（经 bridge /dsh/stream，每个会话最多每 250 毫秒一次）。
+ * 宿主把它当作 "stream" 事件交给这一轮的观察者：phase 为空 = 还没收到任何输出（在等服务器）；
+ * chunks = 上次报告以来收到的输出块，有就说明模型还在返回（看门狗算进展）
+ */
+export interface LiveOutput {
+  sessionId: string;
+  attempt: string;
+  turn: number;
+  step: number;
+  phase: "" | "thinking" | "writing" | "tool";
+  tool?: string;
+  text: string;
+  chunks: number;
 }
 
 /**
@@ -247,6 +271,11 @@ export interface AgentHostOptions {
   systemProxy?: (url: string) => Promise<string | undefined>;
   /** macOS 桌面版：电脑操作工具调用前先查系统权限（amb-computer-use-gate 经 bridge 问 tools/computer-use/permissions.ts） */
   cuPermissionCheck?: () => boolean;
+  /**
+   * 模型请求重试后仍然失败时这一轮换哪个模型（机器人设置里的备用模型，见 modelFallback()）：返回送进网关的写法，空串 = 不换。
+   * failed 是出错的那个（同样是送进网关的写法）
+   */
+  fallbackModel?: (failed: string) => Promise<string>;
 }
 
 export type HostState = "stopped" | "starting" | "running" | "backoff" | "error";
@@ -346,6 +375,20 @@ export interface ModelRoute {
   /** 模型资料明确写了看不看图；没有资料时按模型名判断（acceptsImages） */
   vision?: boolean;
 }
+
+/**
+ * 换个模型可能就好的失败（amb-control 插件报来的 DSH 失败码，见 dsh-llm-pi-ai classifyPiAiError）：上游 5xx、限流、
+ * 超时、连接中断、空回复，以及上游自己的额度用尽（5xx 里说 quota）。用户余额不足（402）、Key 无效、请求本身不被接受、
+ * 上下文太长都不换：换了模型也一样。
+ */
+export function fallbackWorth(code: string, message: string): boolean {
+  if (/\b402\b/.test(message)) return false;
+  if (["SERVER", "RATE_LIMIT", "TIMEOUT", "TRANSPORT", "EMPTY_RESPONSE"].includes(code)) return true;
+  return code === "QUOTA" && /\b5\d\d\b/.test(message);
+}
+
+/** 两个写法（带不带内置网关的 provider 前缀）是不是同一个模型 */
+const sameModelId = (a: string, b: string) => bareModel(a) === bareModel(b);
 
 /**
  * 补丁里的 provider：每种接口一个（Anthropic 的 baseURL 是 bridge 根地址，另两个是 …/v1）。Responses 再按推理分两个：
@@ -604,6 +647,8 @@ interface HostTurn {
   wake?: boolean;
   /** 宿主发起的这一轮已经空闲过一次：之后再忙起来就是代理自己醒了 */
   idleSeen?: boolean;
+  /** 这一轮的观察者：amb-stream 报来的实时输出交给它（liveOutput） */
+  observer?: TurnObserver;
 }
 
 /** 一轮的结果 */
@@ -855,6 +900,10 @@ export class AgentHost {
       // 用户随消息发的 ZIP：zip_list / zip_extract 经 bridge 由宿主核对归属后查看、安全解压（attachments/unzip.ts）
       "    - id: amb-zip",
       `      name: ${yamlStr(path.join(this.o.runtimeDir, "plugins", "amb-zip.mjs"))}`,
+      // PDF / Word / Excel / PowerPoint：read_document 读，write_spreadsheet / write_document 写 .xlsx / .docx，
+      // 都经 bridge 由宿主用纯 JS 做（documents/）：沙箱里通常没有 Python、Office、LibreOffice
+      "    - id: amb-docs",
+      `      name: ${yamlStr(path.join(this.o.runtimeDir, "plugins", "amb-docs.mjs"))}`,
       // 工作文件夹：每条消息绑定的目录成为这个会话（和它的子代理）的可写根（宿主经指令通道告诉它，见 bindFolder）
       "    - id: amb-workfolder",
       `      name: ${yamlStr(path.join(this.o.runtimeDir, "plugins", "amb-workfolder.mjs"))}`,
@@ -879,6 +928,9 @@ export class AgentHost {
       // 宿主 → 代理进程的指令通道：按会话中止、插话、按会话选模型；长命令转后台后等它的结果
       "    - id: amb-control",
       `      name: ${yamlStr(path.join(this.o.runtimeDir, "plugins", "amb-control.mjs"))}`,
+      // 模型正在返回的输出（在想、在写、写了什么）：回合进行中实时显示，长回复不被看门狗当成卡住（DSH 只在一次回复完整收到后才记进会话）
+      "    - id: amb-stream",
+      `      name: ${yamlStr(path.join(this.o.runtimeDir, "plugins", "amb-stream.mjs"))}`,
       // 机器人之间发消息：聊天会话的 message_bot / bot_request（任务、规则会话和子代理里由 amb-tasks 去掉，只发一层）
       "    - id: amb-collab",
       `      name: ${yamlStr(path.join(this.o.runtimeDir, "plugins", "amb-collab.mjs"))}`,
@@ -1737,23 +1789,10 @@ exec "$REAL" "$@"
     const isInit = !!this.initRoute && this.routeKey(this.initRoute) === key;
     // 插件刚起来可能还没来取指令：要靠它时等一会儿；启动时的默认路线不靠它也能用
     const ready = this.control.connected || (!(isInit && this.childRoutes.has(key)) && (await this.control.ready(5000)));
-    if (!this.childRoutes.has(key)) {
-      if (!ready) return false;
-      const list = [...new Set(this.childRoutes.values()), route];
-      try {
-        await this.control.send("providers", { providers: providerProfiles(list, this.o.bridge.url, this.o.botId) }, 20_000);
-        this.childRoutes.set(key, route);
-        this.childRoutes.set(this.routeKey({ provider: "magpie", model: route.model }), route);
-        log.info("model added to the running dsh", { bot: this.o.botId, model: route.model, provider: route.provider });
-      } catch (e) {
-        log.warn("could not add a model to the running dsh", { bot: this.o.botId, model: route.model, message: (e as Error).message.slice(0, 300) });
-        return false;
-      }
-    }
+    if (!(await this.addRoute(route, ready))) return false;
     if (ready) {
       try {
-        const setting = this.o.effort?.() ?? "auto";
-        const effort = setting !== "auto" && effortApplies(route.api, route.reasoning) ? setting : undefined;
+        const effort = this.effortFor(route);
         await this.control.send("select", { sessionId, provider: route.provider, model: route.model, effort }, 10_000);
         return true;
       } catch (e) {
@@ -1761,6 +1800,52 @@ exec "$REAL" "$@"
       }
     }
     return isInit;
+  }
+
+  /** 子进程还不认识这条路线：经插件补进 provider 配置（不改哪个会话用它）。插件不通、补不进去时返回 false */
+  private async addRoute(route: ModelRoute, ready: boolean): Promise<boolean> {
+    const key = this.routeKey(route);
+    if (this.childRoutes.has(key)) return true;
+    if (!ready) return false;
+    const list = [...new Set(this.childRoutes.values()), route];
+    try {
+      await this.control.send("providers", { providers: providerProfiles(list, this.o.bridge.url, this.o.botId) }, 20_000);
+      this.childRoutes.set(key, route);
+      this.childRoutes.set(this.routeKey({ provider: "magpie", model: route.model }), route);
+      log.info("model added to the running dsh", { bot: this.o.botId, model: route.model, provider: route.provider });
+      return true;
+    } catch (e) {
+      log.warn("could not add a model to the running dsh", { bot: this.o.botId, model: route.model, message: (e as Error).message.slice(0, 300) });
+      return false;
+    }
+  }
+
+  /** 这条路线带的推理强度：用户选了、这个接口和模型也支持时 */
+  private effortFor(route: ModelRoute): string | undefined {
+    const setting = this.o.effort?.() ?? "auto";
+    return setting !== "auto" && effortApplies(route.api, route.reasoning) ? setting : undefined;
+  }
+
+  /**
+   * 模型请求重试后仍然失败（amb-control 插件来要备用模型）：值得换（fallbackWorth）、机器人设置给了一个不同的模型、
+   * 补得进子进程时，返回它的路线，这一轮余下的请求都用它（插件只问一次，下一轮回到原来的模型）；
+   * 告诉这一轮的观察者换了（对话里说一句，状态行跟着变）。否则返回 {}，照常失败。
+   */
+  async modelFallback(body: any): Promise<{ provider?: string; model?: string; effort?: string }> {
+    const sessionId = String(body?.sessionId ?? "");
+    const code = String(body?.code ?? "");
+    const message = String(body?.message ?? "");
+    const turn = [...this.turns.values()].find((t) => t.sessionId === sessionId && !t.finishing && !t.stopping);
+    const failed = turn?.model || String(body?.failed ?? "");
+    if (!failed || !this.o.fallbackModel || !fallbackWorth(code, message)) return {};
+    const model = await this.o.fallbackModel(failed).catch(() => "");
+    if (!model || sameModelId(model, failed)) return {};
+    const route = await this.routeFor(model);
+    if (!(await this.addRoute(route, this.control.connected || (await this.control.ready(5000))))) return {};
+    log.warn("model kept failing; the rest of this turn uses the fallback model", { bot: this.o.botId, from: failed, to: model, code, message: redactText(message.slice(0, 300)) });
+    turn?.observer?.onEvent?.("model/fallback", { from: failed, to: model, code }, Date.now());
+    const effort = this.effortFor(route);
+    return { provider: route.provider, model: route.model, ...(effort ? { effort } : {}) };
   }
 
   /** 子进程里每个会话现在绑定的工作文件夹（amb-workfolder 记着的那份）：sessionId → 键；换了子进程清空、按需重发 */
@@ -1832,7 +1917,7 @@ exec "$REAL" "$@"
     this.api = route.api;
     this.fallback = route.fallback;
     let accept!: () => void;
-    const turn: HostTurn = { sessionId: s.id, model: input.model, accepted: new Promise<void>((r) => (accept = r)), finishing: false, stopping: false };
+    const turn: HostTurn = { sessionId: s.id, model: input.model, accepted: new Promise<void>((r) => (accept = r)), finishing: false, stopping: false, observer: input.observer };
     this.turns.set(input.conversationId, turn);
     this.claimed.delete(input.conversationId);
     const images = this.imageInput ? (input.images ?? []) : [];
@@ -2151,6 +2236,26 @@ exec "$REAL" "$@"
   }
 
   /**
+   * amb-stream 插件报来的模型实时输出：交给正在跟踪这个会话的那一轮（"stream" 事件，见 LiveOutput）。
+   * 子代理、后台任务的会话没有宿主跟踪的回合，不管
+   */
+  liveOutput(body: any): void {
+    const sessionId = String(body?.sessionId ?? "");
+    if (!sessionId) return;
+    const out: LiveOutput = {
+      sessionId,
+      attempt: String(body.attempt ?? ""),
+      turn: Number(body.turn) || 0,
+      step: Number(body.step) || 0,
+      phase: ["thinking", "writing", "tool"].includes(body.phase) ? body.phase : "",
+      ...(typeof body.tool === "string" && body.tool ? { tool: body.tool.slice(0, 100) } : {}),
+      text: typeof body.text === "string" ? body.text : "",
+      chunks: Number(body.chunks) || 0,
+    };
+    for (const t of this.turns.values()) if (t.sessionId === sessionId && !t.finishing && !t.stopping) t.observer?.onEvent?.("stream", out, Date.now());
+  }
+
+  /**
    * 跟踪代理自己醒来的一轮（见 tap）：和普通回合一样记步骤、算用量、收交付文件，能插话、能中止，
    * 结束时返回模型的回复，由运行时发到会话里。
    */
@@ -2160,7 +2265,7 @@ exec "$REAL" "$@"
     w.taken = true;
     const route = await this.routeFor(input.model);
     this.active++;
-    const turn: HostTurn = { sessionId: w.sessionId, model: input.model, accepted: Promise.resolve(), finishing: false, stopping: false, wake: true };
+    const turn: HostTurn = { sessionId: w.sessionId, model: input.model, accepted: Promise.resolve(), finishing: false, stopping: false, wake: true, observer: input.observer };
     this.turns.set(input.conversationId, turn);
     const trk = this.tracker(w.sessionId, route, input.observer);
     try {

@@ -66,7 +66,12 @@ export default {
     "followGlobalWith": "全体の既定設定を使う（{model}）",
     "utility": "バックグラウンド処理用モデル",
     "utilitySub": "メモリの整理、コンテキスト管理、引き継ぎメモに使います",
-    "sameAsChat": "チャットと同じモデル"
+    "sameAsChat": "チャットと同じモデル",
+    "fallback": "メインのモデルが使えないときは予備モデルに切り替える",
+    "fallbackSub": "サーバーエラー、レート制限、数分間応答なしで再試行しても失敗したとき、そのターンの残りを予備モデルで続けます",
+    "fallbackModel": "予備モデル",
+    "fallbackModelSub": "自動：ボットの既定 → 全体の既定 → 低価格モデル",
+    "fallbackAuto": "自動"
   },
   "budget": {
     "name": "予算",

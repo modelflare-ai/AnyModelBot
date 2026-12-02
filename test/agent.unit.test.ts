@@ -452,8 +452,9 @@ describe("agent API per model", () => {
     const text = patchOf([{ ...routes[0], limits: { window: 1_050_000, maxTokens: 32_000 } }, { ...routes[3], limits: { window: 64_000, maxTokens: 16_000 } }]);
     expect(text).toContain('          - id: "mfb-b/gemini-3.6-flash"\n            name: "gemini-3.6-flash"\n            contextWindow: 64000\n            maxTokens: 16000\n');
     expect(text).toContain('          - id: "mfb-b/gpt-6.1-terra"\n            name: "gpt-6.1-terra"\n            contextWindow: 1050000\n            maxTokens: 32000\n');
-    // 指令通道插件
+    // 指令通道插件；模型正在返回的输出（实时显示、看门狗算进展）
     expect(text).toContain('    - id: amb-control\n      name: "/rt/plugins/amb-control.mjs"\n');
+    expect(text).toContain('    - id: amb-stream\n      name: "/rt/plugins/amb-stream.mjs"\n');
   });
 
   it("web_search searches through the host: the amb-web-search plugin, and a top-level web row selecting it (fetch stays http)", () => {

@@ -83,7 +83,10 @@ function fakeDsh() {
   };
 }
 
-describe("amb-control 插件：重试后仍然失败时向宿主要备用模型", () => {
+// 插件要用 DSH 的包：没装 dsh-runtime 的依赖时（CI 的单元测试任务）跳过
+const dshPackages = fs.existsSync(path.join(import.meta.dirname, "../dsh-runtime/node_modules/@deepseek-ai/dsh-llm/package.json"));
+
+describe.skipIf(!dshPackages)("amb-control 插件：重试后仍然失败时向宿主要备用模型", () => {
   let bridge: AgentBridge | undefined;
   const env = { ...process.env };
   afterEach(async () => {

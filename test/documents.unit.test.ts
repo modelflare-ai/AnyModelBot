@@ -356,7 +356,10 @@ describe("文档工具（宿主一侧）", () => {
   });
 });
 
-describe("amb-docs 插件", () => {
+// 插件要用 DSH 的包：没装 dsh-runtime 的依赖时（CI 的单元测试任务）跳过
+const dshPackages = fs.existsSync(path.join(import.meta.dirname, "../dsh-runtime/node_modules/@deepseek-ai/dsh-tools/package.json"));
+
+describe.skipIf(!dshPackages)("amb-docs 插件", () => {
   let bridge: AgentBridge | undefined;
   const env = { ...process.env };
   afterEach(async () => {

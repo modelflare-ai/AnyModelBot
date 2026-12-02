@@ -85,7 +85,7 @@ describe.skipIf(!browserAvailable)("切换 Key 的提示不被窗口角上的按
       // 顶栏的外边距、内边距跟着主区一起滑（--dur-slow），滑完再量
       await page.waitForTimeout(800);
       expect((await page.locator(".chat > .chat-head").boundingBox())!.y).toBeLessThan(1);
-      const buttons = await page.locator(".chat > .chat-head .icon-btn").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().right));
+      const buttons = await page.locator(".chat > .chat-head .icon-btn").evaluateAll((els: Element[]) => els.map((e) => e.getBoundingClientRect().right));
       expect(Math.max(...buttons)).toBeLessThanOrEqual(caption.x);
     } finally {
       await page.close();

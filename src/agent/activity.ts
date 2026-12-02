@@ -238,9 +238,10 @@ export class ActivityLog {
   stream(out: { turn: number; step: number; phase: string; tool?: string; chunks: number }): boolean | undefined {
     const cur = this.find(`m${out.turn}.${out.step}`);
     if (!cur || cur.kind !== "model" || cur.status !== "running") return undefined;
-    const phase = out.phase === "thinking" || out.phase === "writing" || out.phase === "tool" ? out.phase : undefined;
+    type Phase = NonNullable<ActivityStep["live"]>["phase"];
+    const phase: Phase | undefined = out.phase === "thinking" || out.phase === "writing" || out.phase === "tool" ? (out.phase as Phase) : undefined;
     // 工具调用开头那一块还没带出工具名：等下一次报告（最多几百毫秒），先不改
-    const live = phase === "tool" && !out.tool ? cur.live : phase ? { phase, ...(phase === "tool" ? { tool: out.tool } : {}) } : undefined;
+    const live: ActivityStep["live"] = phase === "tool" && !out.tool ? cur.live : phase ? { phase, ...(phase === "tool" && out.tool ? { tool: out.tool } : {}) } : undefined;
     if (live?.phase !== cur.live?.phase || live?.tool !== cur.live?.tool) {
       const { live: _old, ...rest } = cur;
       this.put(live ? { ...rest, live } : rest);

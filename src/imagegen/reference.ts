@@ -40,7 +40,7 @@ export interface RefVerdict {
 
 /** 参与核对的一项附件（只用规范化后真正会交出去的那一份的数字） */
 export interface RefItem {
-  kind: "image" | "text" | "zip";
+  kind: "image" | "text" | "zip" | "document";
   /** 规范化后的类型：image/png 或 image/jpeg */
   mime: string;
   width: number;

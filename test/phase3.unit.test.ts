@@ -211,6 +211,7 @@ describe("steward", () => {
     expect(linesFor(20_000, 16_000).check).toBe(8_000);
   });
   it("the plugin in the DSH process computes the same headroom as the host", async () => {
+    // @ts-expect-error 插件是原生 JS，没有类型声明
     const mod: any = await import("../dsh-runtime/plugins/amb-context-lines.mjs");
     for (const [window, max] of [[8_000, 2_000], [20_000, 16_000], [64_000, 16_000], [128_000, 32_000], [200_000, 0], [256_000, 32_000], [400_000, 32_000], [1_050_000, 32_000]]) {
       expect(mod.headroomFor(window, max), `${window}/${max}`).toBe(dshHeadroom(window, max));

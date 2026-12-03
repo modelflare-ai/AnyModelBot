@@ -421,6 +421,7 @@ const dshPackages = fs.existsSync(path.join(import.meta.dirname, "../dsh-runtime
 describe.skipIf(!dshPackages)("amb-compaction plugin: DSH's compaction engine with a per-model line and a personal-assistant summary", () => {
   /** 不起 DSH：拿引擎原型上的方法，在一个只有 config 和 llm 的对象上跑 */
   async function engine(models: Record<string, { window?: number; max?: number }>) {
+    // @ts-expect-error 插件是原生 JS，没有类型声明
     const mod: any = await import("../dsh-runtime/plugins/amb-compaction.mjs");
     const proto = mod.default.prototype;
     const warned: string[] = [];

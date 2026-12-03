@@ -96,6 +96,7 @@ bots/<id>/
 | `channel-send` | 背景任務，結果會主動發到聊天管道。第一次用時問使用者 | `task_start`、`task_message` 被拒絕 |
 | `computer-use` | 操作電腦 | 不載入 |
 | `accounts` | 使用者授權的帳號（Notion、飛書資料） | 不載入 |
+| `castaly` | 用登入的 Modelflare 帳戶在 Castaly 創作、讀那裡的作品和素材（`castaly_status`、`castaly_models`、`castaly_generate`、`castaly_video_tool`、`castaly_library`、`castaly_import`、`castaly_share`、`castaly_delete`）。生成和影片工具花使用者的餘額，結果存進 `app/works/`，取回的素材存進 `app/assets/`。生成、影片工具和讀創作記錄第一次用時問使用者；投稿到 Castaly 社群、撤回投稿和刪除創作記錄每次都問使用者，不受機器人設定影響。只有目錄 Bot 能宣告，使用者自建的機器人沒有這組工具 | 不載入 |
 
 macOS 和 Windows 上，指令層面的網路中斷靠靜態掃描，執行階段只攔工具呼叫。
 
@@ -264,7 +265,7 @@ npm run bot -- check bots/<id> --full   # 可選：再跑繪製和真實模型�
 
 ```text
 bots/<id>/          每個 Bot 一個目錄
-catalog.json        { "featured": [id…], "removed": { id: { reason, security? } } }
+catalog.json        { "featured": [id…], "pinned": [id…], "removed": { id: { reason, security? } } }
 catalog.lock.json   每個 Bot 上次發布的記錄，由 pack 維護，留在發布機器上
 ```
 
@@ -274,6 +275,7 @@ npm run bot -- takedown <id> --root . --reason "原因" [--security]
 npm run bot -- who-uses <技能> --root .
 ```
 
+- `catalog.json` 內建目錄和線上目錄都讀。`pinned` 裡的 Bot 置頂：還沒用過時出現在側欄「我的」的最上面（別的新 Bot 進「上新」），目錄和發現頁裡也排在最前。置頂只決定第一次放在哪，放好之後使用者可以拖走或移除；從 `pinned` 裡拿掉後，已經放好的不動。
 - `pack` 把每個 Bot 過一遍靜態檢查，有一個不過就什麼都不寫。產物是 `index.json`、`index.json.sig`、`bundles/`、`thumbs/`，放到目錄位址下就算發布。
 - 明確使用遠端目錄的用戶端啟動時和之後每 6 小時拉一次（帶 ETag），驗簽失敗不更新；快取也要驗簽。介面和技能按 sha256 驗證。
 - 下架後重新 `pack` 並發布，24 小時內用戶端生效。普通下架只提示使用者；`--security` 會立刻停掉程序、刪掉技能，使用者的資料不動。

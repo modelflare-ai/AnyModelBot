@@ -31,7 +31,7 @@ export default {
     },
     {
       "title": "Sohbet uygulamalarında bul",
-      "caption": "Bir kez bağla, sonra aynı botla — ve aynı bellekle — Slack, Telegram veya Discord’dan sohbet et."
+      "caption": "Bir kez bağla, sonra aynı botla — ve aynı bellekle — WhatsApp, Slack, Telegram veya Discord’dan sohbet et."
     }
   ],
   "ui": {

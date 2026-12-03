@@ -18,6 +18,7 @@ export default {
   },
   "minimumVersion": "AnyModelBot {version} 以降が必要です。",
   "requirements": {
+    "castaly": "Modelflare アカウントでのログインが必要です。生成は Castaly の残高から従量課金され、作品は castaly.ai にも表示されます。",
     "printfilm": "構成と編集には端末上の Python 3.10+、素材の検証と映像合成には FFmpeg（ffprobe を含む）が必要です。AI 画像・動画の生成は Modelflare への接続が必要で、従量課金です。"
   }
 };

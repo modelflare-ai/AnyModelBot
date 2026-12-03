@@ -32,6 +32,7 @@
 | 微信登录态与同步游标 | 数据目录内（`weixin/` 等） | 与微信 iLink 接口通信时会 | 腾讯微信 |
 | 飞书聊天账号的 App ID / Secret | `anymodel.db` | 与飞书开放平台建立长连接时会 | 飞书 |
 | Telegram、Slack、Discord 的 token | `anymodel.db` | 与对应平台通信时会 | 你接入的平台 |
+| WhatsApp 登录态（关联设备的密钥） | `whatsapp/<账号>/` | 与 WhatsApp 通信时会 | WhatsApp（Meta） |
 | 允许名单与使用请求 | `anymodel.db`：谁能用哪个渠道账号、陌生人发来的第一条消息（截断，帮你认出是谁） | 不会 | — |
 | 待发送的回复 | `anymodel.db` 的出站队列：还没发出去的消息内容和原因，包括等对方下次发消息再发的微信消息（最多留 7 天；发出去的留 7 天、发不出去的留 30 天后删除） | 发送时会 | 微信 / 飞书 |
 | 后台任务和规则 | `anymodel.db`（任务、规则、运行记录，留 30 天）；任务文件夹在 `workspaces/<机器人>/tasks/`，30 天没动过会删除（先在「需要你」里告诉你）；它们的会话记录在 `dsh/<机器人>/sessions/`，随任务一起删除 | 运行时会 | 同对话：作为模型请求的上下文，经 Modelflare 发给你选定的供应商 |
@@ -61,6 +62,7 @@
 - 请求里包含模型回答所需的内容：提示词、对话上下文、被用到的记忆、文件内容、工具结果，以及电脑操作时的截图。
 - 请求带有 `X-Modelflare-Skill: anymodel-bot/<版本>` 头，用于在 Modelflare 侧标识来源；应用里打开的 Modelflare 链接带 `utm_source=anymodelbot`。 从应用打开充值页时，网址 `#` 后面带着登录时 ID Token 里的账户标识（`#amb_account=…`，不是密钥），Modelflare 网页据此核对浏览器里登录的是不是同一个账户；`#` 后面的内容不会发给服务器、CDN 或统计脚本。「已切换 Key 配置」的提示只在本机用随机盐对 Key 算 HMAC 做比较，不保存、也不上传 Key 或它的摘要。
 - Modelflare 会保留请求日志；保留什么、保留多久，见 [Modelflare 信任中心](https://modelflare.dev/trust?utm_source=anymodelbot&utm_campaign=amb_readme)。各模型供应商对数据的处理，以它们各自的条款为准。
+- Castaly（目录里的图片视频 Bot）：用它生成时，提示词、参数和你让它用的参考素材，会用你登录的 Modelflare 账户发到 Castaly（Modelflare 的图片视频创作服务，castaly.ai）；生成的作品会出现在你在 castaly.ai 的创作记录里，费用从你在 Castaly 能用的余额里扣。你让它查看或取回 Castaly 上的作品和素材时，它会读取你在那里的创作记录和素材库，取回的文件存在这台设备上。用它提升视频清晰度或补帧时，那段视频会上传到 Castaly，作为这一次任务的临时素材。只有你要求、并且在本程序的弹窗里确认之后，它才会把作品投稿到 Castaly 社区（审核通过后所有人都能看到；你在弹窗里确认了，提示词、参数和参考素材才会一起公开）、撤回投稿，或者从你在 Castaly 的创作记录里删除任务；这几类操作每次都会问你。工作台的排法、配方、快捷操作和默认规格只存在这台设备上。生成和读取创作记录在第一次用时会先问你；没有登录账户时这些功能不可用。
 
 ## 用自己的官方 API Key
 
@@ -87,6 +89,8 @@
 - 微信渠道：与 `ilinkai.weixin.qq.com` 通信，并从微信 CDN 下载你发来的图片和文件。
 - 飞书渠道：与飞书开放平台保持长连接。
 - Telegram、Slack、Discord 渠道：接入后与 `api.telegram.org`、`slack.com`、`discord.com` 及其文件地址通信，用来收发消息和你发来的文件。
+- WhatsApp 渠道：接入后作为你账号的一台关联设备，与 WhatsApp 的服务器（`web.whatsapp.com`、`*.whatsapp.net`）保持连接，用来收发消息和文件。
+- 语音消息转写：你在 WhatsApp、Telegram、Discord、Slack 里发给机器人的语音，会下载到这台设备，再把音频发给转写服务换成文字。连接了 Modelflare 时发到 Modelflare（用这个机器人的 Key）；没连但填了 OpenAI 官方 Key 时发到 OpenAI；自己指定了 OpenAI 兼容模型地址的部署发到那个地址。音频不保存在本机，转出的文字作为消息内容保存。微信的语音由微信自己转写。
 - Windows 上开启代理模式且系统里没有可用的 PowerShell 7 时，从微软官方发布地址下载 PowerShell 7（可用 `AMB_PWSH_AUTO_INSTALL=0` 关闭，详见[开发文档](./development.md)）。
 - 桌面安装版启动后及每 6 小时向 GitHub 检查应用更新，默认后台下载更新文件；可在「设置 → 常规」关闭自动下载。请求不带账户凭据或聊天内容，安装需要你点击「重启并更新」，且没有正在运行的任务。
 - 查看还没安装的新版本「更新了什么」时，从 GitHub（`raw.githubusercontent.com`）读取那个版本的更新日志。只在你点开时请求，不带账户凭据或聊天内容；已安装版本的更新日志随应用打包，不联网。
@@ -100,7 +104,8 @@
 
 ## 渠道
 
-- 你在微信、飞书、Telegram、Slack、Discord 里和机器人收发的消息，会经过这些平台的服务器，受它们各自的隐私政策约束。
+- 你在微信、飞书、Telegram、Slack、Discord、WhatsApp 里和机器人收发的消息，会经过这些平台的服务器，受它们各自的隐私政策约束。
+- WhatsApp 是把这台电脑关联成你账号的一台设备（经开源库 Baileys，不是官方的机器人接口），所以这个账号收到的消息都会到达本程序。默认只处理你「给自己发消息」对话里的内容，其他对话的消息直接丢弃：不保存、不交给模型、也不回复。打开「其他人可以申请使用」后，别人发来的消息才按使用请求处理。关联时 WhatsApp 会向新设备同步一部分最近的聊天记录，本程序只用它认出联系人的地址，不保存其中的聊天内容，也不交给模型。
 - 默认只有主人和你允许的人能和机器人对话；其他人发来的消息不会交给模型，只登记成使用请求（见 [开发文档](./development.md#谁能使用机器人)）。
 
 ## 如何删除数据
@@ -108,4 +113,4 @@
 1. 退出 AnyModelBot（托盘菜单 → 退出）。
 2. 删除上面表格里的数据目录。Docker：`docker rm -f amb && docker volume rm amb-data`。
 3. 在 Modelflare 个人资料页的「已授权的应用」里撤销 AnyModelBot 的授权。
-4. 如有需要，在飞书开放平台停用你创建的应用（包括扫码时自动创建的），在微信里解除与机器人的绑定；在 Telegram（@BotFather）、Slack、Discord 上删除你创建的机器人；在各个应用自己的设置里（Notion、飞书、GitHub 等）断开 AnyModelBot 的授权，删除你创建的令牌和 Key。
+4. 如有需要，在飞书开放平台停用你创建的应用（包括扫码时自动创建的），在微信里解除与机器人的绑定；在 Telegram（@BotFather）、Slack、Discord 上删除你创建的机器人；在各个应用自己的设置里（Notion、飞书、GitHub 等）断开 AnyModelBot 的授权，删除你创建的令牌和 Key。在应用里断开 WhatsApp 会同时注销这台关联设备并删除登录态；也可以在手机 WhatsApp 的「已关联的设备」里移除它（显示为 Chrome）。

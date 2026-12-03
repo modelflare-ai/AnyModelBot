@@ -10,7 +10,7 @@ import { BOT_LANGS } from "../src/botkit/format.js";
 import { Store } from "../src/store/db.js";
 
 const root = path.join(import.meta.dirname, "..");
-const ids = ["company-research", "ppt-master", "printfilm", "us-stock-research"];
+const ids = ["castaly", "company-research", "ppt-master", "printfilm", "us-stock-research"];
 let appRoot: string;
 let bundledDir: string;
 let dataDir: string;
@@ -52,7 +52,16 @@ describe("官方 Bot 随应用内置", () => {
     expect(fs.existsSync(path.join(bundledDir, "index.json.sig"))).toBe(false);
   });
 
-  it("四个 Bot 的界面、各语言示例、技能和缩略图全部能离线加载", async () => {
+  it("catalog.json 里置顶的 Bot 排在目录最前；应用版本还不够时它不出现", () => {
+    expect(catalog.list()[0]).toMatchObject({ id: "castaly", pinned: true });
+    expect(catalog.list().slice(1).every((b) => !b.pinned)).toBe(true);
+    // castaly 权限从 0.1.52 起才有：旧版本的应用不列出这个 Bot，其余照常
+    const old = new BotCatalog({ dataDir, appVersion: "0.1.51", ...catalogConfig({}, appRoot), fetch: () => network });
+    expect(old.list().map((b) => b.id).sort()).toEqual(ids.filter((id) => id !== "castaly"));
+    old.stop();
+  });
+
+  it("每个 Bot 的界面、各语言示例、技能和缩略图全部能离线加载", async () => {
     for (const entry of catalog.list()) {
       const uiDir = await catalog.ensureUi(entry);
       expect(fs.existsSync(path.join(uiDir, "ui/index.html"))).toBe(true);

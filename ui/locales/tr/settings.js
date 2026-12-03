@@ -68,6 +68,7 @@ export default {
       weixin: "Telefonundaki WeChat ile bir QR kodu tara",
       feishu: "Telefonundaki Feishu ile tara. Uygulama senin için oluşturulur",
       telegram: "@BotFather ile bir bot oluştur ve tokenını yapıştır",
+      whatsapp: "Telefonundaki WhatsApp ile QR kodunu tara",
       slack: "Bir Slack uygulaması oluştur ve iki token yapıştır",
       discord: "Bir Discord uygulaması oluştur ve bot tokenını yapıştır"
     },
@@ -101,6 +102,10 @@ export default {
         "Telegram'da {bot} hesabını bul ve bot oluşturmak için {cmd} gönder",
         "Sana verdiği tokenı aşağıya gir"
       ],
+      whatsapp: [
+        "Telefonunda WhatsApp'ı aç, Ayarlar › Bağlı cihazlar bölümüne gir ve Cihaz bağla'ya dokun",
+        "Aşağıdaki QR kodunu tara"
+      ],
       slack: [
         "{link} üzerinde bir uygulama oluştur, Socket Mode özelliğini aç ve {conn} ile bir App-Level Token üret",
         "Bot Token için {s1}, {s2}, {s3} ve {s4} izinlerini ver ve {event} olayına abone ol",
@@ -124,6 +129,12 @@ export default {
         "Sohbetlerini ve mesajlarını okumasına izin vermek için telefonundaki Feishu ile tara"
       ]
     },
+    whatsappRisk: "Bu, bu bilgisayarı WhatsApp hesabına bir cihaz olarak bağlar. Resmî bir bot API'si değildir. WhatsApp otomatik yanıtları önermez ve bazı hesapları kısıtlayabilir; endişe ediyorsan daha az önemli bir numara kullan.",
+    tryItWhatsapp: "WhatsApp'ta kendinle olan sohbeti aç ve bir mesaj ya da sesli mesaj gönder",
+    viaScanWhatsapp: "WhatsApp QR kodu",
+    waQrAlt: "WhatsApp bağlama QR kodu",
+    whatsappOthers: "Başkaları kullanmak için istek gönderebilir",
+    whatsappOthersHint: "Bot için ayrı bir numaran varsa aç: başkalarının mesajları kullanım isteğine dönüşür ve ancak sen onaylayınca sohbet edebilirler. Günlük numaranı bağladıysan kapalı bırak, yoksa sana yazan herkes otomatik bir yanıt alır.",
     tryIt: "{channel} içinde ona bir mesaj gönder",
     switchBot: "Başka bir botla konuşmak için /bot ve adını gönder",
     ownerWaiting: "İlk mesajın bekleniyor. İlk mesajı atan sahip olur, diğer herkesin sahip onayı gerekir.",
@@ -135,6 +146,7 @@ export default {
     limit: {
       weixin: "WeChat kuralı: gönderdiğin her mesaj için 24 saat içinde en fazla 10 kez yanıtlayabilir.",
       telegram: "Şimdilik yalnızca doğrudan sohbetler ele alınır. Uygulama kapalıyken gönderilen mesajlar 24 saat içinde alınır.",
+      whatsapp: "Yalnızca kendinle olan sohbette (kendine mesaj) yanıt verir. Başkalarının sana gönderdiği mesajları okumaz ve yanıtlamaz. Yanıtları senin gönderdiğin mesaj sayılır, bu yüzden telefonun bildirim vermez. Uygulama kapalıyken gönderdiğin mesajlar 24 saat içinde alınır.",
       slack: "Şimdilik yalnızca doğrudan sohbetler ele alınır. Uygulama kapalıyken gönderilen mesajlar alınmaz.",
       discord: "Şimdilik yalnızca doğrudan sohbetler ele alınır. Uygulama kapalıyken gönderilen mesajlar alınmaz."
     },
@@ -314,8 +326,8 @@ export default {
     },
     lowBalancePush: {
       name: "Uyarıları sohbet uygulamalarına da gönder",
-      sub: "Botun gönderir: WeChat'te oturum açma QR kodunu tarayana (yakın zamanda mesaj atmış olmalı), Feishu'da en son doğrudan sohbete, Telegram, Slack ve Discord'da sahibe",
-      keys: "anlık uyarı wechat feishu lark telegram slack discord push alert",
+      sub: "Botun gönderir: WeChat'te oturum açma QR kodunu tarayana (yakın zamanda mesaj atmış olmalı), Feishu'da en son doğrudan sohbete, Telegram, WhatsApp, Slack ve Discord'da sahibe",
+      keys: "anlık uyarı wechat feishu lark telegram whatsapp slack discord push alert",
     },
     usage: {
       name: "Kullanım",

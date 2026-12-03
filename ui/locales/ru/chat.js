@@ -134,7 +134,7 @@ export default {
     guideTitle: "Привет, я {name}",
     guideBody: "Пройдите вводные шаги за 5 минут и узнайте, что я умею.",
     title: "Начните разговор с {name}",
-    body: "Проверьте бота прямо здесь. Подключите WeChat, Feishu, Telegram, Slack или Discord на правой панели.",
+    body: "Проверьте бота прямо здесь. Подключите WeChat, Feishu, Telegram, WhatsApp, Slack или Discord на правой панели.",
     sample: "С чем ты можешь мне помочь?",
     helpChip: "/help — список команд",
   },

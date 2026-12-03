@@ -1,7 +1,7 @@
 {
   "name": "anymodel-bot",
   "productName": "anymodel bot",
-  "version": "0.1.51",
+  "version": "0.1.52",
   "private": true,
   "description": "anymodel bot：任意模型的个人 AI 助手（飞书 + 微信 iLink），内置 magpie 模型网关",
   "license": "MIT",
@@ -44,6 +44,7 @@
   "dependencies": {
     "@larksuiteoapi/node-sdk": "1.76.0",
     "@modelcontextprotocol/client": "2.2.0",
+    "baileys": "7.0.1",
     "electron-updater": "6.8.12",
     "htm": "^3.1.1",
     "preact": "^11.0.2",
@@ -103,6 +104,8 @@
       "!assets/icons{,/**}",
       "package.json",
       "!**/*.map",
+      "!node_modules/sharp{,/**}",
+      "!node_modules/@img{,/**}",
       "LICENSE",
       "THIRD_PARTY_NOTICES*.md",
       "CHANGELOG*.md",

@@ -1,6 +1,19 @@
 import type { Channel } from './channels';
 export default [
   {
+    id: "whatsapp", icon: "phone", title: "WhatsApp", body: "QR 코드로 연결한 뒤 나와의 채팅에서 대화하세요. 음성 메시지도 보낼 수 있습니다.", format: "채널 (기기 연결)",
+    guide: {
+      title: "WhatsApp 연결",
+      steps: [
+        "설정 → 연결 → WhatsApp → 계정 추가를 열면 QR 코드가 나타납니다.",
+        "휴대폰 WhatsApp에서 설정 › 연결된 기기를 열고 ‘기기 연결’을 눌러 코드를 스캔하세요.",
+        "WhatsApp에서 나와의 채팅을 열고 메시지나 음성 메시지를 보내세요.",
+      ],
+      limit: "나와의 채팅(나에게 메시지 보내기)에서만 답합니다. 다른 사람이 보낸 메시지는 읽지도 답하지도 않습니다. 봇의 답장은 내가 보낸 것으로 처리되어 휴대폰 알림이 울리지 않습니다. 앱이 꺼져 있을 때 보낸 메시지는 24시간 안이면 나중에 처리합니다. 이 컴퓨터를 WhatsApp의 기기로 연결하는 방식이며 공식 봇 API가 아닙니다. WhatsApp은 자동 응답을 권장하지 않으며 일부 계정이 제한될 수 있습니다. 걱정된다면 덜 중요한 번호를 사용하세요.",
+      qr: "예시 QR 코드이며 스캔할 수 없습니다",
+    },
+  },
+  {
     id: 'slack', icon: 'hash', title: 'Slack', body: '컴퓨터에서도 휴대폰에서도 Slack DM으로 대화하세요. 이미지와 파일도 보낼 수 있습니다.', format: '채널 (Socket Mode)',
     guide: { title: 'Slack 연결', steps: [
       'api.slack.com/apps에서 앱을 만들고 Socket Mode를 켜세요. connections:write 권한이 있는 앱 수준 토큰(xapp-…)을 발급하세요.',

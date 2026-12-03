@@ -4,6 +4,20 @@
 
 Uygulamada fark edeceğin değişiklikler burada. Daha eski sürümler için [GitHub sürümlerine](https://github.com/modelflare-ai/AnyModelBot/releases) bak.
 
+## 0.1.52 - 2026-12-03
+
+### Yenilikler
+
+- **WhatsApp:** Ayarlar › Sohbet kanalları altında WhatsApp ekleyin ve telefonunuzdaki WhatsApp ile QR kodunu tarayın (Bağlı cihazlar › Cihaz bağla). Genel bir adres ya da işletme hesabı gerekmez. Ardından WhatsApp'ta kendinizle olan sohbette botla konuşun: botun adıyla başlayan mesajlar onun yanıtlarıdır. Görüntü ve dosya iki yönde de çalışır; yanıt yazımı bitince tek seferde gönderilir. Varsayılan olarak yalnızca bu sohbette yanıt verir; başkalarının size gönderdiği mesajları okumaz ve yanıtlamaz. Botun kendi numarası varsa "Başkaları kullanmak için istek gönderebilir" seçeneğini açın. Bu, bilgisayarınızı WhatsApp hesabınıza bir cihaz olarak bağlar. Resmî bir bot API'si değildir ve WhatsApp bazı hesapları kısıtlayabilir; taramadan önce ekranda bu belirtilir. Portekizce ve İspanyolca arayüzde başlangıç listesi artık önce WhatsApp'ı bağlar.
+- **Sesli mesajlar metne dönüşür:** bota WhatsApp, Telegram, Discord veya Slack'te sesli mesaj gönderin; bot dökümü alır ve yanıtlar. Dil kendiliğinden algılanır; mesaj başına en çok 25 MB. Döküm, bağladığınız Modelflare üzerinden yapılır; Modelflare bağlı değilse ama resmî bir OpenAI anahtarı eklediyseniz OpenAI kullanılır. Bir mesajın dökümü alınamadığında bot nedenini söyler. WeChat sesli mesajları WeChat'in kendi dökümünü kullanmaya devam eder.
+- **Yeni katalog botu Castaly:** görsel ve video için bir çalışma tezgâhı; kenar çubuğunun en üstüne sabitlenir. Bir poster serisini, bir ürün görseli setini ya da kısa bir filmi işlere böler ve tek tek bitirir; karakterlerinizi, ürünlerinizi, tarzlarınızı ve kalıcı kurallarınızı hatırlar. Sık yaptıklarınızı tarif olarak kaydedin ve ana sayfayı kendinize göre düzenleyin. Oturum açtığınız Modelflare hesabıyla Castaly'de üretir: sonuçlar castaly.ai'de görünür ve orada yaptıklarınız buraya alınıp sürdürülebilir. Videoların çözünürlüğünü yükseltebilir ve kare ekleyerek akıcılaştırabilir. Castaly topluluğunda paylaşmadan, bir paylaşımı geri çekmeden ve üretim kayıtlarını silmeden önce her seferinde size sorar.
+- **Bir Claude Code veya Codex oturumunu sürdürün:** masaüstü uygulamasında bot oluştururken bu bilgisayardaki bir Claude Code veya Codex oturumunu seçebilirsiniz. Konuşmanın tamamı olduğu gibi gelir ve burada devam edersiniz.
+
+### İyileştirmeler ve düzeltmeler
+
+- **Uzun konuşmalar daha çok şey hatırlar:** bağlam sıkıştırma artık çok erken başlamaz (128k pencereli modeller eskiden yaklaşık 30.000 token'da sıkıştırıyordu) ve özet artık kişisel bir asistana göre yazılır: kim olduğunuz, ne istediğiniz, tercihleriniz ve düzeltmeleriniz, bitenler ve hâlâ açık olanlar. Konuşma yeni bir bölüme geçtiğinde devir notu, önceki nottan hâlâ geçerli olanları korur; böylece eski konular birkaç devirden sonra da kaybolmaz. Eski oturum geri yüklenemezse yenisi yine de belleğiniz ve son mesajlarla başlar.
+- **Çalışma günlüğü ve geriye bakma:** botlar bitirilen ve kararlaştırılan işlerin tarihli bir çalışma günlüğünü tutar. Her konuşma son 10 kayıtla başlar; bunları bellek sayfasında okuyup silebilirsiniz. Ana bellek dolduğunda yeni anılar artık sessizce atılmaz: bot önce düzenler, kalanını konulara kaydeder. Botlar aynı konuşmada daha önce söylenenleri de arayabilir.
+
 ## 0.1.51 - 2026-12-02
 
 ### Yenilikler

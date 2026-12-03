@@ -25,4 +25,6 @@ export default {
   data_dir_locked:
     "Outro processo do anymodel bot ({who}) está usando a pasta de dados {dir}. Encerre esse processo ou use outra pasta de dados (AMB_DATA_DIR).",
   data_dir_locked_remote: "pid {pid} em {host}",
+  whatsapp_connected: "Conta do WhatsApp “{name}” conectada",
+  media_voice_failed: "Áudio (não foi possível transcrever: {error})",
 } satisfies TranslatedCatalog["app"];

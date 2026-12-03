@@ -1,7 +1,7 @@
 export default {
   "h2": "在哪都找得到它。",
   "h2dim": "同一個機器人，同一份記憶。",
-  "lead": "在電腦上使用桌面版、Docker 或瀏覽器，也能用手機上的 Slack、Telegram 或 Discord 接著聊。",
+  "lead": "在電腦上使用桌面版、Docker 或瀏覽器，也能用手機上的 WhatsApp、Slack、Telegram 或 Discord 接著聊。",
   "items": {
     "desktop": {
       "title": "桌面",
@@ -31,7 +31,7 @@ export default {
   "chatBody": "連線後就能用手機指派任務。執行機器人的電腦或伺服器必須保持開機並連上網路。",
   "howTo": "查看步驟",
   "guideTitle": "連接指南",
-  "note": "在手機上可透過 Slack、Telegram 或 Discord 聊天。目前尚無獨立的 iOS 或 Android 應用程式。網頁控制台在你的電腦或自行架設的伺服器上執行。",
+  "note": "在手機上可透過 WhatsApp、Slack、Telegram 或 Discord 聊天。目前尚無獨立的 iOS 或 Android 應用程式。網頁控制台在你的電腦或自行架設的伺服器上執行。",
   "browserGuide": {
     "title": "本機網頁控制台",
     "steps": [

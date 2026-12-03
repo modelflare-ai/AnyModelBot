@@ -28,6 +28,8 @@ export const zh = {
   // 数据目录锁（store/lock.ts）：同一个数据目录只能有一个宿主
   data_dir_locked: "数据目录 {dir} 正被另一个 anymodel bot 进程使用（{who}）。先退出它，或者换一个数据目录（AMB_DATA_DIR）。",
   data_dir_locked_remote: "{host} 上的 pid {pid}",
+  whatsapp_connected: "WhatsApp 账号「{name}」已连接",
+  media_voice_failed: "语音（没能转成文字：{error}）",
 } satisfies Catalog;
 
 export const en: Catalog<typeof zh> = {
@@ -54,4 +56,6 @@ export const en: Catalog<typeof zh> = {
   weixinExpiredSubject: "WeChat sign-in expired",
   data_dir_locked: "Another anymodel bot process ({who}) is using the data directory {dir}. Quit it, or use another data directory (AMB_DATA_DIR).",
   data_dir_locked_remote: "pid {pid} on {host}",
+  whatsapp_connected: "WhatsApp account \"{name}\" connected",
+  media_voice_failed: "Voice message (couldn't be transcribed: {error})",
 };

@@ -455,6 +455,9 @@ describe("agent API per model", () => {
     // 指令通道插件；模型正在返回的输出（实时显示、看门狗算进展）
     expect(text).toContain('    - id: amb-control\n      name: "/rt/plugins/amb-control.mjs"\n');
     expect(text).toContain('    - id: amb-stream\n      name: "/rt/plugins/amb-stream.mjs"\n');
+    // 对话压缩：DSH 自带的那一行停掉，换成 amb-compaction（压缩线按模型算、摘要按个人助手写）；两个不能同时在
+    expect(text).toContain("\n- id: compaction-basic\n  disabled: true\n- insert:\n");
+    expect(text).toContain('    - id: amb-compaction\n      name: "/rt/plugins/amb-compaction.mjs"\n');
   });
 
   it("web_search searches through the host: the amb-web-search plugin, and a top-level web row selecting it (fetch stays http)", () => {

@@ -68,7 +68,7 @@ export default {
         "WeChat 항목에서 ‘연결’ 선택",
         "WeChat으로 QR 코드를 스캔하고 휴대폰에서 확인"
       ],
-      "note": "WeChat 규정에 따라 메시지를 보낼 때마다 24시간 이내에 최대 10회의 답장을 받을 수 있습니다. Feishu, Telegram, Slack, Discord도 같은 곳에서 계정을 추가하세요. 모든 봇이 계정을 공유하며 대화에서 /bot과 이름을 보내면 봇을 변경할 수 있습니다.",
+      "note": "WeChat 규정에 따라 메시지를 보낼 때마다 24시간 이내에 최대 10회의 답장을 받을 수 있습니다. Feishu, Telegram, WhatsApp, Slack, Discord도 같은 곳에서 계정을 추가하세요. 모든 봇이 계정을 공유하며 대화에서 /bot과 이름을 보내면 봇을 변경할 수 있습니다.",
       "doneText": "WeChat에서 메시지를 보내 보세요. 다른 봇과 대화하려면 /bot을 보내세요."
     },
     "hands": {

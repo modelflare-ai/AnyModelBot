@@ -1,0 +1,304 @@
+{
+  "sample": true,
+  "selectedProjectId": "sample-osmanthus",
+  "workbench": {
+    "name": "Tea shop visuals",
+    "about": "Launch posters, social covers and unboxing films for my tea shop",
+    "start": "home",
+    "home": [
+      "todo",
+      "recipes",
+      "projects",
+      "assets",
+      "rules"
+    ],
+    "defaults": {
+      "imageRatio": "3:4",
+      "videoRatio": "9:16",
+      "takes": 1
+    },
+    "recipes": [
+      {
+        "id": "launch-posters",
+        "name": "Launch posters",
+        "kind": "image",
+        "count": 4,
+        "ratio": "3:4",
+        "spec": "3:4 · 2K",
+        "style": "Warm natural light, a wooden table and pottery, clean with open space; no studio look.",
+        "note": "For each season's launch, a set of 4",
+        "assetIds": [
+          "tea-tin",
+          "brand-look"
+        ]
+      },
+      {
+        "id": "social-cover",
+        "name": "Social cover",
+        "kind": "image",
+        "count": 3,
+        "ratio": "3:4",
+        "spec": "3:4 · 2K",
+        "style": "Mostly shot from above, with open space at the top for a headline.",
+        "note": "For social posts",
+        "assetIds": [
+          "tea-tin"
+        ]
+      },
+      {
+        "id": "unboxing-film",
+        "name": "Unboxing film",
+        "kind": "video",
+        "count": 1,
+        "ratio": "9:16",
+        "spec": "9:16 · 720p · 5 s",
+        "style": "The camera moves slowly in on the product; little movement, steady.",
+        "note": "Uses the final hero poster as the first frame",
+        "assetIds": [
+          "tea-tin"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "a1",
+        "label": "Warmer light",
+        "prompt": "Make the light warmer and softer; keep everything else.",
+        "kind": "any"
+      },
+      {
+        "id": "a2",
+        "label": "Cleaner background",
+        "prompt": "Remove what is not needed from the background and keep it clean and open; do not change the subject.",
+        "kind": "image"
+      },
+      {
+        "id": "a3",
+        "label": "Another angle",
+        "prompt": "Show the same scene from a different camera angle; keep everything else.",
+        "kind": "any"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "sample-osmanthus",
+      "title": "Osmanthus Oolong · autumn launch",
+      "kind": "mixed",
+      "path": "",
+      "rev": 1,
+      "works": 5,
+      "finals": 1,
+      "updatedAt": "2026-11-28 16:40",
+      "archived": false,
+      "review": 2,
+      "cover": "./samples/poster-b.svg"
+    }
+  ],
+  "assets": [
+    {
+      "id": "tea-tin",
+      "name": "Osmanthus oolong tin",
+      "kind": "product",
+      "file": "./samples/tin.svg",
+      "note": "100 g metal tin, deep green with a gold band. The band always faces the camera.",
+      "source": "upload"
+    },
+    {
+      "id": "brand-look",
+      "name": "Brand colours and feel",
+      "kind": "style",
+      "file": "./samples/style.svg",
+      "note": "Amber gold, pine green, terracotta, cream. Warm natural light.",
+      "source": "upload"
+    }
+  ],
+  "preferences": [
+    {
+      "id": "p1",
+      "text": "No text or watermarks in the picture; I add copy myself later",
+      "at": "2026-11-20 10:12"
+    },
+    {
+      "id": "p2",
+      "text": "The product's band always faces the camera",
+      "at": "2026-11-28 15:30"
+    },
+    {
+      "id": "p3",
+      "text": "Social posts are always 3:4",
+      "at": "2026-11-28 15:41"
+    }
+  ],
+  "sampleProject": {
+    "id": "sample-osmanthus",
+    "title": "Osmanthus Oolong · autumn launch",
+    "kind": "mixed",
+    "goal": "Launch material for the new osmanthus oolong: store hero images, a social cover and a short unboxing film. For tea drinkers aged 25 to 35 who like a slow afternoon.",
+    "style": "Warm natural light by a window in the afternoon. Deep green tin with a gold band, wooden table, pottery, a few osmanthus blossoms. Clean, with open space; no studio look.",
+    "styleAssets": [
+      "tea-tin",
+      "brand-look"
+    ],
+    "spentUsd": 0.4,
+    "works": [
+      {
+        "id": "w1",
+        "title": "Hero poster",
+        "kind": "image",
+        "spec": "3:4 · 2K",
+        "brief": "The tin stands on a wooden table against osmanthus branches and warm sky, clearly an autumn release.",
+        "status": "final",
+        "chosen": "t2",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/poster-a.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "A deep green tea tin standing in the middle of a wooden table, gold band facing the camera, pale grey-green wall and a few osmanthus blossoms behind, soft diffused light, vertical composition with space at the top, product photography, no text in the picture.",
+            "params": "size 1024x1536 · quality high",
+            "refs": [
+              "asset:tea-tin"
+            ],
+            "taskId": "ct_4f1c20a9",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 15:20",
+            "note": "First take, the light is too cool",
+            "outputId": "co_4f1c20a9"
+          },
+          {
+            "id": "t2",
+            "file": "./samples/poster-b.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "A deep green tea tin on a wooden table, gold band facing the camera, a steaming cup of tea beside it; warm sunset and an osmanthus branch behind, natural afternoon light, vertical composition with space at the top, lifestyle product photography, no text in the picture.",
+            "params": "size 1024x1536 · quality high",
+            "refs": [
+              "asset:tea-tin",
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f1c7be2",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 15:34",
+            "note": "Revised as asked: warm sunset, an osmanthus branch and a cup of hot tea",
+            "outputId": "co_4f1c7be2",
+            "share": {
+              "id": "cs_7d20e1",
+              "status": "published",
+              "mode": "output_only",
+              "at": "2026-11-28 16:52"
+            }
+          }
+        ]
+      },
+      {
+        "id": "w2",
+        "title": "Tin close-up",
+        "kind": "image",
+        "spec": "4:3 · 2K",
+        "brief": "The gold band and the lid up close, background out of focus.",
+        "status": "review",
+        "chosen": "t1",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/closeup.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "Macro close-up of the top of a tea tin: the metal of the gold lid and band, deep green body, warm out-of-focus highlights behind, shallow depth of field, no text in the picture.",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:tea-tin"
+            ],
+            "taskId": "ct_4f21d305",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:02",
+            "outputId": "co_4f21d305"
+          }
+        ]
+      },
+      {
+        "id": "w3",
+        "title": "Afternoon tea table",
+        "kind": "image",
+        "spec": "4:3 · 2K",
+        "brief": "A clay teapot, a cup and the tin on a wooden table by the window.",
+        "status": "review",
+        "chosen": "t2",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/scene-a.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "A clay teapot and a white porcelain cup on a wooden table by a window, amber tea in the cup, low afternoon sun coming in, warm tones, a scene from daily life, no text in the picture.",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f2409c1",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:15",
+            "note": "The tin is missing in this take",
+            "outputId": "co_4f2409c1"
+          },
+          {
+            "id": "t2",
+            "file": "./samples/scene-b.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "On a wooden table by a window, a deep green tea tin to the left of a clay teapot, gold band facing the camera, a white porcelain cup of steaming amber tea; warm afternoon sun, a scene from daily life, no text in the picture.",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:tea-tin",
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f29ae77",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:40",
+            "note": "Revised as asked: tin next to the pot, warmer light",
+            "outputId": "co_4f29ae77"
+          }
+        ]
+      },
+      {
+        "id": "w4",
+        "title": "Social cover",
+        "kind": "image",
+        "spec": "3:4 · 2K",
+        "brief": "A freshly poured cup from above, a corner of the tin beside it, open space at the top.",
+        "status": "planned",
+        "takes": [],
+        "prompt": "A freshly poured cup of osmanthus oolong seen from above, golden tea with steam at the rim; a corner of the deep green tin at the lower right, gold band facing the camera; pale wooden table, warm natural afternoon light, the top third left open, vertical composition, lifestyle product photography, no text in the picture."
+      },
+      {
+        "id": "w5",
+        "title": "Unboxing film",
+        "kind": "video",
+        "spec": "9:16 · 720p · 5 s",
+        "brief": "A hand sets the tin on the table, the camera moves slowly in on the band, steam rises. The hero poster is the first frame.",
+        "status": "planned",
+        "takes": []
+      }
+    ],
+    "log": [
+      {
+        "at": "2026-11-28 15:05",
+        "text": "Created the project and planned 5 works"
+      },
+      {
+        "at": "2026-11-28 15:20",
+        "text": "Hero poster: made take 1"
+      },
+      {
+        "at": "2026-11-28 15:34",
+        "text": "Hero poster: revised into take 2, now final"
+      },
+      {
+        "at": "2026-11-28 16:40",
+        "text": "Tin close-up and Afternoon tea table: one take each; tea table revised into take 2"
+      }
+    ]
+  }
+}

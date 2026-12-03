@@ -21,6 +21,7 @@ import path from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import type { IncomingHttpHeaders } from "node:http";
 import { logger, redactText } from "../log.js";
+import { dshLine } from "./context-lines.js";
 
 const log = logger("agent.compaction");
 
@@ -174,14 +175,13 @@ export function serverCompactionEnabled(): boolean {
 
 /**
  * 压缩线：发往上游的输入（估算）过了它就在后台压缩。不超过 20 万、窗口的一半，并且留在 DSH 自己的压缩线之前
- * （compaction-basic 默认 min(窗口 × 0.8, 窗口 − 最大输出 − 65536)），让服务端压缩先发生；太小的窗口不做。
+ * （dshLine，按模型算，见 context-lines.ts），让服务端压缩先发生；太小的窗口不做。
  * AMB_SERVER_COMPACTION_TOKENS 可覆盖（测试用）。
  */
 export function compactLine(window: number, maxTokens: number): number {
   const env = Number(process.env.AMB_SERVER_COMPACTION_TOKENS);
   if (env > 0) return env;
-  const dsh = Math.min(window * 0.8, window - maxTokens - 65_536);
-  const line = Math.floor(Math.min(200_000, window / 2, dsh * 0.85));
+  const line = Math.floor(Math.min(200_000, window / 2, dshLine(window, maxTokens) * 0.85));
   return line >= 16_000 ? line : 0;
 }
 

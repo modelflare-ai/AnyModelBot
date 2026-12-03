@@ -18,6 +18,7 @@ export default {
   },
   "minimumVersion": "AnyModelBot {version} veya daha yenisi gerekir.",
   "requirements": {
+    "castaly": "Modelflare hesabıyla oturum açmak gerekir. Üretim, Castaly bakiyenden kullanıma göre ücretlendirilir; sonuçlar castaly.ai'de de görünür.",
     "printfilm": "Planlama ve kurgu için cihazında Python 3.10+ gerekir; medya doğrulama ve render için FFmpeg (ffprobe dahil) gerekir. Yapay zeka görsel ve video üretimi Modelflare ister ve kullanıma göre ücretlendirilir."
   }
 };

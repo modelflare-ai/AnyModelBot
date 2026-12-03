@@ -96,6 +96,7 @@ Text fields are `{ "zh-CN": …, "en": … }`, both required. The framework requ
 | `channel-send` | Background tasks, whose results are sent to chat channels. Asks the user on first use | `task_start` and `task_message` refused |
 | `computer-use` | Controlling the computer | Not loaded |
 | `accounts` | Connected accounts (Notion, Feishu data) | Not loaded |
+| `castaly` | Creating on Castaly with the signed-in Modelflare account and reading the creations and assets there (`castaly_status`, `castaly_models`, `castaly_generate`, `castaly_video_tool`, `castaly_library`, `castaly_import`, `castaly_share`, `castaly_delete`). Generating and the video tools spend the user's balance; results are saved under `app/works/`, imported assets under `app/assets/`. Generating, the video tools and reading the creation history each ask the user on first use; publishing to the Castaly community, withdrawing a submission and deleting from the creation history ask the user every time, whatever the bot's settings. Only catalog bots can declare it; bots the user makes do not get these tools | Not loaded |
 
 On macOS and Windows, network access from commands is covered by the static scan; at runtime only tool calls are blocked.
 
@@ -264,7 +265,7 @@ The catalog repository looks like this:
 
 ```text
 bots/<id>/          One folder per bot
-catalog.json        { "featured": [id…], "removed": { id: { reason, security? } } }
+catalog.json        { "featured": [id…], "pinned": [id…], "removed": { id: { reason, security? } } }
 catalog.lock.json   Last published record per bot, maintained by pack; kept on the release machine
 ```
 
@@ -274,6 +275,7 @@ npm run bot -- takedown <id> --root . --reason "why" [--security]
 npm run bot -- who-uses <skill> --root .
 ```
 
+- `catalog.json` is read for both the built-in catalog and an online one. Bots listed in `pinned` are pinned: before first use they appear at the top of "Mine" in the sidebar (other new bots go to "New"), and they come first in the catalog and on the Discover page. Pinning only decides the first placement; after that the user can drag the row away or remove it, and taking a bot out of `pinned` leaves rows that are already placed where they are.
 - `pack` runs the static checks on every bot and writes nothing if any fails. It produces `index.json`, `index.json.sig`, `bundles/` and `thumbs/`. Putting them at the catalog URL publishes them.
 - Clients explicitly using a remote catalog fetch at startup and every 6 hours (with ETag) and ignore anything that fails verification, including the local cache. UI and skills are verified by sha256.
 - After a takedown, run `pack` and publish again; clients pick it up within 24 hours. A normal takedown only notifies users. `--security` stops the process and deletes the skills right away, leaving the user's data alone.

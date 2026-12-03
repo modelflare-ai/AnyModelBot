@@ -25,7 +25,7 @@ export default {
     pc: "あなたのパソコンで動く",
     phone: "スマートフォンでも話せる",
   },
-  link: "Slack、Telegram などにも対応",
+  link: "WhatsApp、Telegram などにも対応",
   perks: [
     {
       title: "役割は設定文で決まる",

@@ -68,6 +68,7 @@ export default {
       weixin: "用手机微信扫码",
       feishu: "用手机飞书扫码，应用自动创建",
       telegram: "在 @BotFather 创建机器人，填 Token",
+      whatsapp: "用手机 WhatsApp 扫码",
       slack: "创建 Slack 应用，填两个 Token",
       discord: "创建 Discord 应用，填 Bot Token"
     },
@@ -101,6 +102,10 @@ export default {
         "在 Telegram 里找 {bot}，发 {cmd} 创建机器人",
         "把它给你的 Token 填到下面"
       ],
+      whatsapp: [
+        "在手机 WhatsApp 的「设置」里打开「已关联的设备」，点「关联设备」",
+        "扫下面的二维码"
+      ],
       slack: [
         "在 {link} 创建应用，打开 Socket Mode，生成带 {conn} 的 App-Level Token",
         "给 Bot Token 加 {s1}、{s2}、{s3}、{s4}，事件订阅 {event}",
@@ -124,6 +129,12 @@ export default {
         "用手机飞书扫码，授权读取你的会话和消息"
       ]
     },
+    whatsappRisk: "这是把这台电脑关联成你 WhatsApp 的一台设备，不是官方的机器人接口。WhatsApp 不鼓励自动回复，个别账号可能被限制；介意的话换一个不常用的号。",
+    tryItWhatsapp: "在 WhatsApp 里打开和自己的对话（给自己发消息），发一句话或一段语音试试",
+    viaScanWhatsapp: "WhatsApp 扫码",
+    waQrAlt: "WhatsApp 关联二维码",
+    whatsappOthers: "其他人可以申请使用",
+    whatsappOthersHint: "给机器人单独准备了一个号时再打开：别人给这个号发消息会变成使用请求，你同意后才能和它聊。关联的是你自己常用的号就别开，否则给你发消息的人都会收到一句自动回复。",
     tryIt: "在{channel}里给它发一句话试试",
     switchBot: "想换一个机器人聊，发 /bot 名字",
     ownerWaiting: "等你发第一条消息。第一个发消息的人会成为主人，其他人要经主人允许才能用。",
@@ -135,6 +146,7 @@ export default {
     limit: {
       weixin: "微信的规定：你每发一条消息，它 24 小时内最多回 10 条。",
       telegram: "目前只处理单聊。应用没开时发来的消息，24 小时内都能补上。",
+      whatsapp: "只在你「给自己发消息」的对话里回复，别人发给你的消息它不看也不回。它的回复算你自己发的，手机不会响。应用没开时你发的消息，24 小时内都能补上。",
       slack: "目前只处理单聊。应用没开时发来的消息收不到。",
       discord: "目前只处理单聊。应用没开时发来的消息收不到。"
     },
@@ -314,8 +326,8 @@ export default {
     },
     lowBalancePush: {
       name: "提醒也发到聊天软件",
-      sub: "由机器人发给你：微信发给扫码登录的人（需要他最近发过消息），飞书发到最近的单聊，Telegram、Slack、Discord 发给主人",
-      keys: "推送 提醒 微信 飞书 telegram slack discord",
+      sub: "由机器人发给你：微信发给扫码登录的人（需要他最近发过消息），飞书发到最近的单聊，Telegram、WhatsApp、Slack、Discord 发给主人",
+      keys: "推送 提醒 微信 飞书 telegram whatsapp slack discord",
     },
     usage: {
       name: "用量",

@@ -68,6 +68,7 @@ export default {
       weixin: "Scan a QR code with WeChat on your phone",
       feishu: "Scan with Feishu on your phone. The app is created for you",
       telegram: "Create a bot with @BotFather and paste its token",
+      whatsapp: "Scan a QR code with WhatsApp on your phone",
       slack: "Create a Slack app and paste two tokens",
       discord: "Create a Discord app and paste its bot token"
     },
@@ -101,6 +102,10 @@ export default {
         "Find {bot} in Telegram and send {cmd} to create a bot",
         "Enter the token it gives you below"
       ],
+      whatsapp: [
+        "On your phone, open WhatsApp Settings > Linked devices and tap Link a device",
+        "Scan the QR code below"
+      ],
       slack: [
         "On {link}, create an app, turn on Socket Mode, and generate an App-Level Token with {conn}",
         "Give the Bot Token {s1}, {s2}, {s3} and {s4}, and subscribe to the {event} event",
@@ -124,6 +129,12 @@ export default {
         "Scan with Feishu on your phone to let it read your chats and messages"
       ]
     },
+    whatsappRisk: "This links this computer to your WhatsApp as a device. It is not an official bot API. WhatsApp discourages automated replies and may restrict some accounts, so use a number you rely on less if that worries you.",
+    tryItWhatsapp: "In WhatsApp, open the chat with yourself (Message yourself) and send a message or a voice note",
+    viaScanWhatsapp: "WhatsApp QR code",
+    waQrAlt: "WhatsApp linking QR code",
+    whatsappOthers: "Other people can ask to use it",
+    whatsappOthersHint: "Turn this on when the bot has its own number: messages from other people become requests, and they can chat only after you approve. Leave it off if you linked your everyday number, or everyone who messages you gets an automatic reply.",
     tryIt: "Send it a message in {channel}",
     switchBot: "To talk to a different bot, send /bot and its name",
     ownerWaiting: "Waiting for your first message. Whoever messages first becomes the owner, and everyone else needs the owner's approval.",
@@ -135,6 +146,7 @@ export default {
     limit: {
       weixin: "WeChat's rule: for each message you send, it can reply up to 10 times within 24 hours.",
       telegram: "Only direct chats are handled for now. Messages sent while the app is closed are picked up within 24 hours.",
+      whatsapp: "It only replies in your chat with yourself (Message yourself). Messages other people send you are never read or answered. Its replies count as sent by you, so your phone won't notify you. Messages you send while the app is closed are picked up within 24 hours.",
       slack: "Only direct chats are handled for now. Messages sent while the app is closed aren't received.",
       discord: "Only direct chats are handled for now. Messages sent while the app is closed aren't received."
     },
@@ -314,8 +326,8 @@ export default {
     },
     lowBalancePush: {
       name: "Also send alerts to your chat apps",
-      sub: "Sent by your bot: on WeChat to whoever scanned the login QR code (they need to have messaged recently), on Feishu to the most recent direct chat, on Telegram, Slack and Discord to the owner",
-      keys: "push alert wechat feishu lark telegram slack discord",
+      sub: "Sent by your bot: on WeChat to whoever scanned the login QR code (they need to have messaged recently), on Feishu to the most recent direct chat, on Telegram, WhatsApp, Slack and Discord to the owner",
+      keys: "push alert wechat feishu lark telegram whatsapp slack discord",
     },
     usage: {
       name: "Usage",

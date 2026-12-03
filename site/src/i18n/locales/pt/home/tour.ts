@@ -31,7 +31,7 @@ export default {
     },
     {
       "title": "Encontre-o nos seus apps de chat",
-      "caption": "Conecte uma vez e converse com o mesmo bot — e a mesma memória — pelo Slack, Telegram ou Discord."
+      "caption": "Conecte uma vez e converse com o mesmo bot — e a mesma memória — pelo WhatsApp, Slack, Telegram ou Discord."
     }
   ],
   "ui": {

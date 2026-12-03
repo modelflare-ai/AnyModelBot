@@ -150,6 +150,7 @@ function cmdTakedown(): void {
   const cfg = readCatalogConfig(root);
   cfg.removed = { ...(cfg.removed ?? {}), [id]: { reason, ...(flag("security") ? { security: true } : {}), at: Date.now() } };
   cfg.featured = cfg.featured?.filter((x) => x !== id);
+  cfg.pinned = cfg.pinned?.filter((x) => x !== id);
   fs.writeFileSync(path.join(root, "catalog.json"), `${JSON.stringify(cfg, null, 2)}\n`);
   console.log(`已标记下架：${id}。重新 pack 并发布后，24 小时内客户端生效（客户端每 6 小时同步一次）。`);
 }

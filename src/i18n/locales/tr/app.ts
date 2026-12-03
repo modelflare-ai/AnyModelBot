@@ -23,4 +23,6 @@ export default {
   weixinExpiredSubject: "WeChat oturumunun süresi doldu",
   data_dir_locked: "Başka bir anymodel bot işlemi ({who}) {dir} veri dizinini kullanıyor. Onu kapat veya başka bir veri dizini kullan (AMB_DATA_DIR).",
   data_dir_locked_remote: "{host} üzerinde pid {pid}",
+  whatsapp_connected: "WhatsApp hesabı “{name}” bağlandı",
+  media_voice_failed: "Sesli mesaj (yazıya dökülemedi: {error})",
 } satisfies TranslatedCatalog["app"];

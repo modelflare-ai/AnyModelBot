@@ -112,6 +112,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - yaml 2.9.1 — ISC
 - electron-updater 6.8.12 — MIT
 - @modelcontextprotocol/client 2.2.0 — MIT
+- baileys 7.0.1 — MIT（WhatsApp チャンネルのプロトコル実装、Copyright (c) Rajeh Taher/WhiskeySockets。whatsapp-rust-bridge を同梱、MIT）
 
 間接依存のライセンスは node_modules の各パッケージに保持されています。デスクトップアプリには Electron（MIT）や Chromium なども含まれます。それらのライセンスはインストール先の LICENSE と LICENSES.chromium.html にあります。
 

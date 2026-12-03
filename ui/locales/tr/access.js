@@ -1,6 +1,6 @@
 // access · tr
 export default {
-  channel: { web: "Web", feishu: "Feishu", weixin: "WeChat", telegram: "Telegram", slack: "Slack", discord: "Discord" },
+  channel: { web: "Web", feishu: "Feishu", weixin: "WeChat", telegram: "Telegram", whatsapp: "WhatsApp", slack: "Slack", discord: "Discord" },
   source: {
     request: "Senin izninle",
     migration: "Güncellemeden önce zaten kullanılıyordu",

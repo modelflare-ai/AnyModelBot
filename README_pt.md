@@ -55,13 +55,13 @@
 
 # 🤖 AnyModelBot
 
-O AnyModelBot é uma equipe de bots de IA para Windows, macOS e Linux que roda no seu computador. Cada bot tem sua própria persona, modelo padrão, espaço de trabalho e memória. Você pode conversar no app ou conectar WeChat, Feishu, Telegram, Slack ou Discord. Ele pode ler e gravar arquivos, executar comandos e operar a área de trabalho depois que você der permissão; antes de gravar fora do espaço de trabalho, ele pergunta.
+O AnyModelBot é uma equipe de bots de IA para Windows, macOS e Linux que roda no seu computador. Cada bot tem sua própria persona, modelo padrão, espaço de trabalho e memória. Você pode conversar no app ou conectar WeChat, Feishu, Telegram, Slack, Discord ou WhatsApp. Ele pode ler e gravar arquivos, executar comandos e operar a área de trabalho depois que você der permissão; antes de gravar fora do espaço de trabalho, ele pergunta.
 
 Conversas, memória, arquivos e chaves de API ficam no seu dispositivo. Os modelos podem vir do [Modelflare](https://modelflare.dev/?utm_source=anymodelbot&utm_campaign=amb_readme) (entre e pague pelo uso) ou das suas próprias chaves de API oficiais, enviadas diretamente ao provedor. O AnyModelBot em si não cobra assinatura.
 
 Pronto para usar logo após a instalação: tarefas em segundo plano, regras agendadas e os itens que aguardam o seu OK já vêm integrados.
 
-**0.1.51:** o chat web lê arquivos PDF, Word, Excel e PowerPoint, e os bots podem criar planilhas do Excel e documentos do Word; um modelo reserva assume quando o principal falha, e as respostas aparecem enquanto são escritas. [Registro de alterações](./CHANGELOG_pt.md#0151---2026-12-02)
+**0.1.52:** conecte o WhatsApp, e as mensagens de voz dos apps de chat chegam ao bot como texto; novo bot de imagem e vídeo, Castaly; continue uma sessão do Claude Code ou do Codex; conversas longas lembram mais. [Registro de alterações](./CHANGELOG_pt.md#0152---2026-12-03)
 
 📥 [Baixar](#-baixar-e-executar) · 🌠 [Capturas de tela](#-capturas-de-tela) · 🌟 [Recursos](#-principais-recursos) · 🆚 [Comparação](#-anymodelbot-vs-grok-bot-openai-dots-e-claude-duet) · 🔐 [Privacidade](#-como-funciona-e-privacidade)
 
@@ -223,6 +223,7 @@ Os bots oficiais incluem no instalador suas interfaces, exemplos, personas e hab
 - **PPT Master:** Transforme documentos ou temas em slides editáveis, ou edite apresentações que você já tem.
 - **Estúdio de cinema:** Vídeos curtos e séries: roteiro, storyboard, narração, edição e versão final.
 - **Ações dos EUA:** Pesquise empresas listadas nos EUA a partir dos documentos protocolados na SEC, com cada número rastreável.
+- **Castaly:** Seu parceiro de imagem e vídeo: lembra seu estilo e conclui o conjunto. Requer login na Modelflare.
 
 O Estúdio de cinema exige o AnyModelBot 0.1.23 ou posterior, Python 3.10+ e FFmpeg (incluindo o ffprobe) no seu dispositivo. As imagens e os vídeos de IA usam o Modelflare e são cobrados pelo uso; projetos e mídias ficam no seu dispositivo.
 
@@ -275,10 +276,12 @@ O runtime é construído sobre o [DeepSeek Harness](https://github.com/deepseek-
 
 - **Memória que permanece.** O que é sobre você fica em Sobre mim, compartilhado por todos os seus bots: diga uma vez e todos sabem, e dá para ver, editar ou desfazer nas Configurações. Os bots perguntam antes de salvar endereço, telefone ou e-mail. Cada bot e grupo também tem sua própria memória, guardada em Markdown e mantida separada. Conteúdo que pareça senha ou chave não é salvo.
 - **Chats longos continuam utilizáveis.** Um gestor de contexto compacta a conversa ou começa um novo trecho com um resumo de transição antes que a janela de contexto fique cheia.
-- **Contas compartilhadas por todos os bots.** Adicione as contas de chat do WeChat, Feishu, Telegram, Slack e Discord uma única vez em Configurações › Canais de chat. Todos os bots as compartilham, e cada canal pode ter várias contas com apelidos. Envie `/bot name` uma vez em um app de chat para falar com outro bot.
+- **Contas compartilhadas por todos os bots.** Adicione as contas de chat do WeChat, Feishu, Telegram, Slack, Discord e WhatsApp uma única vez em Configurações › Canais de chat. Todos os bots as compartilham, e cada canal pode ter várias contas com apelidos. Envie `/bot name` uma vez em um app de chat para falar com outro bot.
 - **Conectar apps.** O item Apps e habilidades no menu do avatar traz conectores para Feishu, Tencent Docs, DingTalk, Amap, Yuque, Notion, GitHub, Linear, Atlassian e Canva, e você pode adicionar conectores MCP personalizados (servidores remotos ou comandos locais). Conecte uma vez e todos os bots podem usar por padrão; restrinja por bot e por ferramenta. Ferramentas somente leitura rodam na hora, gravações perguntam antes, e exclusões ou qualquer envio para outras pessoas sempre perguntam.
 - **WeChat e Feishu.** Escaneie um QR code para conectar o WeChat ou conecte um bot do Feishu com cartões de resposta em streaming. O WeChat também transmite imagens e arquivos.
 - **Telegram, Slack e Discord.** Cole um token em Configurações › Canais de chat. Não é preciso endereço público. As respostas aparecem enquanto são escritas, e imagens e arquivos funcionam nos dois sentidos. Por enquanto, só mensagens diretas, e aprovações e perguntas são respondidas por texto.
+- **WhatsApp.** Escaneie um QR code com o WhatsApp do celular para conectar. Não é preciso endereço público. Converse com o bot na sua conversa com você mesmo (o contato marcado como “você”), com imagens e arquivos também; por padrão, ele só responde a você. Não é uma API oficial para bots, e o WhatsApp pode restringir algumas contas.
+- **Mensagens de voz.** Mande um áudio no WhatsApp, Telegram, Discord ou Slack e o bot recebe como texto. O WeChat usa a transcrição da própria plataforma.
 - **Quatro formas de executar.** App de desktop, linha de comando, Docker ou o console web local em `127.0.0.1:3600`.
 
 <p align="center">
@@ -292,7 +295,7 @@ O runtime é construído sobre o [DeepSeek Harness](https://github.com/deepseek-
 ## 🔒 Local em primeiro lugar e agradável aos olhos
 
 - **Seus dados ficam com você.** Conversas, memória, arquivos e chaves de API são armazenados no seu dispositivo. O console local só escuta em `127.0.0.1` e só abre com um token de acesso (o app de desktop gera um novo a cada inicialização).
-- **Quem manda é você.** Por padrão, um bot só responde ao proprietário (a conta do WeChat que escaneou o QR code; no Feishu, Telegram, Slack e Discord, a primeira pessoa que enviar uma mensagem depois que você o conectar, ou seja, você) e às pessoas que você permitir. Qualquer outra pessoa recebe um aviso de uma linha e nenhum modelo é chamado; você libera o acesso pelo painel de informações ou respondendo `yes <code>` no chat.
+- **Quem manda é você.** Por padrão, um bot só responde ao proprietário (a conta do WeChat ou do WhatsApp que escaneou o QR code; no Feishu, Telegram, Slack e Discord, a primeira pessoa que enviar uma mensagem depois que você o conectar, ou seja, você) e às pessoas que você permitir. Qualquer outra pessoa recebe um aviso de uma linha e nenhum modelo é chamado; você libera o acesso pelo painel de informações ou respondendo `yes <code>` no chat.
 - **As respostas não se perdem.** Cada resposta é salva localmente antes de ser enviada; erros de rede geram novas tentativas, o envio é retomado depois de reiniciar e, quando a janela de 24 horas do WeChat já fechou, a resposta espera e chega junto com a sua próxima mensagem.
 - **Telemetria desligada.** A telemetria do driver de uso do computador incluído está desativada, e o gateway integrado roda com a atualização automática desativada.
 - **Atualizações no app.** A partir da 0.1.29, os apps de desktop instalados ativam por padrão Configurações → Geral → Baixar atualizações automaticamente. As novas versões são baixadas em segundo plano e oferecem Reiniciar e atualizar quando ficam prontas. A instalação exige o seu clique e nenhuma tarefa em execução; desative a opção para baixar manualmente. Quem usa a 0.1.28 ou anterior precisa instalar manualmente a 0.1.29 ou posterior uma vez. Implantações via Docker e a partir do código-fonte continuam sendo atualizadas manualmente. A partir da 0.1.30, a primeira inicialização após uma atualização mostra o que mudou, o botão de atualização ao lado da conta na barra lateral baixa a atualização e permite reiniciar para instalá-la quando estiver pronta, e o registro de alterações está sempre em Configurações → Sobre.
@@ -316,7 +319,7 @@ No segundo semestre de 2026, o [Grok Bot](https://x.ai/bot) da xAI, o [dots](htt
 | Onde roda | No seu próprio computador ou servidor | Computador na nuvem da xAI | Computador na nuvem da OpenAI | Nuvem da Anthropic |
 | Modelos | GPT, Claude, Gemini, Grok e outros (via Modelflare ou APIs oficiais) | Principalmente os modelos Grok da xAI | Modelos da OpenAI | Claude (Opus 5.5) |
 | Custo | App grátis, modelos cobrados por token | Assinatura | Assinatura ChatGPT Pro / Business Premium | Assinatura Claude Pro / Max |
-| Onde você acessa | App de desktop (Windows, macOS, Linux), Docker, WeChat, Feishu, Telegram, Slack, Discord | App de desktop, iPhone | ChatGPT, Slack, Teams | iOS, Android, claude.ai |
+| Onde você acessa | App de desktop (Windows, macOS, Linux), Docker, WeChat, Feishu, Telegram, Slack, Discord, WhatsApp | App de desktop, iPhone | ChatGPT, Slack, Teams | iOS, Android, claude.ai |
 | Disponibilidade | Pode ser baixado agora | Beta | Mercados selecionados | Prévia de pesquisa, lista de espera nos EUA |
 
 O AnyModelBot também trabalha em segundo plano: uma tarefa que você delegar pode terminar em segundo plano e enviar o resultado para o seu app de chat, e tudo o que precisa da sua aprovação ou resposta aparece em “Precisa de você” na barra lateral. Cada passo que um bot dá fica visível, e qualquer coisa fora do espaço de trabalho pergunta antes.
@@ -354,7 +357,7 @@ O Modelflare mantém logs das requisições; a [Central de Confiança](https://m
 | Gateway de modelos | [magpie](https://github.com/yetone/magpie) (Go, MIT), incluído e iniciado pelo app |
 | Runtime de agentes | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (MIT), executado como processo separado |
 | Uso do computador | [Cua Driver](https://github.com/trycua/cua), incluído |
-| Canais | Feishu (conexão persistente + cartões em streaming), WeChat (iLink), Telegram (long polling), Slack (Socket Mode), Discord (Gateway) |
+| Canais | Feishu (conexão persistente + cartões em streaming), WeChat (iLink), Telegram (long polling), Slack (Socket Mode), Discord (Gateway), WhatsApp (dispositivo conectado, Baileys) |
 | Conectar apps | Conectores integrados: Feishu, Tencent Docs, DingTalk, Amap, Yuque, Notion, GitHub, Linear, Atlassian, Canva; MCP personalizado: Streamable HTTP (compatível com SSE), comandos locais |
 | Testes e CI | Vitest, GitHub Actions |
 
@@ -371,8 +374,8 @@ Direções que estamos explorando. Não são promessas, e a ordem não é um cro
 - [ ] **Hospedagem sempre ativa, backup e migração**: as regras não rodam enquanto o computador está desligado. Permitir que qualquer pessoa implante no próprio servidor com um clique, leve para lá seus chats, memória e contas, e faça backup e restauração.
 - [ ] **Adicionar seus próprios servidores MCP**: hoje você só pode usar as ferramentas e contas integradas. Abrir essa possibilidade permite que você mesmo conecte serviços como GitHub e Linear.
 - [ ] **Bots trabalhando juntos**: permitir que um bot passe trabalho para outro, por exemplo redigir e revisar com modelos diferentes, com os custos contabilizados separadamente.
-- [ ] **Transcrição de mensagens de voz**: hoje os bots não conseguem ouvir mensagens de voz do Telegram, e o WeChat depende da transcrição da própria plataforma.
-- [ ] **Um app de celular independente**: hoje você acessa seus bots pelo WeChat, Feishu, Telegram, Slack ou Discord.
+- [x] **Transcrição de mensagens de voz**: as mensagens de voz do WhatsApp, Telegram, Discord e Slack chegam ao bot como texto; o WeChat depende da transcrição da própria plataforma.
+- [ ] **Um app de celular independente**: hoje você acessa seus bots pelo WeChat, Feishu, Telegram, Slack, Discord ou WhatsApp.
 
 Tem outra ideia? Abra uma [issue](https://github.com/modelflare-ai/AnyModelBot/issues) ou inicie uma [discussão](https://github.com/modelflare-ai/AnyModelBot/discussions). Os itens que assumimos são acompanhados com o rótulo [`roadmap`](https://github.com/modelflare-ai/AnyModelBot/labels/roadmap).
 

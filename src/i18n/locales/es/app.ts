@@ -23,4 +23,6 @@ export default {
   weixinExpiredSubject: "La sesión de WeChat expiró",
   data_dir_locked: "Otro proceso de anymodel bot ({who}) está usando el directorio de datos {dir}. Ciérralo o usa otro directorio de datos (AMB_DATA_DIR).",
   data_dir_locked_remote: "pid {pid} en {host}",
+  whatsapp_connected: "Cuenta de WhatsApp «{name}» conectada",
+  media_voice_failed: "Audio (no se pudo transcribir: {error})",
 } satisfies TranslatedCatalog["app"];

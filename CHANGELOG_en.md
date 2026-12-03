@@ -4,6 +4,20 @@
 
 This covers changes you'll notice in the app. For older versions, see the [GitHub releases](https://github.com/modelflare-ai/AnyModelBot/releases).
 
+## 0.1.52 - 2026-12-03
+
+### New
+
+- **WhatsApp:** add WhatsApp under Settings › Chat channels and scan the QR code with WhatsApp on your phone (Linked devices › Link a device). No public address and no business account needed. Then chat with your bot in your "Message yourself" chat: the messages that start with the bot's name are its replies. Pictures and files work both ways, and a reply is sent once it's finished. By default it only replies in that chat; messages other people send you are never read or answered. If the bot has its own number, turn on "Other people can ask to use it". This links your computer to your WhatsApp as a device. It isn't an official bot API, and WhatsApp may restrict some accounts, as the screen says before you scan. In Portuguese and Spanish, the getting-started checklist now connects WhatsApp first.
+- **Voice messages become text:** send your bot a voice message on WhatsApp, Telegram, Discord or Slack and it gets the transcript and answers it. The language is detected automatically; up to 25 MB per message. Transcription runs through your Modelflare connection, or through OpenAI if you haven't connected Modelflare but added an official OpenAI key. When a message can't be transcribed, the bot tells you why. WeChat voice messages still use WeChat's own transcript.
+- **New catalog bot, Castaly:** a workbench for images and videos, pinned at the top of the sidebar. It breaks a poster series, a product set or a short film into works and finishes them one by one, remembering your characters, products, looks and standing rules. Save what you make often as recipes and arrange the home page your way. It generates on Castaly with the Modelflare account you're signed in with: results appear on castaly.ai, and what you made there can be brought in. It can also upscale videos and smooth them with frame interpolation. Publishing to the Castaly community, withdrawing a post and deleting creation records always ask you first.
+- **Continue a Claude Code or Codex session:** when you create a bot in the desktop app, you can pick a Claude Code or Codex session on this computer. The whole conversation comes over as it is, and you carry on here.
+
+### Improvements and fixes
+
+- **Long conversations remember more:** context compaction no longer starts too early (models with a 128k window used to compact at around 30,000 tokens), and the summary is now written for a personal assistant: who you are, what you want, your preferences and corrections, what's done and what's still open. When a conversation moves to a new segment, the handover note keeps what still holds from the previous note, so earlier things survive several handovers. If the old session can't be restored, the new one still starts with your memory and the recent messages.
+- **Work log and looking back:** bots keep a dated work log of what was finished and decided. The latest 10 entries open each conversation, and you can read and delete them on the memory page. When main memory is full, new memories are no longer dropped silently: the bot tidies up first and stores the rest under topics. Bots can also look up what was said earlier in the same conversation.
+
 ## 0.1.51 - 2026-12-02
 
 ### New

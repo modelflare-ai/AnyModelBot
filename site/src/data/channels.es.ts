@@ -1,6 +1,19 @@
 import type { Channel } from './channels';
 export default [
   {
+    id: "whatsapp", icon: "phone", title: "WhatsApp", body: "Vincúlalo con un código QR y chatea en tu chat contigo mismo, también con notas de voz.", format: "Canal (dispositivo vinculado)",
+    guide: {
+      title: "Conectar WhatsApp",
+      steps: [
+        "Abre Ajustes → Canales de chat → WhatsApp → Agregar cuenta. Aparece un código QR.",
+        "En tu teléfono, abre WhatsApp, entra en Ajustes › Dispositivos vinculados, toca Vincular un dispositivo y escanea el código.",
+        "En WhatsApp, abre el chat contigo mismo (el contacto marcado como «Tú») y envía un mensaje o una nota de voz.",
+      ],
+      limit: "Solo responde en tu chat contigo mismo (el contacto marcado como «Tú»). No lee ni responde los mensajes que te envían otras personas. Sus respuestas cuentan como enviadas por ti, así que el teléfono no te avisa. Los mensajes que envíes con la app cerrada se recuperan en un plazo de 24 horas. Esto vincula este equipo a tu WhatsApp como un dispositivo. No es una API oficial para bots. WhatsApp desaconseja las respuestas automáticas y puede restringir algunas cuentas; si te preocupa, usa un número que te importe menos.",
+      qr: "Código QR de muestra, no se puede escanear",
+    },
+  },
+  {
     id: 'slack', icon: 'hash', title: 'Slack', body: 'Escríbele por mensaje directo en Slack, desde tu escritorio o tu teléfono, también con imágenes y archivos.', format: 'Canal (Socket Mode)',
     guide: { title: 'Conectar Slack', steps: [
       'En api.slack.com/apps, crea una app, activa Socket Mode y genera un token de nivel de app (xapp-…) con connections:write.',

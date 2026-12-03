@@ -24,7 +24,7 @@ export default {
     "pc": "Bilgisayarında çalışır",
     "phone": "Telefondan sohbet et"
   },
-  "link": "Slack, Telegram ve daha fazlası",
+  "link": "WhatsApp, Telegram ve daha fazlası",
   "perks": [
     {
       "title": "İş, kişilikte yaşar",

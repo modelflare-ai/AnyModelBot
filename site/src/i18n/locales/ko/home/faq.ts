@@ -31,7 +31,7 @@ export default {
     },
     {
       "q": "휴대폰에서도 사용할 수 있나요?",
-      "a": "아직 별도 앱은 없습니다. Slack, Telegram, Discord에서 대화할 수 있습니다."
+      "a": "아직 별도 앱은 없습니다. WhatsApp, Slack, Telegram, Discord에서 대화할 수 있습니다."
     },
     {
       "q": "하나의 채팅 계정으로 여러 봇과 대화할 수 있나요?",

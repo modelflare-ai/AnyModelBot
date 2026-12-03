@@ -29,4 +29,6 @@ export default {
   data_dir_locked:
     "Другой процесс anymodel bot ({who}) использует папку данных {dir}. Закройте его или задайте другую папку данных (AMB_DATA_DIR).",
   data_dir_locked_remote: "pid {pid} на {host}",
+  whatsapp_connected: "Аккаунт WhatsApp «{name}» подключён",
+  media_voice_failed: "Голосовое сообщение (не удалось расшифровать: {error})",
 } satisfies TranslatedCatalog["app"];

@@ -1,0 +1,304 @@
+{
+  "sample": true,
+  "selectedProjectId": "sample-osmanthus",
+  "workbench": {
+    "name": "찻집 비주얼 작업대",
+    "about": "내 찻집의 신제품 포스터, SNS 커버, 언박싱 영상을 만듭니다",
+    "start": "home",
+    "home": [
+      "todo",
+      "recipes",
+      "projects",
+      "assets",
+      "rules"
+    ],
+    "defaults": {
+      "imageRatio": "3:4",
+      "videoRatio": "9:16",
+      "takes": 1
+    },
+    "recipes": [
+      {
+        "id": "launch-posters",
+        "name": "신제품 포스터",
+        "kind": "image",
+        "count": 4,
+        "ratio": "3:4",
+        "spec": "3:4 · 2K",
+        "style": "따뜻한 자연광, 나무 테이블과 도자기. 여백이 있는 깔끔한 화면, 스튜디오 느낌 없이.",
+        "note": "시즌 신제품용, 4장 세트",
+        "assetIds": [
+          "tea-tin",
+          "brand-look"
+        ]
+      },
+      {
+        "id": "social-cover",
+        "name": "SNS 커버",
+        "kind": "image",
+        "count": 3,
+        "ratio": "3:4",
+        "spec": "3:4 · 2K",
+        "style": "위에서 찍는 구도 위주, 위쪽에 제목용 여백.",
+        "note": "SNS 게시용",
+        "assetIds": [
+          "tea-tin"
+        ]
+      },
+      {
+        "id": "unboxing-film",
+        "name": "언박싱 영상",
+        "kind": "video",
+        "count": 1,
+        "ratio": "9:16",
+        "spec": "9:16 · 720p · 5초",
+        "style": "카메라가 천천히 제품으로 다가감. 움직임은 적고 안정적으로.",
+        "note": "확정한 메인 포스터를 첫 프레임으로 사용",
+        "assetIds": [
+          "tea-tin"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "a1",
+        "label": "빛을 더 따뜻하게",
+        "prompt": "빛을 더 따뜻하고 부드럽게 해 줘. 나머지는 그대로.",
+        "kind": "any"
+      },
+      {
+        "id": "a2",
+        "label": "배경을 더 깔끔하게",
+        "prompt": "배경에서 필요 없는 것을 빼고 깔끔한 여백을 유지해 줘. 피사체는 그대로.",
+        "kind": "image"
+      },
+      {
+        "id": "a3",
+        "label": "다른 각도",
+        "prompt": "같은 장면을 다른 카메라 각도로 보여 줘. 나머지는 그대로.",
+        "kind": "any"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "sample-osmanthus",
+      "title": "계화 우롱 · 가을 신제품",
+      "kind": "mixed",
+      "path": "",
+      "rev": 1,
+      "works": 5,
+      "finals": 1,
+      "updatedAt": "2026-11-28 16:40",
+      "archived": false,
+      "review": 2,
+      "cover": "./samples/poster-b.svg"
+    }
+  ],
+  "assets": [
+    {
+      "id": "tea-tin",
+      "name": "계화 우롱 틴",
+      "kind": "product",
+      "file": "./samples/tin.svg",
+      "note": "100g 철제 틴, 짙은 녹색 몸체에 금색 띠. 띠는 항상 카메라를 향하게.",
+      "source": "upload"
+    },
+    {
+      "id": "brand-look",
+      "name": "브랜드 색과 질감",
+      "kind": "style",
+      "file": "./samples/style.svg",
+      "note": "호박색, 솔잎 녹색, 테라코타, 크림색. 따뜻한 자연광.",
+      "source": "upload"
+    }
+  ],
+  "preferences": [
+    {
+      "id": "p1",
+      "text": "이미지에 글자와 워터마크를 넣지 않기. 문구는 내가 나중에 넣음",
+      "at": "2026-11-20 10:12"
+    },
+    {
+      "id": "p2",
+      "text": "제품의 띠는 항상 카메라를 향하게",
+      "at": "2026-11-28 15:30"
+    },
+    {
+      "id": "p3",
+      "text": "SNS용 이미지는 모두 3:4",
+      "at": "2026-11-28 15:41"
+    }
+  ],
+  "sampleProject": {
+    "id": "sample-osmanthus",
+    "title": "계화 우롱 · 가을 신제품",
+    "kind": "mixed",
+    "goal": "가을 신제품 계화 우롱의 출시용 소재 세트: 쇼핑몰 대표 이미지, SNS 커버, 언박싱 숏폼 영상. 느긋한 일상을 좋아하는 25~35세 차 애호가 대상.",
+    "style": "오후 창가의 따뜻한 자연광. 짙은 녹색 틴에 금색 띠, 나무 테이블, 도자기, 계화 꽃 약간. 여백이 있는 깔끔한 화면, 스튜디오 느낌 없이.",
+    "styleAssets": [
+      "tea-tin",
+      "brand-look"
+    ],
+    "spentUsd": 0.4,
+    "works": [
+      {
+        "id": "w1",
+        "title": "메인 포스터",
+        "kind": "image",
+        "spec": "3:4 · 2K",
+        "brief": "나무 테이블 위에 선 틴, 배경은 계화 가지와 따뜻한 하늘. 가을 신제품임이 한눈에 보이게.",
+        "status": "final",
+        "chosen": "t2",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/poster-a.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "나무 테이블 가운데에 선 짙은 녹색 차 틴, 금색 띠가 카메라를 향함. 배경은 옅은 회녹색 벽과 계화 꽃 몇 송이. 부드러운 확산광, 세로 구도, 위쪽 여백, 제품 사진, 이미지에 글자 없음.",
+            "params": "size 1024x1536 · quality high",
+            "refs": [
+              "asset:tea-tin"
+            ],
+            "taskId": "ct_4f1c20a9",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 15:20",
+            "note": "첫 버전, 빛이 조금 차가움",
+            "outputId": "co_4f1c20a9"
+          },
+          {
+            "id": "t2",
+            "file": "./samples/poster-b.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "나무 테이블 위의 짙은 녹색 차 틴, 금색 띠가 카메라를 향함. 옆에 김이 나는 차 한 잔. 배경은 따뜻한 노을과 계화 가지, 오후의 자연광, 세로 구도, 위쪽 여백, 라이프스타일 제품 사진, 이미지에 글자 없음.",
+            "params": "size 1024x1536 · quality high",
+            "refs": [
+              "asset:tea-tin",
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f1c7be2",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 15:34",
+            "note": "의견대로 수정: 따뜻한 노을빛으로 바꾸고 계화 가지와 따뜻한 차 한 잔 추가",
+            "outputId": "co_4f1c7be2",
+            "share": {
+              "id": "cs_7d20e1",
+              "status": "published",
+              "mode": "output_only",
+              "at": "2026-11-28 16:52"
+            }
+          }
+        ]
+      },
+      {
+        "id": "w2",
+        "title": "틴 클로즈업",
+        "kind": "image",
+        "spec": "4:3 · 2K",
+        "brief": "금색 띠와 뚜껑의 질감을 가까이서, 배경은 흐리게.",
+        "status": "review",
+        "chosen": "t1",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/closeup.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "차 틴 윗부분의 매크로 클로즈업: 금색 뚜껑과 띠의 금속 질감, 짙은 녹색 몸체, 따뜻한 보케 배경, 얕은 심도, 이미지에 글자 없음.",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:tea-tin"
+            ],
+            "taskId": "ct_4f21d305",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:02",
+            "outputId": "co_4f21d305"
+          }
+        ]
+      },
+      {
+        "id": "w3",
+        "title": "오후의 찻상",
+        "kind": "image",
+        "spec": "4:3 · 2K",
+        "brief": "창가 나무 테이블 위의 도자기 주전자, 찻잔, 틴이 있는 일상 장면.",
+        "status": "review",
+        "chosen": "t2",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/scene-a.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "창가 나무 테이블 위의 도자기 주전자와 백자 찻잔, 잔에는 호박색 차. 오후의 비스듬한 햇살, 따뜻한 색조, 일상 장면, 이미지에 글자 없음.",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f2409c1",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:15",
+            "note": "이 버전에는 틴이 없음",
+            "outputId": "co_4f2409c1"
+          },
+          {
+            "id": "t2",
+            "file": "./samples/scene-b.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "창가 나무 테이블. 도자기 주전자 왼쪽에 짙은 녹색 차 틴, 금색 띠가 카메라를 향함. 백자 찻잔에는 김이 나는 호박색 차. 따뜻한 오후 햇살, 일상 장면, 이미지에 글자 없음.",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:tea-tin",
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f29ae77",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:40",
+            "note": "의견대로 수정: 틴을 주전자 옆에 두고 빛을 더 따뜻하게",
+            "outputId": "co_4f29ae77"
+          }
+        ]
+      },
+      {
+        "id": "w4",
+        "title": "SNS 커버",
+        "kind": "image",
+        "spec": "3:4 · 2K",
+        "brief": "갓 우린 계화 우롱 한 잔을 위에서 촬영, 옆에 틴 모서리가 살짝, 위쪽 여백.",
+        "status": "planned",
+        "takes": [],
+        "prompt": "갓 우린 계화 우롱 한 잔을 위에서 촬영. 황금빛 차, 잔 가장자리에 김. 오른쪽 아래에 짙은 녹색 틴의 모서리, 금색 띠가 카메라를 향함. 밝은 나무 테이블, 오후의 따뜻한 자연광, 위쪽 3분의 1은 여백, 세로 구도, 라이프스타일 제품 사진, 이미지에 글자 없음."
+      },
+      {
+        "id": "w5",
+        "title": "언박싱 영상",
+        "kind": "video",
+        "spec": "9:16 · 720p · 5초",
+        "brief": "손이 틴을 테이블에 내려놓고, 카메라가 천천히 띠로 다가가며 김이 피어오름. 메인 포스터를 첫 프레임으로 사용.",
+        "status": "planned",
+        "takes": []
+      }
+    ],
+    "log": [
+      {
+        "at": "2026-11-28 15:05",
+        "text": "프로젝트를 만들고 작품 5개를 기획"
+      },
+      {
+        "at": "2026-11-28 15:20",
+        "text": "메인 포스터: 첫 번째 버전 생성"
+      },
+      {
+        "at": "2026-11-28 15:34",
+        "text": "메인 포스터: 의견대로 두 번째 버전으로 수정, 확정"
+      },
+      {
+        "at": "2026-11-28 16:40",
+        "text": "틴 클로즈업과 오후의 찻상 각 1개 버전 생성, 찻상은 두 번째 버전으로 수정"
+      }
+    ]
+  }
+}

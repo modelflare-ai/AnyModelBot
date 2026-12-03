@@ -9,6 +9,7 @@ export default {
   },
   "discover": "公式 Bot を見てみる →",
   "orDiscover": "または公式 Bot を見てみる →",
+  "fromSession": "このパソコンに {source} のセッションがあります。ここで続ける →",
   "normalBody": "やりたいことをそのまま伝えてください。情報パネルから Slack、Telegram、Discord と連携できます。",
   "collapse": "サイドバーにしまう",
   "hiddenToast": "チェックリストを非表示にしました。「設定 › 一般」で再表示できます。",

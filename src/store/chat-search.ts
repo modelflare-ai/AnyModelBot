@@ -52,11 +52,20 @@ function boundedInteger(value: unknown, fallback: number, max: number): number {
   return value;
 }
 
-function excerpt(text: string, query: string): string {
+/** 机器人回查自己这个会话里更早的话时的一条（recall 的 history / message，见 agent/manager.ts） */
+export interface LookupHit {
+  id: number;
+  role: "user" | "assistant";
+  createdAt: number;
+  /** lookup：命中处前后的一段；passage：这条消息的全文（回合中间说的话 + 回复） */
+  text: string;
+}
+
+function excerpt(text: string, query: string, width = 240, lead = 70): string {
   const at = query ? text.toLowerCase().indexOf(query.toLowerCase()) : 0;
-  let start = Math.max(0, at - 70);
+  let start = Math.max(0, at - lead);
   if (start && /[\uDC00-\uDFFF]/.test(text[start])) start--;
-  const end = Math.min(text.length, start + Math.max(240, query.length + 140));
+  const end = Math.min(text.length, start + Math.max(width, query.length + 140));
   const preview = text.slice(start, end).split(/\r?\n/).join(" ").trim();
   return `${start ? "…" : ""}${preview}${end < text.length ? "…" : ""}`;
 }
@@ -187,6 +196,29 @@ export class ChatSearch {
     const results = rows.slice(0, limit).map((r) => hit(r, query));
     const last = results.at(-1);
     return { query, results, total, nextCursor: more && last ? Buffer.from(JSON.stringify({ key: fingerprint, at: last.createdAt, id: last.id, max })).toString("base64url") : null };
+  }
+
+  /**
+   * 机器人回查这个会话里说过的话：每个词都出现（不分大小写）的消息，新的在前。只看这一个会话自己存的消息，
+   * 不按界面时间线的规则筛（群成员的会话里抄进来的用户消息也算：那是它当时看到的）。
+   */
+  lookup(conversationId: string, query: string, limit = 8): LookupHit[] {
+    const words = query.trim().split(/\s+/).filter(Boolean).slice(0, 6);
+    if (!words.length) return [];
+    const rows = this.db.prepare(`SELECT m.id, m.role, m.created_at, s.text AS document FROM messages m JOIN message_search s ON s.rowid = m.id
+      WHERE m.conversation_id = ? AND m.role IN ('user', 'assistant') AND ${words.map(() => "amb_search_contains(s.text, ?) = 1").join(" AND ")}
+      ORDER BY m.id DESC LIMIT ?`).all(conversationId, ...words, Math.max(1, Math.min(50, limit))) as Row[];
+    return rows.map((r) => ({ id: Number(r.id), role: r.role, createdAt: Number(r.created_at), text: excerpt(String(r.document ?? "").trim(), words[0], 420, 120) }));
+  }
+
+  /** 这个会话里的一条消息连同它前后几条的全文（旧→新）；这条消息不在这个会话里时 undefined */
+  passage(conversationId: string, messageId: number, before = 2, after = 2): LookupHit[] | undefined {
+    if (!Number.isSafeInteger(messageId) || messageId < 1) return undefined;
+    const pick = (where: string, order: string, n: number) => this.db.prepare(`SELECT m.id, m.role, m.created_at, s.text AS document FROM messages m JOIN message_search s ON s.rowid = m.id
+      WHERE m.conversation_id = ? AND m.role IN ('user', 'assistant') AND ${where} ORDER BY m.id ${order} LIMIT ?`).all(conversationId, messageId, n) as Row[];
+    const center = pick("m.id = ?", "ASC", 1);
+    if (!center.length) return undefined;
+    return [...pick("m.id < ?", "DESC", before).reverse(), ...center, ...pick("m.id > ?", "ASC", after)].map((r) => ({ id: Number(r.id), role: r.role, createdAt: Number(r.created_at), text: String(r.document ?? "").trim() }));
   }
 
   context(messageId: number, before = 30, after = 30): { target: ChatSearchHit; messages: Array<Message & { botId: string }>; hasBefore: boolean; hasAfter: boolean } | undefined {

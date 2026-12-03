@@ -6,6 +6,10 @@
 // its conversation, picks the scope (About me, shared by all bots and only about the user; this bot; this group)
 // and enforces caps, the secret filter, the user's locks and confirmations.
 //
+// recall also looks back in the conversation itself (history / message): once a long conversation has been compacted
+// or moved to a new segment, its earlier messages are no longer in front of the model, but the host still has them
+// word for word (the chat history the user sees). Only the conversation the calling session belongs to is searched.
+//
 // Steward hook: when the root agent goes idle, ask the host whether this session should be
 // condensed in place; if so run DSH's own compaction (compactNow) and report back.
 import { defineTool } from '@deepseek-ai/dsh-tools'
@@ -86,10 +90,12 @@ function registerTools(ctx, run) {
 
   ctx.tools.register(defineTool({
     name: 'recall',
-    description: 'Read long-term memory. No arguments: list what is stored in every scope you can read. query: search all scopes for entries containing every word. topic: read one whole topic. Call this before saying you do not know or do not remember something.',
+    description: 'Read long-term memory, or look back in this chat. No arguments: list what is stored in every scope you can read. query: search all scopes for entries containing every word. topic: read one whole topic (work log: log-YYYY-MM). history: search this chat\'s earlier messages word for word, when a detail said earlier is no longer in front of you. Call this before saying you do not know or do not remember something.',
     parameters: {
       query: { type: 'string', description: 'Words to search for.' },
       topic: { type: 'string', description: 'A topic to read in full.' },
+      history: { type: 'string', description: 'Words to find in earlier messages of this chat (all in one message).' },
+      message: { type: 'number', description: 'Number after # in a history result: that message in full.' },
       scope: SCOPE,
     },
     output: TEXT_OUT,

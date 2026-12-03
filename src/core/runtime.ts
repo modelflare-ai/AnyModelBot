@@ -20,6 +20,7 @@ import { isBotProviderModel, isGatewayGroupModel } from "../providers/modelflare
 import type { ApprovalRow, Conversation } from "../store/db.js";
 import type { AccessControl } from "./access.js";
 import { takeTaskNotes } from "./task-notes.js";
+import { IMPORTED_FIRST } from "../agent/session-import.js";
 import { lang, t } from "../i18n/index.js";
 import { replyLanguageHint } from "../agent/prompts/system.js";
 import { localProxyFailureHint } from "../network-error.js";
@@ -952,18 +953,15 @@ export class BotRuntime {
       // 新对话的第一句：交接便条还在后台写就等一会儿（最多 8 秒，期间照常「思考中」/「正在输入」）
       if (!store.getAgentSession(convId)) await agent.seedReady?.(convId);
       if (signal.aborted) return await stoppedEarly();
-      const first = store.getAgentSession(convId) ? text : firstInput(agent, botId, convId, text, place);
-      // 后台任务的结果发出去之后，下一条聊天消息带上那张便条：聊天代理知道发生了什么；
-      // 关于我在这段开始之后变了（别的机器人刚记下的）：带上新的全文
-      const notes = [takeTaskNotes(store, convId), store.getAgentSession(convId) ? (agent.aboutMeUpdate?.(botId, convId) ?? "") : "", agent.collab?.chatNote(botId, convId) ?? ""].filter(Boolean).join("\n\n");
-      const input = notes ? `${notes}\n\n${first}` : first;
+      const input = turnText(agent, store, botId, convId, text, place);
       const runOnce = async () => {
         // runTurn 同步登记回合，之后的停止交给代理（TurnStopped，会重启代理进程）
         const turn = agent.runTurn(botId, {
           conversationId: convId,
           senderId,
           ...(folder !== undefined ? { folder } : {}),
-          text: input,
+          text: input.text,
+          freshText: input.freshText,
           model,
           ...(images.length ? { images } : {}),
           onStep,
@@ -1154,9 +1152,8 @@ export class BotRuntime {
       fl.abort.signal.addEventListener("abort", halt, { once: true });
       try {
         if (!store.getAgentSession(convId)) await agent.seedReady?.(convId);
-        const first = store.getAgentSession(convId) ? input : firstInput(agent, botId, convId, input, { channel: conv.channel, kind: conv.kind === "group" ? "group" : "dm" });
-        const notes = [takeTaskNotes(store, convId), store.getAgentSession(convId) ? (agent.aboutMeUpdate?.(botId, convId) ?? "") : "", agent.collab?.chatNote(botId, convId) ?? ""].filter(Boolean).join("\n\n");
-        r = await agent.runTurn(botId, { conversationId: convId, text: notes ? `${notes}\n\n${first}` : first, model: routed, onStep: (step) => void steps.set(step.id, step), observer: {} });
+        const turn = turnText(agent, store, botId, convId, input, { channel: conv.channel, kind: conv.kind === "group" ? "group" : "dm" });
+        r = await agent.runTurn(botId, { conversationId: convId, text: turn.text, freshText: turn.freshText, model: routed, onStep: (step) => void steps.set(step.id, step), observer: {} });
       } catch (e) {
         log.warn("collab turn failed", { bot: botId, message: (e as Error).message.slice(0, 200) });
         return { error: (e as Error).message };
@@ -1354,6 +1351,36 @@ export class BotRuntime {
         return null;
     }
   }
+}
+
+/**
+ * 从别的代理迁来的对话（agent/session-import.ts）：代理会话已经带着迁来的历史，但在这边还没说过第一句。
+ * 这一句照样按一段的首条输入来（渠道、记忆快照）。取一次就清掉。
+ */
+function takeImportedFirst(store: Store, convId: string): boolean {
+  if (store.getKV(IMPORTED_FIRST + convId) !== "1") return false;
+  store.deleteKV(IMPORTED_FIRST + convId);
+  return true;
+}
+
+/**
+ * 这一回合交给代理的文字，两种写法：
+ * - text：按现在的情况写。这个对话还没有代理会话（或刚迁来、在这边还没说过第一句）时是一段的首条输入，否则就是这条消息。
+ * - freshText：真正交出去时这条消息落在了一段新的代理会话上才用（agent/host.ts 的 TurnInput.freshText）。写 text 的时候对话还挂在
+ *   旧会话上，等排到它时会话可能已经换了：上下文管家正好在这中间换了段，或者旧会话恢复不了。那时只发这条消息的话，
+ *   新的一段既没有记忆快照也没有交接便条，用户看到的就是机器人突然失忆。
+ * 前面的便条两种写法都带，只取一次：后台任务的结果发出去之后下一条聊天消息带上那张便条（聊天代理知道发生了什么）、协作的提醒；
+ * 关于我在这段开始之后变了（别的机器人刚记下的）时带上新的全文，首条输入的记忆快照里本来就有，不重复带。
+ */
+export function turnText(agent: AgentManager, store: Store, botId: string, convId: string, text: string, place?: ChatPlace): { text: string; freshText: () => string } {
+  const started = !!store.getAgentSession(convId) && !takeImportedFirst(store, convId);
+  const join = (...parts: string[]) => parts.filter(Boolean).join("\n\n");
+  const task = takeTaskNotes(store, convId);
+  const about = started ? (agent.aboutMeUpdate?.(botId, convId) ?? "") : "";
+  const chat = agent.collab?.chatNote(botId, convId) ?? "";
+  let fresh: string | undefined;
+  const freshText = () => (fresh ??= join(task, chat, firstInput(agent, botId, convId, text, place)));
+  return { text: started ? join(task, about, chat, text) : freshText(), freshText };
 }
 
 /**

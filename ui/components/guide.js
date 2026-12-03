@@ -9,6 +9,7 @@ import {
   channelLabel, currentStep, nextStep, progress, stepFinished, stepText, isActive, guideChannel,
   setGuideChannel, skipChannel, setFocus, focusStep, markSeen, hideGuide, refreshGuide, fillComposer,
   runMediaDemo, startTemplate, signInForDrawing, enteredWelcome,
+  sessionSources, sessionSourceLabel, loadSessionSources, startFromSession,
 } from "../lib/guide.js";
 const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const px = (name, fallback) => parseFloat(token(name)) || fallback;
@@ -28,7 +29,7 @@ function StepAction({ step, g, bot }) {
   if (step.id === "second") return html`<${Templates} />`;
   if (step.id === "weixin") return html`<div class="guide-channel">
     <${MenuButton} label=${stepText(step, "title")} value=${guideChannel(g)} onChange=${setGuideChannel}
-      options=${(guideChannel(g) === "weixin" || guideChannel(g) === "feishu" ? GUIDE_CHANNELS : ["telegram", "slack", "discord", "weixin", "feishu"]).map((c) => [c, channelLabel(c)])} />
+      options=${(guideChannel(g) === "weixin" || guideChannel(g) === "feishu" ? GUIDE_CHANNELS : ["telegram", "whatsapp", "slack", "discord", "weixin", "feishu"]).map((c) => [c, channelLabel(c)])} />
     <button type="button" class="btn primary sm" onClick=${() => connect(guideChannel(g))}>${t("firstUse.connectChannel", { channel: channelLabel(guideChannel(g)) })}</button>
     ${!stepFinished("weixin", g) && html`<button type="button" class="text" onClick=${skipChannel}>${t("welcome.skip")}</button>`}</div>`;
   const sample = stepText(step, "try");
@@ -37,9 +38,14 @@ function StepAction({ step, g, bot }) {
 }
 export function Welcome({ bot }) {
   useEffect(enteredWelcome, []);
+  // 这台电脑上有 Claude Code / Codex 的会话时多一行入口（没有、或者不是桌面版本机，就不出现）
+  useEffect(loadSessionSources, []);
+  const sources = useStore(sessionSources) || [];
   return html`<h2 title=${bot.name}>${t(DEFAULT_NAMES.includes(bot.name.trim()) ? "welcome.title" : "welcome.namedTitle", { name: bot.name })}</h2>
     <p>${t("welcome.subtitle")}</p><div class="welcome-examples">${["hello", "memory", "rewrite"].map((key) => html`<button type="button" class="example-card" onClick=${() => fillComposer(t(`welcome.samples.${key}`), bot.id)}>${t(`welcome.samples.${key}`)}</button>`)}</div>
-    <${GuideChecklist} bot=${bot} /><button type="button" class="text welcome-discover" onClick=${discover}>${t("welcome.discover")}</button>`;
+    <${GuideChecklist} bot=${bot} />
+    ${sources.length > 0 && html`<button type="button" class="text welcome-discover" onClick=${() => startFromSession(sources[0])}>${t("welcome.fromSession", { source: sources.map(sessionSourceLabel).join(" / ") })}</button>`}
+    <button type="button" class="text welcome-discover" onClick=${discover}>${t("welcome.discover")}</button>`;
 }
 export function GuideChecklist({ bot }) {
   const g = useStore(guide);

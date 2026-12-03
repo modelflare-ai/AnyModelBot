@@ -24,6 +24,7 @@ export default {
     "channel-send": "Самостоятельная отправка сообщений в чаты",
     "computer-use": "Управление компьютером",
     accounts: "Использование подключённых аккаунтов",
+    castaly: "Создание в Castaly через ваш аккаунт Modelflare (тратит баланс)",
   },
   intro: {
     hello: "Привет, я {name}.",

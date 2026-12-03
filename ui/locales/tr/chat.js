@@ -132,7 +132,7 @@ export default {
     guideTitle: "Merhaba, ben {name}",
     guideBody: "Neler yapabildiğimi görmek için 5 dakika ayır ve kontrol listesini izle.",
     title: "{name} ile sohbete başla",
-    body: "Botunu tam burada dene. Sağ panelden WeChat, Feishu, Telegram, Slack veya Discord bağla.",
+    body: "Botunu tam burada dene. Sağ panelden WeChat, Feishu, Telegram, WhatsApp, Slack veya Discord bağla.",
     sample: "Bana nasıl yardım edebilirsin?",
     helpChip: "Komutlar için /help",
   },

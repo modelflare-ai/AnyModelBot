@@ -24,6 +24,7 @@ export default {
     "channel-send": "채팅 채널로 먼저 메시지 보내기",
     "computer-use": "컴퓨터 조작",
     accounts: "연결한 계정 사용",
+    castaly: "Modelflare 계정으로 Castaly에서 제작(잔액 사용)",
   },
   intro: {
     hello: "안녕하세요, {name}입니다.",

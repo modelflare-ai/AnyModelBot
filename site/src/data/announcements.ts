@@ -52,6 +52,17 @@ export const RELEASE = {
   days: 30,
   /** 各版本的一句话亮点（可选），没有就显示"AnyModelBot {version} 已发布" */
   highlights: {
+    "0.1.52": {
+      "zh": "接入 WhatsApp，语音消息转成文字",
+      "zh-TW": "連接 WhatsApp，語音訊息轉成文字",
+      "en": "WhatsApp, and voice messages become text",
+      "ja": "WhatsApp に対応、音声メッセージを文字に",
+      "ko": "WhatsApp 연결, 음성 메시지를 텍스트로",
+      "ru": "WhatsApp и голосовые сообщения текстом",
+      "es": "WhatsApp, y los mensajes de voz pasan a texto",
+      "pt": "WhatsApp, e mensagens de voz viram texto",
+      "tr": "WhatsApp ve metne dönüşen sesli mesajlar",
+    },
     "0.1.51": {
       "zh": "读 PDF、Word、Excel，出错自动换备用模型",
       "zh-TW": "讀 PDF、Word、Excel，出錯自動換備用模型",

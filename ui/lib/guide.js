@@ -5,7 +5,9 @@ import { createStore, toast, failed } from "./store.js";
 import { api } from "./api.js";
 import { getLang, has, t } from "./i18n.js";
 export const STEPS = ["hello", "memory", "second", "hands", "weixin"].map((id) => ({ id, target: id === "weixin" ? "info" : "composer" }));
-export const GUIDE_CHANNELS = ["weixin", "feishu", "telegram", "slack", "discord"];
+export const GUIDE_CHANNELS = ["weixin", "feishu", "telegram", "whatsapp", "slack", "discord"];
+/** 第一次用时先推荐哪个渠道：简体中文是微信；葡语、西语地区人人都用 WhatsApp；其余 Telegram */
+const firstChannel = () => (getLang() === "zh-CN" ? "weixin" : ["pt", "es"].includes(getLang()) ? "whatsapp" : "telegram");
 export const DEFAULT_NAMES = ["我的助手", "My Assistant", "マイアシスタント", "내 도우미", "Мой помощник", "Mi asistente", "Meu assistente"]; // i18n-ignore: persisted default names from every supported language
 export const guide = createStore({ loaded: false, done: [], skipped: [], hidden: false, seen: [], focus: null, hints: [], owner: "", welcome: false, primaryBotId: "default", botCount: 0, connectedChannels: [] });
 export const completed = createStore(null);
@@ -16,7 +18,7 @@ export const composerBusy = createStore(false);
 export const guideBlocked = createStore(false);
 export const guideOverlay = createStore(false);
 export const templateDraft = createStore(null);
-export const guideChannel = (g = guide.get()) => GUIDE_CHANNELS.includes(g.channel) ? g.channel : getLang() === "zh-CN" ? "weixin" : "telegram";
+export const guideChannel = (g = guide.get()) => GUIDE_CHANNELS.includes(g.channel) ? g.channel : firstChannel();
 export const channelLabel = (id) => has(`access.channel.${id}`) ? t(`access.channel.${id}`) : id;
 export const visibleSteps = () => STEPS;
 export const stepFinished = (id, g = guide.get()) => g.done.includes(id) || (id === "weixin" && g.skipped.includes(id));
@@ -120,6 +122,22 @@ export const fillComposer = (text, target) => fill.set({ text, target, at: Date.
 export const sendToChat = (text, target) => fill.set({ text, target, at: Date.now(), send: true });
 export const runMediaDemo = () => demo.set({ at: Date.now() });
 export const isMediaFile = (name) => /\.(png|jpe?g|webp|gif|bmp|mp4|mov|webm)$/i.test(name || "");
+// —— 接着别的代理的会话继续（screens/new-bot.js 的会话选择器）——
+/** 能迁入会话的来源：产品名不翻译 */
+export const SESSION_SOURCES = [["claude", "Claude Code"], ["codex", "Codex"]];
+export const sessionSourceLabel = (id) => SESSION_SOURCES.find(([k]) => k === id)?.[1] ?? id;
+/** 这台电脑上有会话的来源（null = 还没问到）。只有桌面版、本机才会非空 */
+export const sessionSources = createStore(null);
+let sourcesAsked = false;
+export function loadSessionSources() {
+  if (sourcesAsked) return;
+  sourcesAsked = true;
+  api("/bots/from-session/sources")
+    .then((r) => sessionSources.set((r.sources || []).filter((id) => SESSION_SOURCES.some(([k]) => k === id))))
+    .catch(() => { sourcesAsked = false; });
+}
+/** 去新建页并打开会话选择器，停在这个来源上；不带之前填到一半的表单和模板 */
+export function startFromSession(source) { blankBotDraft.set(null); templateDraft.set(null); setFocus(null); location.hash = `/new?session=${encodeURIComponent(source)}&at=${Date.now()}`; }
 export function startTemplate(key) { blankBotDraft.set(null); templateDraft.set({ key }); setFocus(null); location.hash = `/new?guide=${Date.now()}`; }
 export function templateCreated(bot, key, sample) {
   templateDraft.set(null);

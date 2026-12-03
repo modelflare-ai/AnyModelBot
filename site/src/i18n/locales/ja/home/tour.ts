@@ -38,7 +38,7 @@ export default {
     {
       title: "いつものチャットサービスでも",
       caption:
-        "一度接続すれば、Slack、Telegram、Discord でも同じボットと同じ記憶で会話できます。",
+        "一度接続すれば、WhatsApp、Slack、Telegram、Discord でも同じボットと同じ記憶で会話できます。",
     },
   ],
   ui: {

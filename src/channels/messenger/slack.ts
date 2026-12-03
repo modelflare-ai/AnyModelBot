@@ -26,8 +26,10 @@ export function slackMessage(ev: any, download: (url: string) => Promise<Buffer>
     const url = f.url_private_download ?? f.url_private;
     if (!url) continue;
     const mime = String(f.mimetype ?? "");
-    const type: MessengerFile["type"] = mime.startsWith("image/") ? "image" : mime.startsWith("video/") ? "video" : "file";
-    files.push({ type, ...(type === "file" ? { name: String(f.name ?? "file") } : {}), download: () => download(url) });
+    // 语音片段（输入框里录的那种）
+    const voice = f.subtype === "slack_audio";
+    const type: MessengerFile["type"] = voice ? "voice" : mime.startsWith("image/") ? "image" : mime.startsWith("video/") ? "video" : "file";
+    files.push({ type, ...(type === "file" ? { name: String(f.name ?? "file") } : {}), ...(voice && mime ? { mime } : {}), download: () => download(url) });
   }
   return {
     id: `${ev.channel}:${ev.ts}`,

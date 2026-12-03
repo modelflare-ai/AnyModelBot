@@ -9,6 +9,7 @@ export default {
   },
   "discover": "바로 쓸 수 있는 공식 Bot 둘러보기 →",
   "orDiscover": "또는 공식 Bot 둘러보기 →",
+  "fromSession": "이 컴퓨터에 {source} 세션이 있습니다. 여기서 이어가기 →",
   "normalBody": "원하는 일을 바로 말해 주세요. 정보 패널에서 Slack, Telegram 또는 Discord에 연결할 수 있습니다.",
   "collapse": "사이드바로 접기",
   "hiddenToast": "시작 목록을 숨겼어요. 설정 › 일반에서 다시 표시할 수 있어요.",

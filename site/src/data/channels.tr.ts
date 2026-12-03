@@ -1,6 +1,19 @@
 import type { Channel } from "./channels";
 export default [
   {
+    id: "whatsapp", icon: "phone", title: "WhatsApp", body: "QR koduyla bağla, sonra kendinle olan sohbette konuş — sesli mesaj da olur.", format: "Kanal (bağlı cihaz)",
+    guide: {
+      title: "WhatsApp bağlantısı",
+      steps: [
+        "Ayarlar → Sohbet kanalları → WhatsApp → Hesap ekle bölümünü aç. Bir QR kodu görünür.",
+        "Telefonunda WhatsApp'ı aç, Ayarlar › Bağlı cihazlar bölümüne gir, Cihaz bağla'ya dokun ve kodu tara.",
+        "WhatsApp'ta kendinle olan sohbeti aç ve bir mesaj ya da sesli mesaj gönder.",
+      ],
+      limit: "Yalnızca kendinle olan sohbette (kendine mesaj) yanıt verir. Başkalarının sana gönderdiği mesajları okumaz ve yanıtlamaz. Yanıtları senin gönderdiğin mesaj sayılır, bu yüzden telefonun bildirim vermez. Uygulama kapalıyken gönderdiğin mesajlar 24 saat içinde alınır. Bu, bu bilgisayarı WhatsApp hesabına bir cihaz olarak bağlar. Resmî bir bot API'si değildir. WhatsApp otomatik yanıtları önermez ve bazı hesapları kısıtlayabilir; endişe ediyorsan daha az önemli bir numara kullan.",
+      qr: "Örnek QR kodu, taranamaz",
+    },
+  },
+  {
     id: "slack", icon: "hash", title: "Slack", body: "Slack DM'inden mesaj at — bilgisayardan ya da telefondan, görseller ve dosyalar da olur.", format: "Kanal (Socket Mode)",
     guide: { title: "Slack bağlantısı", steps: [
       "api.slack.com/apps adresinde bir uygulama oluştur, Socket Mode'u aç ve connections:write ile bir uygulama düzeyi tokeni (xapp-…) üret.",

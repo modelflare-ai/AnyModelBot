@@ -18,6 +18,7 @@ export default {
   },
   "minimumVersion": "Requires AnyModelBot {version} or later.",
   "requirements": {
+    "castaly": "Requires signing in with a Modelflare account. Generation is billed by usage to your Castaly balance, and results also appear on castaly.ai.",
     "printfilm": "Planning and editing need Python 3.10+ on your device; media validation and rendering need FFmpeg (including ffprobe). AI image and video generation requires Modelflare and is billed by usage."
   }
 };

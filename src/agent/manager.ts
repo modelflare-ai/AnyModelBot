@@ -12,6 +12,7 @@ import type { SkillRuntime } from "../skills/display.js";
 import { ActivityLog, promotedJob, type ActivityStep } from "./activity.js";
 import { ApiFallbacks, type ApiFallback } from "./api-fallback.js";
 import type { MediaModel, MediaPlan, MediaService } from "../tools/media/index.js";
+import type { CastalyConfirm, CastalyService } from "../tools/castaly/service.js";
 import { MAX_CARDS_PER_MESSAGE, type SkillInstalls } from "../skills/installs.js";
 import type { SkillDrafts, SkillRecords } from "../skills/drafts.js";
 import type { UserSkills } from "../skills/service.js";
@@ -25,7 +26,8 @@ import { AppError } from "../tools/apps/types.js";
 import { CUSTOM_APP, appName, builtinApp, matchesAppName, customKey } from "../tools/apps/catalog.js";
 import type { ToolInfo } from "../tools/apps/types.js";
 import { ALWAYS_RESULT, APPROVAL_TTL_MS, APPS_BY, ApprovalCenter, RULE_APPROVAL_TTL_MS, TASK_APPROVAL_TTL_MS, appConnectOf, approvalReason, type AppConnectPayload, type AppToolPayload, type QuestionItem } from "./approvals.js";
-import { MemoryError, MemoryStore, type Scope } from "./memory.js";
+import { MEMORY_MAX, MemoryError, MemoryStore, isLogTopic, type Scope } from "./memory.js";
+import { IMPORTED_FIRST, type SeedEntry } from "./session-import.js";
 import { AboutMe, type BotAddResult, type BotForgetResult } from "./about-me.js";
 import type { TaskHost, TaskService } from "../tasks/service.js";
 import type { CollabService } from "../collab/service.js";
@@ -35,13 +37,20 @@ import type { Attachments } from "../attachments/service.js";
 import { zipTool } from "../attachments/zip-tools.js";
 import { docTool } from "../attachments/doc-tools.js";
 import {
+  CONSOLIDATE_SYSTEM,
+  HANDOFF_MESSAGES,
   HANDOFF_SYSTEM,
   REVIEW_SYSTEM,
   STEWARD_SYSTEM,
+  consolidateRequest,
+  handoffRequest,
   linesFor,
+  parseConsolidation,
   parseDecision,
   parseReview,
   recentTranscript,
+  seedText,
+  shorten,
   shouldJudge,
   stewardRequest,
   type Line,
@@ -76,6 +85,8 @@ export interface AgentManagerOptions {
   media?: MediaService;
   /** 生图 / 生视频现在能不能用（要连着 Modelflare：只填了官方 Key 时不能）。缺省 = 有 media 就能用 */
   mediaReady?: () => boolean;
+  /** Castaly 创作（amb-castaly 插件经 bridge 调用）；缺省时工具返回不可用 */
+  castaly?: CastalyService;
   /**
    * 生图（generate_image）用哪个型号的门槛：账号登录时只能用这条会话当前选的精确型号（返回 { model }），
    * 它不能生图、能力不明或代理要换型号时返回 { error }（不生成、不扣费）；undefined = 不管（自定义 Key 照旧）。
@@ -145,12 +156,19 @@ export interface TurnProgress {
 
 /** 生成确认里"取消"那一项（问题建好后界面语言可能变了：两种语言的都认） */
 const CANCELS = TARGET_LANGS.map((l) => tl(l, "media.cancel"));
+/** Castaly 的确认（视频工具、投稿、删除）里"确认"那一项 */
+const CONFIRMS = TARGET_LANGS.map((l) => tl(l, "media.castalyConfirm"));
 
 /** 每个会话读到的关于我是哪一版（aboutMe.seq）：之后变了，下一条消息带上新内容 */
 const ABOUT_SEEN = "aboutme-seen:";
 
 /** 用户明确要求记住（各界面语言的说法）：这一轮的记忆整理提前做 */
-const EXPLICIT_REMEMBER = /^(请|請)?(记住|記住|帮我记住|幫我記住|remember|please remember|覚えて|覚えておいて|기억해|запомни|recuerda|lembre|lembra)/i;
+/** 主记忆占到上限的这个比例就主动整理一次（挪进主题、去重），同一处记忆隔这么久才再主动整理；记不进新的时不看间隔 */
+const CONSOLIDATE_AT = 0.8;
+const CONSOLIDATE_EVERY_MS = 6 * 3600_000;
+/** 主记忆整理过还是放不下时，回合后整理出的新记忆存进这个主题（不丢） */
+const OVERFLOW_TOPIC = "其他";
+const EXPLICIT_REMEMBER =/^(请|請)?(记住|記住|帮我记住|幫我記住|remember|please remember|覚えて|覚えておいて|기억해|запомни|recuerda|lembre|lembra)/i;
 const EXPLICIT_REVIEW_DELAY_MS = 1500;
 
 /** 预计花费超过它（美元）就先问用户 */
@@ -262,6 +280,7 @@ export class AgentManager {
       collab: (b) => this.collabOp(b),
       steward: (b) => this.stewardCall(b),
       media: (b) => this.mediaOp(b),
+      castaly: (b) => this.castalyOp(b),
       skills: (b) => this.skillOp(b),
       search: (b, signal) => this.searchOp(b, signal),
       apps: (b, signal) => this.appOp(b, signal),
@@ -352,6 +371,7 @@ export class AgentManager {
         effort: this.o.effort,
         apiFallbacks: this.apiFallbacks,
         onWake: (conv) => this.onWake?.(botId, conv),
+        onSessionLost: (conv, sessionId) => this.onSessionLost(botId, conv, sessionId),
         collab: () => !!this.collabOn?.(),
         onTaskEvent: (root, n) => this.tasks?.onEvent(botId, root, n),
         idle: () => this.idle(botId),
@@ -700,9 +720,20 @@ export class AgentManager {
       if (me) parts.push(`## 关于我（所有机器人共用，关于用户本人）\n${me}`);
       if (o.mark) this.o.store.setKV(ABOUT_SEEN + conversationId, String(this.aboutMe.seq));
     }
-    const snap = this.memory.snapshot(this.readScopes(botId, conv?.kind === "group" ? conversationId : undefined));
+    const snap = this.memory.snapshot(this.readScopes(botId, conv?.kind === "group" ? conversationId : undefined, this.ownChat(conversationId)));
     if (snap) parts.push(snap);
     return parts.join("\n\n").trim();
+  }
+
+  /**
+   * 是不是用户本人的对话（应用里的全部对话、渠道里主人的单聊）。机器人自己的工作日志（做过的事）只在这些对话里读写：
+   * 渠道里别人和它单聊、渠道里的群，看不到它替主人做过什么（群有群自己的日志）。
+   */
+  private ownChat(conversationId: string): boolean {
+    const conv = this.o.store.getConversation(conversationId);
+    if (!conv) return false;
+    if (conv.channel === "web") return true;
+    return conv.kind !== "group" && (this.o.ownsConversation?.(conversationId) ?? true);
   }
 
   /**
@@ -710,11 +741,7 @@ export class AgentManager {
    * 渠道里被允许的其他人和机器人聊时不读也不写（PRD 讨论 2026-11-15 第 1 条）。
    */
   readsAboutMe(botId: string, conversationId: string): boolean {
-    if (!this.settings(botId).memory.enabled) return false;
-    const conv = this.o.store.getConversation(conversationId);
-    if (!conv) return false;
-    if (conv.channel === "web") return true;
-    return conv.kind !== "group" && (this.o.ownsConversation?.(conversationId) ?? true);
+    return this.settings(botId).memory.enabled && this.ownChat(conversationId);
   }
 
   /**
@@ -793,9 +820,32 @@ export class AgentManager {
     }
   }
 
+  /**
+   * 从别的代理迁来的对话（session-import.ts）接到这个对话上，让模型接着聊：
+   * - session：整段记录写成这个对话的代理会话历史（一句一句都在，和本来就在这边聊的一样，太长时由运行时照常压缩）。
+   *   这边的第一句照样带上渠道和记忆快照（IMPORTED_FIRST）。
+   * - text：种子会话建不成（代理没启用、进程起不来、运行时不认这份历史）时，整段记录的文字版放进这段对话的第一句
+   *   （seed:<对话>，和交接便条同一条路）。
+   * 不抛错：返回用了哪一种。
+   */
+  async importSession(botId: string, conversationId: string, model: string, entries: SeedEntry[], text: string): Promise<"session" | "text"> {
+    if (this.available && model && entries.length) {
+      try {
+        await this.host(botId).importSession(conversationId, crypto.randomUUID(), model, entries);
+        this.o.store.setKV(IMPORTED_FIRST + conversationId, "1");
+        return "session";
+      } catch (e) {
+        log.warn("session import fell back to text", { bot: botId, message: (e as Error).message.slice(0, 300) });
+      }
+    }
+    this.o.store.clearAgentSession(conversationId);
+    this.o.store.setKV(`seed:${conversationId}`, text);
+    return "text";
+  }
+
   /** 机器人自己的记忆和本群记忆（原来的团队记忆搬进了关于我，不再从这里读） */
-  private readScopes(botId: string, groupConv?: string): Scope[] {
-    const out: Scope[] = [{ kind: "bot", id: botId }];
+  private readScopes(botId: string, groupConv?: string, ownLog = true): Scope[] {
+    const out: Scope[] = [{ kind: "bot", id: botId, ...(ownLog ? {} : { log: false as const }) }];
     if (groupConv) out.push({ kind: "group", id: groupConv });
     return out;
   }
@@ -830,6 +880,8 @@ export class AgentManager {
     const st = this.settings(botId);
     if (st.memory.enabled && st.memory.review && this.o.complete) this.scheduleReview(botId, conv, model, this.askedToRemember(conv) ? EXPLICIT_REVIEW_DELAY_MS : undefined);
     const lines = linesFor(usage.window, usage.maxTokens);
+    // 压缩过（管家要的原地压缩、DSH 自己的、服务端的）用量回到检查线以下：下次再过线要重新判，不沿用上次判定时的大小
+    if (usage.tokens < lines.check) this.judgedAt.delete(sessionId);
     if (!st.steward.enabled || !this.o.complete || !shouldJudge(usage.tokens, lines, this.judgedAt.get(sessionId))) {
       d.resolve(false);
       return;
@@ -873,25 +925,58 @@ export class AgentManager {
     });
   }
 
+  /**
+   * 换段：旧的代理会话归档，下一条消息开一段新的，开头带交接便条和最后几条消息的原文。
+   * 便条由小模型写：给它这一段开头用的那张便条（里面还有效的要并进新便条，一次次换段不至于把更早的事丢光）和最近的对话；
+   * 写不出来（模型不可用、额度不足、网络错误）就用最后 6 条的原文。
+   */
   private async switchSegment(botId: string, conv: string, sessionId: string, model: string, reason: string): Promise<void> {
-    const lines = this.transcript(conv);
+    const lines = this.transcript(conv, HANDOFF_MESSAGES);
     let handoff = "";
     if (this.o.complete) {
       try {
-        handoff = (await this.o.complete(botId, this.utilityModel(botId, model), HANDOFF_SYSTEM, recentTranscript(lines))).trim();
+        handoff = (await this.o.complete(botId, this.utilityModel(botId, model), HANDOFF_SYSTEM, handoffRequest(this.lastHandoff(conv), lines))).trim();
       } catch (e) {
         log.warn("handoff failed, using raw tail", { message: (e as Error).message.slice(0, 200) });
       }
     }
+    const written = !!handoff;
     if (!handoff) handoff = recentTranscript(lines.slice(-6), 4000);
     handoff = handoff.slice(0, 4000);
     this.o.store.archiveSegment(conv, sessionId, reason, handoff);
     if (this.o.store.getAgentSession(conv) === sessionId) this.o.store.clearAgentSession(conv);
-    this.o.store.setKV(`seed:${conv}`, handoff);
+    // 便条是概括；最后几条的原话照样带上（兜底的原文本身就是最后几条，不再重复）
+    this.o.store.setKV(`seed:${conv}`, written ? seedText(handoff, lines) : handoff);
     this.judgedAt.delete(sessionId);
     this.note(conv, "switch", reason);
     // 旧段上还没回报的压缩（/new 不等闸门）不用再等
     this.endCompaction((c) => c.conv === conv);
+  }
+
+  /** 这个对话上一次换段时留下的交接便条（现在这一段开头用的那张）；没换过段时为空 */
+  private lastHandoff(conv: string): string {
+    return this.o.store.listSegments(conv).at(-1)?.handoff ?? "";
+  }
+
+  /**
+   * 代理会话接不上了（DSH 恢复它失败：会话文件丢了、坏了、格式不认）：宿主随后会开一段新的。这里把旧的归档，
+   * 留一份交接给新的一段：这段开头用的那张便条 + 最近的对话原文（来不及让模型写便条：用户这条消息正等着）。
+   * 不这样做的话新的一段什么都不知道，而界面上的对话还在，用户看到的就是机器人突然失忆。
+   */
+  private onSessionLost(botId: string, conv: string, sessionId: string): void {
+    this.judgedAt.delete(sessionId);
+    this.endCompaction((c) => c.conv === conv);
+    // 上一次换段留的便条还没被取走：丢的那个会话一句都没说过，便条原样留给新的一段
+    if (this.o.store.getKV(`seed:${conv}`)) return;
+    const lines = this.transcript(conv, 30);
+    const previous = this.lastHandoff(conv);
+    if (!lines.length && !previous) return;
+    const seed = [previous ? `更早的交接便条：\n${previous.slice(0, 4000)}` : "", lines.length ? `最近的对话原文（旧→新）：\n${recentTranscript(lines, 8000)}` : ""].filter(Boolean).join("\n\n");
+    // 归档里留的便条：下次换段写便条时当「更早的交接便条」用，所以存那张便条本身（没有就存最后几条原文）
+    this.o.store.archiveSegment(conv, sessionId, "lost", (previous || recentTranscript(lines.slice(-6), 4000)).slice(0, 4000));
+    this.o.store.setKV(`seed:${conv}`, seed);
+    this.note(conv, "switch", "lost");
+    log.warn("agent session could not be resumed; the next segment starts from a handoff of the stored conversation", { bot: botId, conversationId: conv });
   }
 
   /** 结束匹配的原地压缩：等着它的回合随即放行，闸门随之清掉 */
@@ -925,15 +1010,17 @@ export class AgentManager {
   }
 
   /** 回合后记忆整理：读上次整理之后的新消息，让小模型给出增删，写入（来源 review）。 */
-  async review(botId: string, conv: string, model: string): Promise<{ added: number; removed: number }> {
-    const res = { added: 0, removed: 0 };
+  async review(botId: string, conv: string, model: string): Promise<{ added: number; removed: number; logged: number }> {
+    const res = { added: 0, removed: 0, logged: 0 };
     if (!this.o.complete) return res;
     const { store } = this.o;
     const last = Number(store.getKV(`review:${conv}`) || 0);
     const msgs = store.messagesAfter(conv, last, 40).filter((m) => m.role === "user" || m.role === "assistant");
     if (msgs.length < 2) return res;
     const c = store.getConversation(conv);
-    const scope: Scope = c?.kind === "group" ? { kind: "group", id: conv } : { kind: "bot", id: botId };
+    // 工作日志：群记群自己的；机器人自己的只在用户本人的对话里记（别人和它聊的事不进主人的日志，也看不到主人的）
+    const logs = c?.kind === "group" || this.ownChat(conv);
+    const scope: Scope = c?.kind === "group" ? { kind: "group", id: conv } : { kind: "bot", id: botId, ...(logs ? {} : { log: false as const }) };
     const current = this.memory.snapshot([scope]) || "（空）";
     const about = this.readsAboutMe(botId, conv) ? this.aboutMe.text() || "（空）" : "（这个对话不读关于我）";
     const lines: Line[] = msgs.map((m) => ({ role: m.role as "user" | "assistant", text: m.content }));
@@ -941,7 +1028,7 @@ export class AgentManager {
     const ops = parseReview(out);
     for (const r of ops.remove) {
       try {
-        this.memory.forget(scope, r, { by: "review" });
+        this.memory.forget(scope, r, { by: "review", logs: false });
         res.removed++;
       } catch {
         /* 模糊或不存在：跳过 */
@@ -949,15 +1036,58 @@ export class AgentManager {
     }
     for (const a of ops.add) {
       try {
-        this.memory.remember(scope, a.text, { topic: a.topic, source: this.askedToRemember(conv) ? "chat:review" : "review", by: "review" });
+        // 日志有自己的出口（下面的 log）：整理员把记忆塞进日志主题时放回主记忆
+        await this.keepMemory(botId, scope, a.text, { topic: a.topic && !isLogTopic(a.topic.trim().toLowerCase()) ? a.topic : undefined, source: this.askedToRemember(conv) ? "chat:review" : "review", by: "review" }, model, true);
         res.added++;
       } catch {
-        /* 重复、超限或像密钥：跳过 */
+        /* 太长或像密钥：跳过 */
       }
     }
+    if (logs) for (const l of ops.log) if (this.memory.log(scope, l, { source: "log", by: "review" })) res.logged++;
     store.setKV(`review:${conv}`, String(msgs[msgs.length - 1].id));
-    log.info("memory review", { conversationId: conv, added: res.added, removed: res.removed });
-    if (res.added || res.removed) this.note(conv, "review", `+${res.added} -${res.removed}`);
+    log.info("memory review", { conversationId: conv, added: res.added, removed: res.removed, logged: res.logged });
+    if (res.added || res.removed || res.logged) this.note(conv, "review", `+${res.added} -${res.removed}${res.logged ? ` log+${res.logged}` : ""}`);
+    await this.consolidate(botId, scope, model).catch((e) => log.warn("memory consolidation failed", { message: (e as Error).message.slice(0, 200) }));
+    return res;
+  }
+
+  /**
+   * 记一条记忆，不因为主记忆满了就丢：满了先整理主记忆（马上做，不看间隔）再记一次。
+   * 还是放不下时，overflow 为 true（回合后的整理：没人看得到报错）就存进主题「其他」，快照里列着这个主题、recall 读得到；
+   * 机器人自己调 remember 时照旧把「已满」报给它，由它决定放进哪个主题或先删什么。
+   */
+  private async keepMemory(botId: string, scope: Scope, text: string, opts: { topic?: string; source: string; by: string }, model: string, overflow: boolean): Promise<string> {
+    try {
+      return this.memory.remember(scope, text, opts);
+    } catch (e) {
+      if (!(e instanceof MemoryError) || !e.mainFull) throw e;
+    }
+    await this.consolidate(botId, scope, model, { force: true }).catch((e) => log.warn("memory consolidation failed", { message: (e as Error).message.slice(0, 200) }));
+    try {
+      return this.memory.remember(scope, text, opts);
+    } catch (e) {
+      if (!overflow || !(e instanceof MemoryError) || !e.mainFull) throw e;
+    }
+    return this.memory.remember(scope, text, { ...opts, topic: OVERFLOW_TOPIC });
+  }
+
+  /**
+   * 主记忆快满了（每次对话开头都全文带上，上限 MEMORY_MAX 字）：让小模型把只在某件事上才用得上的条目挪进主题、
+   * 去掉重复的，腾出地方（不改写、不丢条目，见 CONSOLIDATE_SYSTEM）。
+   * 平时过了八成就整理，同一处记忆 6 小时内只主动整理一次；force：已经满到记不进新的了（keepMemory），马上整理。
+   */
+  async consolidate(botId: string, scope: Scope, model: string, o: { now?: number; force?: boolean } = {}): Promise<{ moved: number; dropped: number }> {
+    const none = { moved: 0, dropped: 0 };
+    const now = o.now ?? Date.now();
+    if (!this.o.complete || (!o.force && this.memory.main(scope).length < MEMORY_MAX * CONSOLIDATE_AT)) return none;
+    const key = `consolidated:${this.memory.key(scope)}`;
+    if (!o.force && now - Number(this.o.store.getKV(key) || 0) < CONSOLIDATE_EVERY_MS) return none;
+    this.o.store.setKV(key, String(now));
+    const entries = this.memory.entries(scope).map((e) => e.text);
+    if (entries.length < 2) return none;
+    const out = await this.o.complete(botId, this.utilityModel(botId, model), CONSOLIDATE_SYSTEM, consolidateRequest(entries, this.memory.plainTopics(scope)));
+    const res = this.memory.consolidate(scope, parseConsolidation(out, entries));
+    log.info("memory consolidation", { scope: this.memory.key(scope), moved: res.moved, dropped: res.dropped, left: this.memory.main(scope).length });
     return res;
   }
 
@@ -1416,12 +1546,132 @@ export class AgentManager {
     }
   }
 
-  /** 生成完了，请求它的回合却已经结束：文件在工作区 media/，用界面通知告诉用户 */
+  /**
+   * Castaly 创作工具（amb-castaly 插件）：status / models / library / import 直接回答；generate 和 generate_image / generate_video
+   * 一样，预计花费超过上限或机器人设成每次都问时先问用户，再提交，video_tool（高清放大、补帧）同理。share（投稿到社区、撤回）
+   * 和 delete（从创作记录里删除）会公开或删掉用户的东西：每次都问，不看机器人的设置。只有声明了 castaly 权限的目录 Bot 能用。
+   */
+  private async castalyOp(b: any): Promise<{ text?: string; error?: string }> {
+    const botId = String(b?.botId ?? "");
+    const sessionId = String(b?.sessionId ?? "");
+    // 后台任务里还不能生成（确认要问用户）
+    if (/^(task|rule)-/.test(sessionId)) return { error: "Castaly 创作暂时只能在聊天里用，后台任务里不行；需要的话在结果里告诉用户。" };
+    if (!this.hosts.has(botId) || !this.activeConvs.get(botId)?.size) return { error: "unknown bot" };
+    if (!this.o.store.getBot(botId)?.app?.permissions.includes("castaly")) return { error: "这个机器人没有 Castaly 权限" };
+    const castaly = this.o.castaly;
+    if (!castaly) return { error: "Castaly 创作需要用 Modelflare 账户登录" };
+    const op = String(b?.op ?? "");
+    const args = (b?.args ?? {}) as Record<string, unknown>;
+    const conv = this.resolveConversation(botId, sessionId);
+    const turn = this.turnsInProgress.get(conv);
+    // 生成、下载可能要十几分钟，期间没有会话事件：看门狗不把它当成卡住
+    const busy = async <T>(fn: () => Promise<T>): Promise<T> => {
+      if (turn) turn.media++;
+      try {
+        return await fn();
+      } finally {
+        if (turn) turn.media--;
+      }
+    };
+    try {
+      if (op === "status") return { text: await castaly.statusText() };
+      if (op === "models") return { text: await castaly.modelsText(args.kind) };
+      if (op === "library") return { text: await castaly.libraryText(args) };
+      if (op === "import") return { text: await busy(() => castaly.importText(botId, args)) };
+      if (!["generate", "video_tool", "share", "delete"].includes(op)) return { error: `未知操作 ${op}` };
+      // 联动用不了（没登录、接口没上线）时先说清楚：不让用户确认一笔提交不了的花费
+      const status = await castaly.status();
+      if (status.state === "signed_out" || status.state === "unavailable") return { error: status.detail };
+      const declined = (r: { cancel?: boolean; reply?: string }, tool: string): string | undefined =>
+        r.cancel ? "用户没有同意（或没有及时确认），什么都没做，也没有扣费。不要自行重试；需要的话问用户想怎么办。" : r.reply !== undefined ? `用户没有确认，而是回复：「${r.reply}」。按用户的意思调整后再调用 ${tool}。` : undefined;
+      if (op === "share" || op === "delete") {
+        const tool = op === "share" ? "castaly_share" : "castaly_delete";
+        const action = op === "share" ? await castaly.prepareShare(botId, args) : await castaly.prepareDelete(args);
+        if (action.confirm) {
+          if (!conv) return { error: "找不到这次对话，没法向用户确认，什么都没做" };
+          const no = declined(await this.confirmCastaly(botId, conv, sessionId, action.confirm, tool), tool);
+          if (no) return { text: no };
+        }
+        return { text: await action.run() };
+      }
+      if (op === "video_tool") {
+        // 工作区里的视频要先传上去量时长（不收费），花费才算得出来
+        const plan = await busy(() => castaly.prepareTool(botId, args));
+        const why = castaly.submitted(botId, plan.requestId) ? undefined : mediaAsk({ kind: "video", estimate: plan.estimate }, this.settings(botId).media.confirm);
+        if (why) {
+          if (!conv) return { error: "找不到这次对话，没法向用户确认，没有处理" };
+          const reason = why === "cost" && plan.estimate !== undefined ? `\n${t("media.reasonCost", { amount: Math.round(plan.estimate * 100) / 100, limit: MEDIA_ASK_USD })}` : "";
+          const no = declined(await this.confirmCastaly(botId, conv, sessionId, { ...plan.confirm, detail: plan.confirm.detail + reason }, "castaly_video_tool"), "castaly_video_tool");
+          if (no) return { text: no };
+        }
+        const text = await busy(() => castaly.execute(botId, plan));
+        if (turn && (turn.abort.signal.aborted || this.turnsInProgress.get(conv) !== turn)) this.orphanedMedia(botId, "video", text);
+        return { text };
+      }
+      const plan = await castaly.prepare(botId, args);
+      // 同一个 request_id 已经提交过（取回原任务）：不再问一遍
+      const why = castaly.submitted(botId, plan.requestId) ? undefined : mediaAsk(plan.confirm, this.settings(botId).media.confirm);
+      if (why) {
+        if (!conv) return { error: "找不到这次对话，没法向用户确认，没有生成" };
+        const r = await this.confirmMedia(botId, conv, sessionId, plan.confirm, "castaly_generate", why);
+        if (r.cancel) return { text: "用户取消了这次生成（或没有及时确认），没有生成文件，也没有扣费。不要自行重试；需要的话问用户想怎么改。" };
+        if (r.reply !== undefined) return { text: `用户没有确认，而是回复：「${r.reply}」。按用户的意思调整后再调用 castaly_generate。` };
+      }
+      const text = await busy(() => castaly.execute(botId, plan));
+      // 回合已经中止：结果到不了代理，已扣费的文件留在工作区，告诉用户
+      if (turn && (turn.abort.signal.aborted || this.turnsInProgress.get(conv) !== turn)) this.orphanedMedia(botId, plan.kind, text);
+      return { text };
+    } catch (e) {
+      log.warn("castaly tool failed", { bot: botId, op, message: (e as Error).message.slice(0, 300) });
+      return { error: (e as Error).message };
+    }
+  }
+
+  /** 生成完了，请求它的回合却已经结束：文件在工作区 media/（Castaly 的在 app/works/），用界面通知告诉用户 */
   private orphanedMedia(botId: string, kind: string, text: string): void {
-    const files = text.match(/media\/[\w.-]+/g) ?? ["media/"];
+    const files = text.match(/(?:media|app\/works)\/[\w.-]+/g) ?? ["media/"];
     log.warn("media finished after its turn ended", { bot: botId, files });
     const name = this.o.store.getBot(botId)?.name ?? botId;
     this.o.onNotice?.(tr("agent.mediaSavedNotDelivered", { name, kind: tr(kind === "image" ? "agent.kindImage" : "agent.kindVideo"), files: files.join(tr("agent.mediaListSep")) }));
+  }
+
+  /** Castaly 的视频工具、投稿、删除之前的确认：一句问题加说明，两个选项（确认 / 取消）；用户也可以直接回复别的话 */
+  private async confirmCastaly(botId: string, conv: string, sessionId: string, c: CastalyConfirm, tool: string): Promise<{ cancel?: boolean; reply?: string }> {
+    const q: QuestionItem = {
+      id: "confirm",
+      header: c.header,
+      question: c.question,
+      detail: c.detail,
+      options: [
+        { label: t("media.castalyConfirm"), description: t("media.castalyConfirmDesc") },
+        { label: t("media.cancel"), description: t("media.castalyCancelDesc") },
+      ],
+    };
+    const row = this.approvals.create({ kind: "question", botId, conversationId: conv, sessionId, tool, detail: q.question, reason: "", payload: JSON.stringify([q]) });
+    const deadline = Date.now() + (this.o.approvalTtlMs ?? APPROVAL_TTL_MS) + 10_000;
+    let cur = row;
+    while (cur.status === "pending") {
+      if (Date.now() > deadline) {
+        this.approvals.cancel(row.id, "timeout");
+        return { cancel: true };
+      }
+      const next = await this.approvals.wait(row.id, 60_000);
+      if (!next) return { cancel: true };
+      cur = next;
+    }
+    if (cur.status !== "answered") return { cancel: true };
+    let a: { selected?: string[]; custom?: string } | undefined;
+    try {
+      a = (JSON.parse(cur.result) as { answers?: Array<{ selected?: string[]; custom?: string }> }).answers?.[0];
+    } catch {
+      a = undefined;
+    }
+    const pick = (a?.selected?.[0] ?? "").trim();
+    const text = (a?.custom ?? "").trim();
+    if (CONFIRMS.includes(pick)) return {};
+    if (CANCELS.includes(pick) || /^(取消|不要?|不用|算了|no?|cancel|don'?t|stop|skip)$/i.test(text)) return { cancel: true };
+    if (!pick && /^(好的?|行|可以|[确確][认認]|[确確]定|是的?|[对對]|嗯|ok(ay)?|y(es)?|sure|confirm|go( ahead)?)$/i.test(text)) return {};
+    return text ? { reply: text } : { cancel: true };
   }
 
   /** 生成前的确认：问用户这次用哪个模型（本次的、默认的和几个推荐的，或回复别的模型名），等到回答、取消或过期 */
@@ -1488,15 +1738,20 @@ export class AgentManager {
     const a = (b?.args ?? {}) as Record<string, unknown>;
     const want = typeof a.scope === "string" ? a.scope : "";
     const me = want === "me" || want === "team";
+    // 机器人自己的工作日志只在用户本人的对话里读写（见 ownChat）；群的日志跟着群
+    const ownLog = !!conv && this.ownChat(conv.id);
+    const own: Scope = { kind: "bot", id: botId, ...(ownLog ? {} : { log: false as const }) };
     const pick = (): Scope => {
       if (want === "group") {
         if (!group) throw new MemoryError("当前不在群聊中，没有群记忆");
         return { kind: "group", id: group };
       }
-      if (want === "own") return { kind: "bot", id: botId };
-      return group ? { kind: "group", id: group } : { kind: "bot", id: botId };
+      if (want === "own") return own;
+      return group ? { kind: "group", id: group } : own;
     };
     const topic = typeof a.topic === "string" && a.topic.trim() ? a.topic.trim() : undefined;
+    const logTopic = !!topic && isLogTopic(topic.toLowerCase());
+    const NO_LOG = "The work log is kept only in the user's own chats; it is not available in this chat.";
     const aboutOk = !!conv && this.readsAboutMe(botId, conv.id);
     try {
       switch (String(b?.op)) {
@@ -1510,7 +1765,9 @@ export class AgentManager {
           }
           const session = sessionId;
           const fromChat = conv && !this.taskOf(botId, session) && !this.ruleOf(botId, session);
-          return { text: this.memory.remember(pick(), String(a.text ?? ""), { topic, source: fromChat ? `chat:${conv.channel}` : "agent", by: "agent" }) };
+          if (logTopic && pick().log === false) return { error: NO_LOG };
+          const model = conv?.model || this.o.store.getBot(botId)?.defaultModel || this.o.defaultModel?.() || "";
+          return { text: await this.keepMemory(botId, pick(), String(a.text ?? ""), { topic, source: fromChat ? `chat:${conv.channel}` : "agent", by: "agent" }, model, false) };
         }
         case "forget": {
           if (me) {
@@ -1518,10 +1775,15 @@ export class AgentManager {
             const bot = this.o.store.getBot(botId);
             return aboutForgetText(this.aboutMe.botForget(String(a.match ?? ""), { botId, botName: bot?.name ?? botId, conversationId: conv!.id }), conv!.channel === "web");
           }
-          return { text: this.memory.forget(pick(), String(a.match ?? ""), { topic, all: a.all === true, by: "agent" }) };
+          if (logTopic && pick().log === false) return { error: NO_LOG };
+          return { text: this.memory.forget(pick(), String(a.match ?? ""), { topic, all: a.all === true, by: "agent", ...(pick().log === false ? { logs: false } : {}) }) };
         }
         case "recall": {
           const q = typeof a.query === "string" ? a.query.trim() : "";
+          // 回查这个对话里更早说过的话（原文在聊天记录里，不在长期记忆里）
+          const history = typeof a.history === "string" ? a.history.trim() : "";
+          const messageId = a.message === undefined || a.message === null || a.message === "" ? 0 : Number(a.message);
+          if (history || messageId) return { text: this.lookBack(conv?.id, history, messageId) };
           if (me) {
             if (!aboutOk) return { text: "About me is not available in this chat." };
             if (q) {
@@ -1530,7 +1792,8 @@ export class AgentManager {
             }
             return { text: this.aboutMe.text() || "关于我是空的" };
           }
-          const scopes = want ? [pick()] : this.readScopes(botId, group);
+          const scopes = want ? [pick()] : this.readScopes(botId, group, ownLog);
+          if (topic && logTopic && pick().log === false) return { text: NO_LOG };
           if (topic) return { text: this.memory.topicText(pick(), topic) || `主题「${topic}」不存在或为空` };
           const about = !want && aboutOk ? this.aboutMe : undefined;
           if (q) {
@@ -1550,6 +1813,29 @@ export class AgentManager {
       if (e instanceof MemoryError) return { error: e.message };
       throw e;
     }
+  }
+
+  /**
+   * recall 的 history / message：回查这个对话里更早说过的话。对话长了以后较早的部分会被压缩成摘要，换段时只留一张交接便条，
+   * 模型眼前没有原话；原话一直在聊天记录里（界面上搜得到的那些）。只查发起这次调用的这个对话，给模型的文字固定用中文。
+   */
+  private lookBack(conversationId: string | undefined, query: string, messageId: number): string {
+    if (!conversationId) return "这里没有可以回查的对话记录。";
+    const search = this.o.store.chatSearch;
+    const p = (n: number) => String(n).padStart(2, "0");
+    const when = (ms: number) => {
+      const d = new Date(ms);
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    };
+    const who = (role: string) => (role === "user" ? "用户" : "你");
+    if (messageId) {
+      const rows = search.passage(conversationId, messageId);
+      if (!rows) return `这个对话里没有编号 ${String(messageId)} 的消息（编号是用 history 查到的 # 后面的数字）。`;
+      return rows.map((m) => `#${m.id} ${when(m.createdAt)} ${who(m.role)}${m.id === messageId ? "（要看的这条）" : ""}：\n${shorten(m.text, m.id === messageId ? 6000 : 1500)}`).join("\n\n");
+    }
+    const hits = search.lookup(conversationId, query, 8);
+    if (!hits.length) return `这个对话的记录里没有同时包含这些词的消息：${query}。换更短、确定出现过的词再找（几个词要在同一条消息里）。`;
+    return [`在这个对话的记录里找到 ${hits.length} 条（新的在前，只是命中处前后的一段）。要看某一条的全文和它前后几条，用 recall 带 message（# 后面的编号）。`, ...hits.map((h) => `#${h.id} ${when(h.createdAt)} ${who(h.role)}：${h.text}`)].join("\n");
   }
 
   /**

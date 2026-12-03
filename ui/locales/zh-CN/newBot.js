@@ -45,4 +45,22 @@ export default {
       prompt: "你是代码助手。阅读和修改工作区里的代码，编写脚本解决问题。动手前先说明计划，改完说明改了什么、怎么验证。",
     },
   },
+  /** 接着 Claude Code / Codex 里的会话继续：选一个本机的会话，整段对话迁进新机器人 */
+  session: {
+    entry: "接着 Claude Code 或 Codex 里的会话继续",
+    entryHint: "选一个这台电脑上的会话，整段对话原样带过来，在这里接着聊",
+    choose: "选择会话",
+    search: "搜索会话",
+    loading: "正在读取这台电脑上的会话…",
+    empty: "这台电脑上没有找到 {source} 的会话",
+    noMatch: "没有匹配的会话",
+    desktopOnly: "这里要读这台电脑上的会话记录，只能在桌面版里、在这台电脑上用",
+    failed: "读取会话失败，请重试",
+    picked: "将从 {source} 的会话「{title}」创建，整段对话会原样带过来",
+    clear: "不用这个会话",
+    create: "创建并带上这段对话",
+    unreadable: "这个会话里读不出对话内容，换一个试试",
+    gone: "这个会话找不到了，请重新选择",
+    untitled: "未命名会话",
+  },
 };

@@ -24,7 +24,7 @@ export default {
     "pc": "執行於你的電腦上",
     "phone": "在手機上也能聊"
   },
-  "link": "Slack / Telegram / Discord",
+  "link": "WhatsApp / Slack / Telegram / Discord",
   "perks": [
     {
       "title": "工作寫在人設裡",

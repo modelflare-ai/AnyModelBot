@@ -25,7 +25,7 @@ export default {
     },
     {
       q: "スマートフォンでも使えますか？",
-      a: "専用アプリはまだありませんが、Slack、Telegram、Discord から会話できます。",
+      a: "専用アプリはまだありませんが、WhatsApp、Slack、Telegram、Discord から会話できます。",
     },
     {
       q: "1つのチャットアカウントから複数のボットと話せますか？",

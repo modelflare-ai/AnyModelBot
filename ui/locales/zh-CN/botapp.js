@@ -24,6 +24,7 @@ export default {
     "channel-send": "主动发消息到聊天渠道",
     "computer-use": "操作电脑",
     accounts: "使用你授权的账号",
+    castaly: "用你的 Modelflare 账户在 Castaly 创作（会花余额）",
   },
   intro: {
     hello: "你好，我是{name}。",

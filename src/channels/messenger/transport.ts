@@ -3,14 +3,17 @@ import type { ChannelStatus, MessengerId } from "../../core/types.js";
 import { t as tr } from "../../i18n/index.js";
 
 /**
- * Telegram、Slack、Discord 共用的传输层接口：长连接或长轮询收消息，HTTP 接口发消息。
- * 真实实现直接调平台的公开接口（没有 SDK）；离线测试用假的替换。
+ * Telegram、Slack、Discord、WhatsApp 共用的传输层接口：长连接或长轮询收消息，平台接口发消息。
+ * Telegram、Slack、Discord 直接调平台的公开接口（没有 SDK）；WhatsApp 没有给个人号用的公开接口，经 Baileys 关联成一台设备。
+ * 离线测试用假的替换。
  */
 
 /** 对方发来的文件：处理这条消息时才下载（陌生人的不下载） */
 export interface MessengerFile {
   type: "image" | "file" | "video" | "voice";
   name?: string;
+  /** 平台给的格式（语音转写要用它定文件名）；没给时按 OGG/Opus 处理 */
+  mime?: string;
   download: () => Promise<Buffer>;
 }
 
@@ -37,6 +40,11 @@ export interface MessengerTransport {
   readonly id: MessengerId;
   /** 一条消息最多放多少字（留了余量） */
   readonly maxText: number;
+  /**
+   * 不靠改消息做流式显示（WhatsApp：每次改写都带"已编辑"标记，改得频繁也更像自动化）。
+   * 生成期间只显示"正在输入"，写完再发一条完整的回复。
+   */
+  readonly noLiveEdit?: boolean;
   /** 检查凭据，返回平台上机器人的名字；凭据不对抛 rejected 的错误 */
   verify?(): Promise<{ name: string }>;
   start(onMessage: (m: MessengerMessage) => void, onState: StateFn): Promise<void>;

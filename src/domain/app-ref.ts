@@ -3,9 +3,10 @@
 /**
  * Bot 能声明的权限。没声明的运行时拒绝（agent/host.ts、dsh-runtime/plugins/amb-bot-gate.mjs）：
  * workspace-write = 写自己的工作区（否则只读）；network = 联网搜索、抓网页和命令联网；
- * channel-send = 后台任务（结果会主动发到聊天渠道）；computer-use = 操作电脑；accounts = 用户授权的账号（Notion、飞书数据）。
+ * channel-send = 后台任务（结果会主动发到聊天渠道）；computer-use = 操作电脑；accounts = 用户授权的账号（Notion、飞书数据）；
+ * castaly = 用登录的 Modelflare 账户在 Castaly 创作、读取那里的作品和素材（会花用户的余额）。
  */
-export const BOT_PERMISSIONS = ["workspace-write", "network", "channel-send", "computer-use", "accounts"] as const;
+export const BOT_PERMISSIONS = ["workspace-write", "network", "channel-send", "computer-use", "accounts", "castaly"] as const;
 export type BotPermission = (typeof BOT_PERMISSIONS)[number];
 
 /** bots.app 列：实例来自目录的哪个 Bot、哪个版本；升级和下架都靠它 */

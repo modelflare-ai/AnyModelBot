@@ -132,7 +132,7 @@ export default {
     guideTitle: "Hola, soy {name}",
     guideBody: "Tómate 5 minutos para recorrer la lista y ver lo que puedo hacer.",
     title: "Empieza a chatear con {name}",
-    body: "Prueba tu bot aquí mismo. Conecta WeChat, Feishu, Telegram, Slack o Discord en el panel derecho.",
+    body: "Prueba tu bot aquí mismo. Conecta WeChat, Feishu, Telegram, WhatsApp, Slack o Discord en el panel derecho.",
     sample: "¿En qué me puedes ayudar?",
     helpChip: "/help para ver los comandos",
   },

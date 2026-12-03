@@ -195,7 +195,7 @@ export function MessageSearchScreen({ open, query, onQuery, bots = [], groups = 
       <${IconButton} icon="close" label=${t("search.close")} onClick=${onClose} /></header>
     <div id="chat-search-filters" class=${`search-filters${filtersOpen ? " open" : ""}`}>
       <${Select} label=${t("search.scope")} value=${scope} onChange=${setScope} options=${[["", t("search.allScopes")], ...bots.map((b) => [`bot:${b.id}`, b.name]), ...groups.map((g) => [`group:${g.id}`, `${t("search.group")}: ${g.name}`]), ...conversations.map((c) => [`conversation:${c.id}`, `${searchChannel(c.channel)} · ${c.title} · ${c.botName}`])]} />
-      <${Select} label=${t("search.channel")} value=${channel} onChange=${setChannel} options=${[["", t("search.allChannels")], ...["web", "weixin", "feishu", "telegram", "slack", "discord"].map((id) => [id, searchChannel(id)])]} />
+      <${Select} label=${t("search.channel")} value=${channel} onChange=${setChannel} options=${[["", t("search.allChannels")], ...["web", "weixin", "feishu", "telegram", "whatsapp", "slack", "discord"].map((id) => [id, searchChannel(id)])]} />
       <${Select} label=${t("search.date")} value=${period} onChange=${setPeriod} options=${["all", "today", "week", "month", "custom"].map((p) => [p, t(`search.period.${p}`)])} />
       ${period === "custom" && html`<label class="search-filter"><span class="sr-only">${t("search.from")}</span><input class="field" type="date" value=${from} aria-label=${t("search.from")} onInput=${(e) => setFrom(e.target.value)} /></label>
         <label class="search-filter"><span class="sr-only">${t("search.to")}</span><input class="field" type="date" value=${to} aria-label=${t("search.to")} onInput=${(e) => setTo(e.target.value)} /></label>`}

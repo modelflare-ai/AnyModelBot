@@ -1,4 +1,4 @@
-/** 聊天渠道账号（微信、飞书、Telegram、Slack、Discord）：连接、登录、准入名单。 */
+/** 聊天渠道账号（微信、飞书、Telegram、Slack、Discord、WhatsApp）：连接、登录、准入名单。 */
 import crypto from "node:crypto";
 import { isMessenger, isPushChannel } from "../../core/types.js";
 import type { PlatformError } from "../../channels/messenger/transport.js";
@@ -83,6 +83,28 @@ export function channelsRoutes(ctx: WebContext): Route {
       }
       if (sub === "feishu" && m === "DELETE") {
         await app.removeChannelAccount(id, "feishu");
+        return send(res, 200, app.channelStatus(id));
+      }
+      // WhatsApp：扫码关联（没有凭据可填）。二维码每隔几十秒换一张，界面轮询 GET 跟着换
+      if (sub === "whatsapp/login" && m === "POST") {
+        const login = app.startWhatsAppLogin(id);
+        // 等第一张二维码（要先连上 WhatsApp 的服务器，最多等 20 秒）
+        const t0 = Date.now();
+        while (login.snapshot.state === "idle" || login.snapshot.state === "fetching") {
+          if (Date.now() - t0 > 20_000) break;
+          await new Promise((r) => setTimeout(r, 50));
+        }
+        return send(res, 200, login.snapshot);
+      }
+      if (sub === "whatsapp/login" && m === "GET") return send(res, 200, app.channels.get(id)?.whatsappLogin?.snapshot ?? { state: "idle" });
+      if (sub === "whatsapp/cancel" && m === "POST") {
+        app.channels.get(id)?.whatsappLogin?.cancel();
+        return send(res, 200, { ok: true });
+      }
+      // 「其他人可以申请使用」开关
+      if (sub === "whatsapp" && m === "PUT") {
+        const b = await readJson(req);
+        if (!app.setWhatsAppOthers(id, !!b.others)) throw new HttpError(404, tr("web.recordNotFound"));
         return send(res, 200, app.channelStatus(id));
       }
       if (isMessenger(sub) && m === "PUT") {

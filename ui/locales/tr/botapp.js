@@ -24,6 +24,7 @@ export default {
     "channel-send": "Sohbet kanallarına kendiliğinden mesaj gönderir",
     "computer-use": "Bilgisayarını kullanır",
     accounts: "Bağladığın hesapları kullanır",
+    castaly: "Modelflare hesabınla Castaly'de üretim yapar (bakiyeni harcar)",
   },
   intro: {
     hello: "Merhaba, ben {name}.",

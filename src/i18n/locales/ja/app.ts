@@ -22,5 +22,7 @@ export default {
   "media_not_downloaded": "{label}（ダウンロードできませんでした：{error}）",
   "weixinExpiredSubject": "WeChat のログイン期限切れ",
   "data_dir_locked": "別の anymodel bot プロセス（{who}）がデータディレクトリ {dir} を使用しています。そのプロセスを終了するか、別のデータディレクトリ（AMB_DATA_DIR）を使用してください。",
-  "data_dir_locked_remote": "{host} 上の PID {pid}"
+  "data_dir_locked_remote": "{host} 上の PID {pid}",
+  "whatsapp_connected": "WhatsApp アカウント「{name}」に接続しました",
+  "media_voice_failed": "音声（文字に起こせませんでした：{error}）",
 } satisfies TranslatedCatalog["app"];

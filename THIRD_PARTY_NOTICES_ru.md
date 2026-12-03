@@ -114,6 +114,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - yaml 2.9.1 — ISC
 - electron-updater 6.8.12 — MIT
 - @modelcontextprotocol/client 2.2.0 — MIT
+- baileys 7.0.1 — MIT (реализация протокола для канала WhatsApp, Copyright (c) Rajeh Taher/WhiskeySockets; включает whatsapp-rust-bridge, MIT)
 
 Лицензии транзитивных зависимостей находятся внутри соответствующих пакетов в node_modules. Настольное приложение также включает Electron (MIT), Chromium и другие компоненты; их лицензии находятся в LICENSE и LICENSES.chromium.html в папке установки.
 

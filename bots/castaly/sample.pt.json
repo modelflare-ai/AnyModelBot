@@ -1,0 +1,304 @@
+{
+  "sample": true,
+  "selectedProjectId": "sample-osmanthus",
+  "workbench": {
+    "name": "Visuais da loja de chá",
+    "about": "Cartazes de lançamento, capas para redes sociais e vídeos de unboxing para a minha loja de chá",
+    "start": "home",
+    "home": [
+      "todo",
+      "recipes",
+      "projects",
+      "assets",
+      "rules"
+    ],
+    "defaults": {
+      "imageRatio": "3:4",
+      "videoRatio": "9:16",
+      "takes": 1
+    },
+    "recipes": [
+      {
+        "id": "launch-posters",
+        "name": "Cartazes de lançamento",
+        "kind": "image",
+        "count": 4,
+        "ratio": "3:4",
+        "spec": "3:4 · 2K",
+        "style": "Luz natural quente, mesa de madeira e cerâmica. Imagem limpa, com respiro; sem cara de estúdio.",
+        "note": "Para o lançamento de cada estação, série de 4",
+        "assetIds": [
+          "tea-tin",
+          "brand-look"
+        ]
+      },
+      {
+        "id": "social-cover",
+        "name": "Capa para redes sociais",
+        "kind": "image",
+        "count": 3,
+        "ratio": "3:4",
+        "spec": "3:4 · 2K",
+        "style": "Quase sempre vista de cima, com espaço livre no topo para o título.",
+        "note": "Para posts nas redes sociais",
+        "assetIds": [
+          "tea-tin"
+        ]
+      },
+      {
+        "id": "unboxing-film",
+        "name": "Vídeo de unboxing",
+        "kind": "video",
+        "count": 1,
+        "ratio": "9:16",
+        "spec": "9:16 · 720p · 5 s",
+        "style": "A câmera se aproxima devagar do produto; pouco movimento, firme.",
+        "note": "Usa o cartaz principal finalizado como primeiro quadro",
+        "assetIds": [
+          "tea-tin"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "a1",
+        "label": "Luz mais quente",
+        "prompt": "Deixe a luz mais quente e suave; não mude o resto.",
+        "kind": "any"
+      },
+      {
+        "id": "a2",
+        "label": "Fundo mais limpo",
+        "prompt": "Tire do fundo o que sobra e deixe-o limpo e livre; não mude o objeto principal.",
+        "kind": "image"
+      },
+      {
+        "id": "a3",
+        "label": "Outro ângulo",
+        "prompt": "Mostre a mesma cena de outro ângulo de câmera; não mude o resto.",
+        "kind": "any"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "sample-osmanthus",
+      "title": "Oolong de osmanthus · lançamento de outono",
+      "kind": "mixed",
+      "path": "",
+      "rev": 1,
+      "works": 5,
+      "finals": 1,
+      "updatedAt": "2026-11-28 16:40",
+      "archived": false,
+      "review": 2,
+      "cover": "./samples/poster-b.svg"
+    }
+  ],
+  "assets": [
+    {
+      "id": "tea-tin",
+      "name": "Lata de oolong de osmanthus",
+      "kind": "product",
+      "file": "./samples/tin.svg",
+      "note": "Lata de metal de 100 g, verde-escura com faixa dourada. A faixa sempre fica de frente para a câmera.",
+      "source": "upload"
+    },
+    {
+      "id": "brand-look",
+      "name": "Cores e texturas da marca",
+      "kind": "style",
+      "file": "./samples/style.svg",
+      "note": "Dourado âmbar, verde-pinho, terracota e creme. Luz natural quente.",
+      "source": "upload"
+    }
+  ],
+  "preferences": [
+    {
+      "id": "p1",
+      "text": "Sem texto nem marca-d'água na imagem; o texto eu coloco depois",
+      "at": "2026-11-20 10:12"
+    },
+    {
+      "id": "p2",
+      "text": "A faixa do produto sempre fica de frente para a câmera",
+      "at": "2026-11-28 15:30"
+    },
+    {
+      "id": "p3",
+      "text": "Imagens para redes sociais sempre em 3:4",
+      "at": "2026-11-28 15:41"
+    }
+  ],
+  "sampleProject": {
+    "id": "sample-osmanthus",
+    "title": "Oolong de osmanthus · lançamento de outono",
+    "kind": "mixed",
+    "goal": "Material de lançamento do novo oolong de osmanthus: imagens principais para a loja, uma capa para redes sociais e um vídeo curto de unboxing. Para quem gosta de chá, de 25 a 35 anos, e curte tardes tranquilas.",
+    "style": "Luz natural quente perto de uma janela à tarde. Lata verde-escura com faixa dourada, mesa de madeira, cerâmica e algumas flores de osmanthus. Imagem limpa, com respiro; sem cara de estúdio.",
+    "styleAssets": [
+      "tea-tin",
+      "brand-look"
+    ],
+    "spentUsd": 0.4,
+    "works": [
+      {
+        "id": "w1",
+        "title": "Cartaz principal",
+        "kind": "image",
+        "spec": "3:4 · 2K",
+        "brief": "A lata em pé sobre uma mesa de madeira, com galhos de osmanthus e céu quente ao fundo: dá para ver que é a novidade do outono.",
+        "status": "final",
+        "chosen": "t2",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/poster-a.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "Uma lata de chá verde-escura em pé no centro de uma mesa de madeira, com a faixa dourada voltada para a câmera, parede cinza-esverdeada clara e algumas flores de osmanthus ao fundo, luz suave e difusa, composição vertical com espaço no topo, fotografia de produto, sem texto na imagem.",
+            "params": "size 1024x1536 · quality high",
+            "refs": [
+              "asset:tea-tin"
+            ],
+            "taskId": "ct_4f1c20a9",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 15:20",
+            "note": "Primeira versão, a luz está um pouco fria",
+            "outputId": "co_4f1c20a9"
+          },
+          {
+            "id": "t2",
+            "file": "./samples/poster-b.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "Uma lata de chá verde-escura sobre uma mesa de madeira, com a faixa dourada voltada para a câmera e uma xícara de chá fumegante ao lado; pôr do sol quente e um galho de osmanthus ao fundo, luz natural da tarde, composição vertical com espaço no topo, fotografia de produto de estilo de vida, sem texto na imagem.",
+            "params": "size 1024x1536 · quality high",
+            "refs": [
+              "asset:tea-tin",
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f1c7be2",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 15:34",
+            "note": "Revisada como pedido: pôr do sol quente, um galho de osmanthus e uma xícara de chá quente",
+            "outputId": "co_4f1c7be2",
+            "share": {
+              "id": "cs_7d20e1",
+              "status": "published",
+              "mode": "output_only",
+              "at": "2026-11-28 16:52"
+            }
+          }
+        ]
+      },
+      {
+        "id": "w2",
+        "title": "Close da lata",
+        "kind": "image",
+        "spec": "4:3 · 2K",
+        "brief": "A faixa dourada e a tampa de perto, com o fundo desfocado.",
+        "status": "review",
+        "chosen": "t1",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/closeup.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "Close macro da parte de cima de uma lata de chá: o metal da tampa e da faixa douradas, corpo verde-escuro, luzes quentes desfocadas ao fundo, pouca profundidade de campo, sem texto na imagem.",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:tea-tin"
+            ],
+            "taskId": "ct_4f21d305",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:02",
+            "outputId": "co_4f21d305"
+          }
+        ]
+      },
+      {
+        "id": "w3",
+        "title": "Mesa de chá à tarde",
+        "kind": "image",
+        "spec": "4:3 · 2K",
+        "brief": "Um bule de barro, uma xícara e a lata sobre uma mesa de madeira perto da janela.",
+        "status": "review",
+        "chosen": "t2",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/scene-a.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "Um bule de barro e uma xícara de porcelana branca sobre uma mesa de madeira perto de uma janela, chá âmbar na xícara, sol baixo da tarde entrando, tons quentes, cena do dia a dia, sem texto na imagem.",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f2409c1",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:15",
+            "note": "Nesta versão a lata não aparece",
+            "outputId": "co_4f2409c1"
+          },
+          {
+            "id": "t2",
+            "file": "./samples/scene-b.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "Sobre uma mesa de madeira perto de uma janela, uma lata de chá verde-escura à esquerda de um bule de barro, com a faixa dourada voltada para a câmera, e uma xícara de porcelana branca com chá âmbar fumegante; sol quente da tarde, cena do dia a dia, sem texto na imagem.",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:tea-tin",
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f29ae77",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:40",
+            "note": "Revisada como pedido: a lata ao lado do bule e luz mais quente",
+            "outputId": "co_4f29ae77"
+          }
+        ]
+      },
+      {
+        "id": "w4",
+        "title": "Capa para redes sociais",
+        "kind": "image",
+        "spec": "3:4 · 2K",
+        "brief": "Uma xícara recém-servida vista de cima, um canto da lata ao lado e espaço livre no topo.",
+        "status": "planned",
+        "takes": [],
+        "prompt": "Uma xícara de oolong de osmanthus recém-servida vista de cima, chá dourado com vapor na borda; no canto inferior direito, um canto da lata verde-escura com a faixa dourada voltada para a câmera; mesa de madeira clara, luz natural quente da tarde, o terço superior livre, composição vertical, fotografia de produto lifestyle, sem texto na imagem."
+      },
+      {
+        "id": "w5",
+        "title": "Vídeo de unboxing",
+        "kind": "video",
+        "spec": "9:16 · 720p · 5 s",
+        "brief": "Uma mão coloca a lata na mesa, a câmera se aproxima devagar da faixa e o vapor sobe. O cartaz principal é o primeiro quadro.",
+        "status": "planned",
+        "takes": []
+      }
+    ],
+    "log": [
+      {
+        "at": "2026-11-28 15:05",
+        "text": "Projeto criado e 5 peças planejadas"
+      },
+      {
+        "at": "2026-11-28 15:20",
+        "text": "Cartaz principal: versão 1 feita"
+      },
+      {
+        "at": "2026-11-28 15:34",
+        "text": "Cartaz principal: revisado na versão 2, agora final"
+      },
+      {
+        "at": "2026-11-28 16:40",
+        "text": "Close da lata e Mesa de chá: uma versão cada; a mesa de chá foi revisada na versão 2"
+      }
+    ]
+  }
+}

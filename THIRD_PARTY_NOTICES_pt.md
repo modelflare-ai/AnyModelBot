@@ -116,6 +116,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - yaml 2.9.1 — ISC
 - electron-updater 6.8.12 — MIT
 - @modelcontextprotocol/client 2.2.0 — MIT
+- baileys 7.0.1 — MIT (implementação do protocolo para o canal do WhatsApp, Copyright (c) Rajeh Taher/WhiskeySockets; inclui whatsapp-rust-bridge, MIT)
 
 As licenças das dependências transitivas acompanham cada pacote em node_modules. O app de desktop também inclui o Electron (MIT) e componentes como o Chromium; as licenças deles estão em LICENSE e LICENSES.chromium.html, na pasta de instalação.
 

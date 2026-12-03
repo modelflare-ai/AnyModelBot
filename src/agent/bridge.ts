@@ -24,6 +24,8 @@ export interface BridgeHandlers {
   steward?(body: any): Promise<unknown>;
   /** amb-media 插件：生图 / 生视频 */
   media?(body: any): Promise<unknown>;
+  /** amb-castaly 插件：Castaly 创作（声明了 castaly 权限的目录 Bot） */
+  castaly?(body: any): Promise<unknown>;
   /** amb-skills 插件：install_skill（出技能安装卡片、等读取结束，最多半分钟） */
   skills?(body: any): Promise<unknown>;
   /** amb-web-search 插件：web_search 的一次搜索（signal = 连接断了：工具超时或回合被中止） */
@@ -70,6 +72,7 @@ export const BOT_HEADER = "x-amb-bot";
  * - /v1/*：模型代理（Chat Completions、Responses、Anthropic Messages），把令牌换成真实网关密钥（子进程环境里没有任何真实密钥）
  * - /dsh/ask|wait|cancel：amb-bridge 插件的审批/提问长轮询
  * - /dsh/control/poll|result：amb-control 插件取宿主的指令（中止、插话、换模型）并回报
+ * - /dsh/castaly：amb-castaly 插件（Castaly 创作：宿主带账户令牌调 connected-app 接口）
  * - /dsh/search：amb-web-search 插件（web_search 由宿主联网搜索）
  * - /dsh/connections、/dsh/apps：amb-connections 插件（连接应用：现有账号的工具和三个固定的应用工具，凭证只在宿主这边）
  * - /dsh/task-report|task-settled|task-tool|task-config：amb-tasks 插件（后台任务的报告、收尾结束、聊天代理的任务工具、规则会话的配置）
@@ -294,6 +297,7 @@ export class AgentBridge {
     else if (url === "/dsh/steward" && this.h.steward) out = await this.h.steward(body);
     else if (url === "/dsh/cu-permission" && this.h.cuPermission) out = await this.h.cuPermission(body);
     else if (url === "/dsh/media" && this.h.media) return this.longCall(res, this.h.media(body));
+    else if (url === "/dsh/castaly" && this.h.castaly) return this.longCall(res, this.h.castaly(body));
     else if (url === "/dsh/skills" && this.h.skills) return this.longCall(res, this.h.skills(body));
     else if (url === "/dsh/search" && this.h.search) {
       const ac = new AbortController();

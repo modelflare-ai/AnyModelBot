@@ -133,7 +133,7 @@ export default {
     guideTitle: "嗨，我是{name}",
     guideBody: "花 5 分鐘，跟著清單認識一下我能做什麼。",
     title: "和 {name} 開始對話",
-    body: "在這裡直接測試機器人；微信、飛書、Telegram、Slack、Discord 在右側面板裡連接。",
+    body: "在這裡直接測試機器人；微信、飛書、Telegram、WhatsApp、Slack、Discord 在右側面板裡連接。",
     /** 點一下就發給機器人的範例問題 */
     sample: "你能幫我做什麼？",
     helpChip: "/help 查看指令",

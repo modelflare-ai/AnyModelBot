@@ -216,6 +216,35 @@ export class AccountSession {
     }
   }
 
+  /**
+   * 调用 connected-app 接口，返回原始 Response：请求体可以是 JSON 以外的东西（上传素材的 multipart），
+   * 响应也可以是文件（下载素材）。401 时和 request 一样换一次令牌重试；网络错误、超时抛 ApiError(status 0)。
+   * body 用函数给：重试时要重新构建（FormData、流只能用一次）。
+   */
+  async send(method: string, path: string, init: { body?: () => BodyInit; headers?: Record<string, string>; timeoutMs: number }): Promise<Response> {
+    for (let attempt = 0; ; attempt++) {
+      const token = await this.accessToken(attempt > 0);
+      let res: Response;
+      try {
+        res = await this.fetch(`${this.o.issuer}/api/connected-app${path}`, {
+          method,
+          headers: { Authorization: `Bearer ${token}`, "Accept-Language": lang(), ...init.headers },
+          body: init.body?.(),
+          redirect: "error",
+          signal: AbortSignal.timeout(init.timeoutMs),
+        });
+      } catch (e) {
+        throw new ApiError(t("account.unreachable", { reason: fetchFailureReason(e) }), 0);
+      }
+      if (res.status === 401) {
+        await res.body?.cancel().catch(() => {});
+        if (attempt === 0) continue;
+        throw new AccountRevokedError(t("account.revoked"));
+      }
+      return res;
+    }
+  }
+
   async account(): Promise<ConnectedAccount> {
     const account = await this.request<ConnectedAccount>("GET", "/account");
     // Only use the existing profile grant and an issuer-validated discovery endpoint.

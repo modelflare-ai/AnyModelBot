@@ -61,7 +61,7 @@ export default {
       title: "Conecte {name} ao WeChat",
       desc: "Escaneie um QR code e converse direto pelo WeChat. Não precisa instalar nenhum app novo, e ele fica on-line sempre que seu computador estiver ligado.",
       how: ["Clique no nome do bot no topo para abrir o painel direito e depois em “Gerenciar canais de chat”", "Na linha do WeChat, clique em “Conectar”", "Escaneie o código com o WeChat e confirme no celular"],
-      note: "Regra do WeChat: para cada mensagem que você envia, ele pode responder até 10 vezes em 24 horas. Para Feishu, Telegram, Slack ou Discord, adicione uma conta no mesmo lugar. Todos os bots compartilham as contas, e você pode enviar /bot e um nome em uma conversa para trocar de bot.",
+      note: "Regra do WeChat: para cada mensagem que você envia, ele pode responder até 10 vezes em 24 horas. Para Feishu, Telegram, WhatsApp, Slack ou Discord, adicione uma conta no mesmo lugar. Todos os bots compartilham as contas, e você pode enviar /bot e um nome em uma conversa para trocar de bot.",
       doneText: "Mande uma mensagem para ele no WeChat. Para falar com outro bot, envie /bot.",
     },
     hands: {

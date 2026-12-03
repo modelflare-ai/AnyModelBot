@@ -45,6 +45,12 @@ export const LIMITS = {
 } as const;
 
 /**
+ * 后来加的权限，从哪个 App 版本开始有。老版本的 App 不认识这项权限，整份 bot.json 都读不了，
+ * 所以声明了它的 Bot 的 minAppVersion 不能更低（check.ts 的 permissions.min-app-version）。
+ */
+export const PERMISSION_SINCE: Record<string, string> = { castaly: "0.1.52" };
+
+/**
  * 界面套件后来加的能力，从哪个 App 版本开始有。套件随 App 发布，界面用到的话 minAppVersion 不能更低，
  * 否则老版本的 App 上这些调用会失败。加新能力时在这里登记（check.ts 的 ui.min-app-version）。
  */

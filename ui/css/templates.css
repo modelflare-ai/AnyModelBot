@@ -31,6 +31,14 @@
 .template-entry:focus-visible > span:last-child { outline: 2px solid var(--accent); outline-offset: 2px; }
 .discover > .template-entry { width: 100%; margin: 0; }
 .new-body > .template-entry { max-width: var(--col-w); margin: var(--space-6) auto; }
+/* 新建机器人页最下面的两个入口（从模板、从别的代理的会话）和会话选择器 */
+.new-entries { display: grid; gap: var(--space-3); width: 100%; max-width: var(--col-w); margin: var(--space-6) auto; }
+.session-pick { display: grid; gap: var(--space-3); }
+.session-tabs { display: flex; gap: var(--space-2); }
+.session-list { max-height: 22rem; overflow-y: auto; }
+.row.session-row { width: 100%; text-align: start; color: inherit; cursor: pointer; --focus-offset: -2px; }
+.session-row .name, .session-row .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.session-row .who { min-width: 0; }
 .template-preview { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; animation: fade-in var(--dur-slow) var(--ease-out); }
 .template-preview > .chat-head > span { padding-inline-start: var(--ib-inset); font-size: var(--fs-lg); font-weight: var(--fw-semibold); }   /* 和其他顶栏的标题同一条 20 的竖线、同一档字 */
 .template-preview-body { flex: 1; overflow-y: auto; min-height: 0; padding: var(--sheet-pad); }

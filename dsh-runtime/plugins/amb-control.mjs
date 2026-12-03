@@ -24,13 +24,17 @@
 //                                            and the shell jobs the turn started
 //   idle      {}                            how many agents are busy (not idle, or input queued) and how many
 //                                            shell jobs run: the host recycles the child only when both are 0
+//   import-session {sessionId, cwd, provider, model, entries}  store a conversation that came from another agent
+//                                            (Claude Code, Codex) as the history of a new session: a seeded
+//                                            session of closed turns. The host resumes it right after and from
+//                                            then on it is an ordinary session (see importSeed below)
 //
 // Ops this plugin does not know go to the handlers other plugins put on globalThis[Symbol.for('amb.control.handlers')]
 // (amb-tasks: task-quiet, task-stop), so there is one command channel per child.
 //
 // Long shell commands move to background jobs (the host patches the shell timeouts); when one ends,
 // tool-jobs wakes the idle session with its result and the host follows that turn like any other.
-import { boundContextSummary, createUserMessage, freezeMessage } from '@deepseek-ai/dsh-llm'
+import { AssistantStreamAccumulator, BlockAssembler, boundContextSummary, createSystemMessage, createUserMessage, freezeMessage } from '@deepseek-ai/dsh-llm'
 import { admitEncodedImages } from '@deepseek-ai/dsh-attachment'
 
 export const name = 'amb-control'
@@ -89,6 +93,91 @@ function installSelection(agentCtx, current, fallback) {
     return now ? next() : undefined
   }, { prepend: true }) : () => {}
   return () => { offAssembly(); offRequest(); offNotice(); offError() }
+}
+
+/**
+ * A conversation from another agent as the event log of a session that has not run here yet.
+ *
+ * entries: [{ role: 'user' | 'assistant' | 'recall', text, at }] in their original order. A user entry opens a
+ * turn; an assistant entry is one step's model message; a recall entry (what the host says about the migration:
+ * the other agent's own compaction summary, its tool calls and their results) is a user-role context message
+ * with source { kind: 'amb-import', form: 'recall' }, placed in the step it belongs to. Every turn and step is
+ * closed, so the log looks like one this runtime wrote, and compaction can condense old turns as usual.
+ *
+ * The first surface node is an empty system message, as in a session that started here: the first live request
+ * fills it with the bot's prompt. An assistant message is assembled from a one-chunk stream by the runtime's own
+ * accumulator and assembler, so its content agrees with its embedded stream by construction. It is attributed
+ * to the route the session will use: the foreign provider is not registered here and there is no replay state.
+ * Foreign tool calls are not tool events: those tools do not exist in this runtime, so they are text for the
+ * model to read, never calls it could be asked to answer.
+ */
+function importSeed(entries, route) {
+  const events = []
+  let time = 0
+  let turn = 0
+  let step = 0
+  let turnOpen = false
+  let turnSpoken = false
+  let stepAnswered = false
+  let headed = false
+  const push = (type, data, surface) => {
+    events.push({ type, seq: events.length, time, data, ...(surface ? { surfaceOp: 'append' } : {}) })
+  }
+  const openStep = () => {
+    step += 1
+    stepAnswered = false
+    push('step/start', { turn, step })
+    if (!headed) {
+      headed = true
+      push('system/message', { turn, step, message: createSystemMessage('') }, true)
+    }
+  }
+  const closeTurn = () => {
+    if (!turnOpen) return
+    push('step/end', { turn, step })
+    push('turn/end', { turn, reason: { kind: 'completed' } })
+    turnOpen = false
+  }
+  const openTurn = () => {
+    closeTurn()
+    turn += 1
+    step = 0
+    turnOpen = true
+    turnSpoken = false
+    push('turn/start', { turn })
+    openStep()
+  }
+  const nextStep = () => {
+    push('step/end', { turn, step })
+    openStep()
+  }
+  for (const entry of entries) {
+    const text = typeof entry?.text === 'string' ? entry.text : ''
+    if (!text.trim()) continue
+    const at = Number.isSafeInteger(entry.at) && entry.at > 0 ? entry.at : 0
+    time = Math.max(time, at) || Date.now()
+    if (entry.role === 'user') {
+      // a new turn, unless this one has only heard the host's notes so far
+      if (!turnOpen || turnSpoken) openTurn()
+      turnSpoken = true
+      push('user/message', createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } }), true)
+      continue
+    }
+    if (!turnOpen) openTurn()
+    if (stepAnswered) nextStep()
+    if (entry.role === 'assistant') {
+      const stream = new AssistantStreamAccumulator()
+      const blocks = new BlockAssembler()
+      blocks.push(stream.push({ time, chunk: { type: 'text-delta', index: 0, text } }).chunk)
+      push('assistant/message', { turn, step, message: blocks.message({ provider: route.provider, model: route.model }), stream: [...stream.snapshot()] }, true)
+      stepAnswered = true
+      turnSpoken = true
+    } else {
+      push('user/message', createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'amb-import', form: 'recall' } }), true)
+    }
+  }
+  closeTurn()
+  return events
 }
 
 /** How long a /stop waits for the turn's killed jobs to settle (so their end wakes no one). */
@@ -303,6 +392,23 @@ export function apply(ctx) {
       agent.cancel({ kind: 'user' }, { keepInbox: false })
       void killTurnJobs(agent).catch(() => {})
       return { running }
+    },
+    // Create the session with the migrated history as its seed and let go of it:
+    // the SDK only knows sessions it opened itself, so the host resumes it (session/resume) right after.
+    async 'import-session'({ sessionId, cwd, provider, model, entries }) {
+      const id = String(sessionId ?? '')
+      const registry = agents()
+      if (!id || !registry?.create) throw new Error('cannot create a session here')
+      if (registry.get(id)) throw new Error('session already exists')
+      const route = { provider: String(provider ?? ''), model: String(model ?? '') }
+      if (!route.provider || !route.model) throw new Error('import needs the route of the session')
+      const seed = importSeed(Array.isArray(entries) ? entries : [], route)
+      if (!seed.some((e) => e.type === 'user/message' || e.type === 'assistant/message')) throw new Error('nothing to import')
+      // the registry stores the session's identity and its seed before it publishes the agent, so once create
+      // returns the history is on disk; disposing closes the stored session and frees the id for the resume
+      const handle = await registry.create({ sessionId: id, meta: { cwd: String(cwd ?? process.cwd()) }, seed, agentOptions: route })
+      await handle.dispose()
+      return { events: seed.length }
     },
   }
 

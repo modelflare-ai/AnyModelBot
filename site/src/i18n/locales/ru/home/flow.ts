@@ -40,7 +40,7 @@ export default {
     },
     channels: {
       label: "Мессенджеры",
-      sub: "Slack · Telegram · Discord",
+      sub: "WhatsApp · Slack · Telegram · Discord",
       body: "Сообщения в этих приложениях по своей природе проходят через их серверы.",
     },
   },

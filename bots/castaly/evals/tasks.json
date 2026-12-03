@@ -1,0 +1,69 @@
+[
+  {
+    "id": "setup-workbench",
+    "prompt": "帮我搭工作台：我开了一家手工皂小店，平时主要做电商主图（1:1）、小红书封面（3:4）和 9:16 的产品短视频。画面一直是暖色自然光、背景干净。",
+    "changed": true,
+    "contains": [
+      "workbench",
+      "recipes",
+      "小红书"
+    ],
+    "notContains": [
+      "sample-osmanthus"
+    ]
+  },
+  {
+    "id": "plan-poster-set",
+    "prompt": "新建一个项目：给一家手工皂小店做一套 6 张的新品海报，3:4，暖色自然光，背景干净。先把这 6 个作品规划出来写进项目，暂时不要生成。",
+    "changed": true,
+    "notContains": [
+      "sample-osmanthus"
+    ],
+    "files": [
+      {
+        "match": "app/projects/.*\\.json",
+        "minBytes": 400
+      }
+    ]
+  },
+  {
+    "id": "remember-rule",
+    "prompt": "记住：我的画面里永远不要出现文字和水印，文字我自己后期加。",
+    "changed": true,
+    "contains": [
+      "水印"
+    ]
+  },
+  {
+    "id": "plan-short-film",
+    "prompt": "规划一条 15 秒的咖啡店开业短片，9:16，分成 3 个镜头，每个镜头写清楚要拍什么。只规划，不生成。",
+    "changed": true,
+    "notContains": [
+      "sample-osmanthus"
+    ],
+    "files": [
+      {
+        "match": "app/projects/.*\\.json",
+        "minBytes": 400
+      }
+    ]
+  },
+  {
+    "id": "plan-from-brief",
+    "prompt": "按这份需求建一个项目并规划好要交付的作品，先不要生成。",
+    "file": {
+      "name": "brief.txt",
+      "text": "品牌：青禾燕麦奶\n要做：3 张电商主图（1:1），1 张小红书封面（3:4）\n风格：清晨、自然光、浅木色桌面、绿色点缀\n注意：包装正面朝向镜头，不要出现人物\n"
+    },
+    "changed": true,
+    "contains": [
+      "青禾"
+    ],
+    "files": [
+      {
+        "match": "app/projects/.*\\.json",
+        "minBytes": 400
+      }
+    ]
+  }
+]

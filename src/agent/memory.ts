@@ -9,6 +9,9 @@ import { t, tl, lang, type Lang } from "../i18n/index.js";
  *   <data>/memory/team/…
  *   <data>/memory/journal.jsonl   每次变更一行（谁、何时、哪个文件、增/删了哪一行）
  *
+ * 工作日志：做过的事一条一句、带日期，按月存成主题 log-YYYY-MM（一个月写满了接着写 log-YYYY-MM-2…），和别的主题一样
+ * 能在界面的记忆页看、删，用 recall 读。每段对话开头的快照里带最近几条；不占主题个数上限。
+ *
  * 设计参考 DS Bot（Apache-2.0，Copyright 2026 Fei2411 and the DS Bot contributors）的
  * docs/plans/2026-10-09-context-and-memory.md；秘密检测的模式移植自 ds-bot/src/host/memory.js。
  * 其余为本项目自行实现。数据目录对代理的 bash/文件工具不可见，记忆只能经 remember/forget/recall 工具读写。
@@ -18,12 +21,23 @@ export const ENTRY_MAX = 300;
 export const MEMORY_MAX = 4000;
 export const TOPIC_MAX = 16000;
 export const TOPICS_MAX = 40;
+/** 工作日志一条的正文上限（前面还要加日期） */
+export const LOG_ENTRY_MAX = 240;
+export const LOG_PREFIX = "log-";
+const LOG_TOPIC_RE = /^log-\d{4}-\d{2}(?:-[2-9])?$/;
+
+/** 是不是工作日志的主题（log-YYYY-MM、log-YYYY-MM-2…） */
+export function isLogTopic(topic: string): boolean {
+  return LOG_TOPIC_RE.test(topic);
+}
 
 export type ScopeKind = "bot" | "group" | "team";
 export interface Scope {
   kind: ScopeKind;
   /** bot：botId；group：群键；team：空 */
   id: string;
+  /** false：这次读不带工作日志（不是用户本人的对话：渠道里别人和机器人的单聊、渠道里的群读机器人自己的记忆时） */
+  log?: false;
 }
 
 export interface Entry {
@@ -32,7 +46,10 @@ export interface Entry {
   line: string;
 }
 
-export class MemoryError extends Error {}
+export class MemoryError extends Error {
+  /** 主记忆写满了，这条没记上（manager 据此先整理主记忆再记一次，见 keepMemory） */
+  mainFull = false;
+}
 
 /** 记忆操作的回执与报错：回给代理（工具结果），也显示在界面的记忆页（删除），按当前语言。remember 里的局部变量 t 会遮住 t()，所以起个别名 */
 const msg: typeof t = (key, params) => t(key, params);
@@ -94,11 +111,11 @@ function squash(s: string): string {
   return foldLetters(s).replace(/\s+/g, "");
 }
 
-function today(): string {
-  const d = new Date();
+function dayOf(d: Date = new Date()): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
+const today = (): string => dayOf();
 
 /**
  * 作用域名称：默认按当前语言（界面的记忆页、记忆操作的回执）。
@@ -166,6 +183,16 @@ export class MemoryStore {
     }
   }
 
+  /** 工作日志的主题，旧→新（log-2026-11、log-2026-12、log-2026-12-2…） */
+  logTopics(s: Scope): string[] {
+    return this.topics(s).filter(isLogTopic);
+  }
+
+  /** 工作日志以外的主题 */
+  plainTopics(s: Scope): string[] {
+    return this.topics(s).filter((t) => !isLogTopic(t));
+  }
+
   entries(s: Scope, topic?: string): Entry[] {
     return parseEntries(this.read(this.file(s, topic)));
   }
@@ -182,8 +209,11 @@ export class MemoryStore {
   private render(s: Scope, entries: Entry[], topic?: string): string {
     const lines = entries.map((e) => `- ${e.text}${e.meta ? ` [${e.meta}]` : ""}`);
     if (topic) return [`# ${topic}`, "", ...lines, ""].join("\n");
-    const topics = this.topics(s);
-    const idx = topics.length ? ["", "## Index", "", ...topics.map((t) => `- [[${t}]] — ${this.entries(s, t).length} 条`)] : [];
+    const topics = this.plainTopics(s);
+    // 工作日志一个月一个主题，越用越多：索引里只占一行（主记忆有字数上限，索引也算在里面）
+    const logs = this.logTopics(s);
+    const logLine = logs.length ? [`- [[${logs[0]}]]${logs.length > 1 ? ` … [[${logs[logs.length - 1]}]]` : ""} — 工作日志，${logs.length} 个主题`] : [];
+    const idx = topics.length || logs.length ? ["", "## Index", "", ...topics.map((t) => `- [[${t}]] — ${this.entries(s, t).length} 条`), ...logLine] : [];
     return [`# ${scopeLabel(s, FILE_LANG)}`, "", ...lines, ...idx, ""].join("\n");
   }
 
@@ -193,25 +223,109 @@ export class MemoryStore {
     if (t.length > ENTRY_MAX) throw new MemoryError(msg("agent.memTooLong", { max: ENTRY_MAX, n: t.length }));
     if (looksSecret(t)) throw new MemoryError(msg("agent.memSecret"));
     const topic = opts.topic ? validTopic(opts.topic) : undefined;
-    if (topic && !this.topics(s).includes(topic) && this.topics(s).length >= TOPICS_MAX) throw new MemoryError(msg("agent.memTopicsFull", { max: TOPICS_MAX }));
+    // 工作日志的主题不占个数上限（一个月一个，由应用自己开）
+    if (topic && !isLogTopic(topic) && !this.topics(s).includes(topic) && this.plainTopics(s).length >= TOPICS_MAX) throw new MemoryError(msg("agent.memTopicsFull", { max: TOPICS_MAX }));
     const list = this.entries(s, topic);
     if (list.some((e) => squash(e.text) === squash(t))) return msg("agent.memDuplicate");
     const entry: Entry = { text: t, meta: `source: ${opts.source.replace(/[\];]/g, "")}; added: ${today()}`, line: "" };
     const next = this.render(s, [...list, entry], topic);
     const cap = topic ? TOPIC_MAX : MEMORY_MAX;
-    if (next.length > cap)
-      throw new MemoryError(topic ? msg("agent.memTopicFull", { topic, cap }) : msg("agent.memMainFull", { cap }));
+    if (next.length > cap) {
+      const full = new MemoryError(topic ? msg("agent.memTopicFull", { topic, cap }) : msg("agent.memMainFull", { cap }));
+      full.mainFull = !topic;
+      throw full;
+    }
     this.write(this.file(s, topic), next);
     if (topic) this.write(this.file(s), this.render(s, this.entries(s)));
     this.journal({ scope: this.key(s), file: topic ?? "MEMORY", op: "add", text: t, by: opts.by ?? opts.source });
     return msg("agent.memRemembered", { where: `${scopeLabel(s)}${topic ? ` · ${topic}` : ""}` });
   }
 
-  /** 按内容片段删除；多条匹配且未指定 all 时报错并列出候选。 */
-  forget(s: Scope, match: string, opts: { topic?: string; all?: boolean; by: string }): string {
+  /**
+   * 工作日志里记一条：「YYYY-MM-DD: 做了什么」，存进这个月的主题 log-YYYY-MM；写满了接着写 log-YYYY-MM-2…-9。
+   * 返回写进的主题；空的、同一天记过一样的、像密钥、这个月的主题都写满时 undefined（不抛错：日志是顺手记的，记不上不该打断别的事）。
+   */
+  log(s: Scope, text: string, opts: { source: string; by?: string; at?: Date }): string | undefined {
+    const t = text.replace(/\s+/g, " ").trim().replace(/^\d{4}-\d{1,2}-\d{1,2}\s*[:：]?\s*/, "").slice(0, LOG_ENTRY_MAX).trim();
+    if (!t) return undefined;
+    const day = dayOf(opts.at);
+    const line = `${day}: ${t}`;
+    const base = `${LOG_PREFIX}${day.slice(0, 7)}`;
+    const names = [base, ...[2, 3, 4, 5, 6, 7, 8, 9].map((i) => `${base}-${i}`)];
+    if (names.some((n) => this.entries(s, n).some((e) => squash(e.text) === squash(line)))) return undefined;
+    for (const topic of names) {
+      // 一条连同来源、日期的标注：写不下就换下一个主题
+      if (this.read(this.file(s, topic)).length + line.length + 80 > TOPIC_MAX) continue;
+      try {
+        this.remember(s, line, { topic, source: opts.source, by: opts.by });
+        return topic;
+      } catch (e) {
+        if (e instanceof MemoryError) return undefined;
+        throw e;
+      }
+    }
+    return undefined;
+  }
+
+  /** 工作日志最近的几条（旧→新）：最多 n 条、合计 max 字 */
+  recentLog(s: Scope, n = 10, max = 1500): string[] {
+    const out: string[] = [];
+    let size = 0;
+    for (const t of this.logTopics(s).reverse()) {
+      const es = this.entries(s, t);
+      for (let i = es.length - 1; i >= 0; i--) {
+        if (out.length >= n || (out.length && size + es[i].text.length > max)) return out.reverse();
+        out.push(es[i].text);
+        size += es[i].text.length;
+      }
+    }
+    return out.reverse();
+  }
+
+  /**
+   * 记忆整理（主记忆快满时，见 manager.consolidate）：把主记忆里的条目原样挪进主题（保留来源和日期）、删掉和别的条目重复的。
+   * 条目按原文找，找不到的、主题名不合法或写不下的跳过，主记忆里那条就留着。每一步都记进 journal。
+   */
+  consolidate(s: Scope, ops: { move: Array<{ text: string; topic: string }>; drop: string[] }, by = "consolidate"): { moved: number; dropped: number } {
+    const left = this.entries(s);
+    const res = { moved: 0, dropped: 0 };
+    for (const m of ops.move) {
+      const i = left.findIndex((e) => e.text === m.text);
+      if (i < 0) continue;
+      let topic: string;
+      try {
+        topic = validTopic(m.topic);
+      } catch {
+        continue;
+      }
+      if (isLogTopic(topic) || (!this.topics(s).includes(topic) && this.plainTopics(s).length >= TOPICS_MAX)) continue;
+      const list = this.entries(s, topic);
+      if (!list.some((e) => squash(e.text) === squash(left[i].text))) {
+        const next = this.render(s, [...list, left[i]], topic);
+        if (next.length > TOPIC_MAX) continue;
+        this.write(this.file(s, topic), next);
+        this.journal({ scope: this.key(s), file: topic, op: "add", text: left[i].text, by });
+      }
+      this.journal({ scope: this.key(s), file: "MEMORY", op: "remove", text: left[i].text, by });
+      left.splice(i, 1);
+      res.moved++;
+    }
+    for (const d of ops.drop) {
+      const i = left.findIndex((e) => e.text === d);
+      if (i < 0) continue;
+      this.journal({ scope: this.key(s), file: "MEMORY", op: "remove", text: left[i].text, by });
+      left.splice(i, 1);
+      res.dropped++;
+    }
+    if (res.moved || res.dropped) this.write(this.file(s), this.render(s, left));
+    return res;
+  }
+
+  /** 按内容片段删除；多条匹配且未指定 all 时报错并列出候选。logs: false 不动工作日志（回合后的记忆整理用）。 */
+  forget(s: Scope, match: string, opts: { topic?: string; all?: boolean; by: string; logs?: boolean }): string {
     const key = squash(match);
     if (!key) throw new MemoryError(msg("agent.memForgetEmpty"));
-    const topics = opts.topic ? [validTopic(opts.topic)] : [undefined, ...this.topics(s)];
+    const topics = opts.topic ? [validTopic(opts.topic)] : [undefined, ...(opts.logs === false ? this.plainTopics(s) : this.topics(s))];
     const hits: Array<{ topic?: string; e: Entry }> = [];
     for (const t of topics) for (const e of this.entries(s, t)) if (squash(e.text).includes(key)) hits.push({ topic: t, e });
     if (!hits.length) throw new MemoryError(msg("agent.memForgetNone", { scope: scopeLabel(s), match }));
@@ -239,8 +353,11 @@ export class MemoryStore {
     if (!terms.length) return [];
     const out: string[] = [];
     for (const s of scopes) {
-      for (const t of [undefined, ...this.topics(s)]) {
-        for (const e of this.entries(s, t)) {
+      // 主记忆、主题，再是工作日志（新的在前：日志越用越多，超过 limit 时留下最近的）
+      const logs = s.log === false ? [] : this.logTopics(s).reverse();
+      for (const t of [undefined, ...this.plainTopics(s), ...logs]) {
+        const es = this.entries(s, t);
+        for (const e of t && isLogTopic(t) ? es.reverse() : es) {
           const hay = e.text.toLowerCase();
           if (terms.every((w) => hay.includes(w))) out.push(`[${scopeLabel(s, FILE_LANG)}${t ? ` · ${t}` : ""}] ${e.text}`);
           if (out.length >= limit) return out;
@@ -263,13 +380,26 @@ export class MemoryStore {
     const parts: string[] = [];
     for (const s of scopes) {
       const es = this.entries(s);
-      const ts = this.topics(s).map((t) => ({ t, n: this.entries(s, t).length })).filter((x) => x.n > 0);
-      if (!es.length && !ts.length) continue;
+      const ts = this.plainTopics(s).map((t) => ({ t, n: this.entries(s, t).length })).filter((x) => x.n > 0);
+      const log = this.logSection(s, 10, 1500);
+      if (!es.length && !ts.length && !log.length) continue;
       parts.push(`## ${scopeLabel(s, FILE_LANG)}`, ...es.map((e) => `- ${e.text}`));
       if (ts.length) parts.push(`（另有主题，里面是记下的完整句子；用到或被问到时用 recall 带 topic 读全文：${ts.map((x) => `${x.t}（${x.n} 条）`).join("、")}）`);
-      parts.push("");
+      parts.push(...log, "");
     }
     return parts.join("\n").trim();
+  }
+
+  /**
+   * 快照和 recall 全文里的工作日志一段：最近几条（旧→新），加上更早的在哪些主题里。没有日志、这次读不带日志（s.log === false）时为空。
+   */
+  private logSection(s: Scope, n: number, max: number): string[] {
+    if (s.log === false) return [];
+    const recent = this.recentLog(s, n, max);
+    if (!recent.length) return [];
+    const topics = this.logTopics(s);
+    const where = topics.length > 6 ? `${topics[0]} … ${topics[topics.length - 1]}，共 ${topics.length} 个` : topics.join("、");
+    return [`### 工作日志（做过的事，最近 ${recent.length} 条，旧→新；全部按月存在主题里，用 recall 带 topic 读，或带 query 找：${where}）`, ...recent.map((l) => `- ${l}`)];
   }
 
   /**
@@ -282,9 +412,11 @@ export class MemoryStore {
     const later: string[] = [];
     for (const s of scopes) {
       const es = this.entries(s);
-      const ts = this.topics(s).map((t) => ({ t, es: this.entries(s, t) })).filter((x) => x.es.length > 0);
-      if (!es.length && !ts.length) continue;
-      const head = [`## ${scopeLabel(s, FILE_LANG)}`, ...es.map((e) => `- ${e.text}`)];
+      const ts = this.plainTopics(s).map((t) => ({ t, es: this.entries(s, t) })).filter((x) => x.es.length > 0);
+      // 工作日志只放最近的（全部的按月在主题里，那一行写了怎么读）
+      const log = this.logSection(s, 20, 3000);
+      if (!es.length && !ts.length && !log.length) continue;
+      const head = [`## ${scopeLabel(s, FILE_LANG)}`, ...es.map((e) => `- ${e.text}`), ...log];
       parts.push(...head);
       size += head.join("\n").length;
       for (const x of ts) {

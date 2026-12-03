@@ -5,7 +5,7 @@ export default {
     feishu: "Feishu",
     weixin: "WeChat",
     telegram: "Telegram",
-    slack: "Slack",
+    whatsapp: "WhatsApp", slack: "Slack",
     discord: "Discord",
   },
   source: {

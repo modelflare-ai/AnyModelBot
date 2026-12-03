@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import type { AddressInfo } from "node:net";
 import { HistoryDenied, type FeishuMessageEvent, type FeishuTransport } from "../src/channels/feishu/transport.js";
 import { PlatformError, type MessengerMessage, type MessengerTransport, type StateFn } from "../src/channels/messenger/transport.js";
+import type { WaConnection, WaOpen } from "../src/channels/messenger/whatsapp.js";
 import type { MessengerId } from "../src/core/types.js";
 
 export async function listen(handler: http.RequestListener): Promise<{ url: string; port: number; close: () => Promise<void>; server: http.Server }> {
@@ -559,6 +560,76 @@ export class FakeMessenger implements MessengerTransport {
     const last = this.sent.filter((s) => s.chatId === chatId).at(-1);
     return last && (this.edits.filter((e) => e.id === last.id).at(-1)?.text ?? last.text);
   }
+}
+
+/** 假的 WhatsApp 连接（替换 Baileys）：记下发出去的，连接事件和收到的消息由测试自己触发 */
+export class FakeWaConnection {
+  handlers = new Map<string, Array<(arg: any) => void>>();
+  sent: Array<{ jid: string; content: any }> = [];
+  presence: Array<{ type: string; jid?: string }> = [];
+  loggedOut = 0;
+  ended = 0;
+  flushed = 0;
+  downloads: unknown[] = [];
+  /** 发消息时抛这个 */
+  failSend: Error | undefined;
+  /** 下载媒体时返回这个 */
+  media = Buffer.from("media");
+  user: { id?: string; lid?: string; name?: string } | undefined;
+  readonly conn: WaConnection;
+  private n = 0;
+  constructor(
+    /** 这条连接用的登录态目录 */
+    readonly dir: string,
+    user?: { id?: string; lid?: string; name?: string },
+  ) {
+    this.user = user;
+    const me = this;
+    this.conn = {
+      sock: {
+        get user() {
+          return me.user;
+        },
+        ev: { on: (event, fn) => void me.handlers.set(event, [...(me.handlers.get(event) ?? []), fn]) },
+        sendMessage: async (jid, content) => {
+          if (me.failSend) throw me.failSend;
+          me.sent.push({ jid, content });
+          return { key: { id: `OUT${++me.n}` } };
+        },
+        sendPresenceUpdate: async (type, jid) => void me.presence.push({ type, jid }),
+        logout: async () => void me.loggedOut++,
+        end: () => void me.ended++,
+      },
+      download: async (msg) => {
+        me.downloads.push(msg);
+        return me.media;
+      },
+      flush: async () => void me.flushed++,
+    };
+  }
+  emit(event: string, arg: unknown): void {
+    for (const fn of this.handlers.get(event) ?? []) fn(arg);
+  }
+  /** 使用方已经挂好了连接事件 */
+  ready(): boolean {
+    return this.handlers.has("connection.update");
+  }
+}
+
+/** 假的 WhatsApp：每次打开连接得到一条 FakeWaConnection，按打开的顺序放在 conns 里 */
+export function fakeWhatsApp(user?: { id?: string; lid?: string; name?: string }) {
+  const conns: FakeWaConnection[] = [];
+  const open: WaOpen = async (dir) => {
+    const c = new FakeWaConnection(dir, user);
+    conns.push(c);
+    return c.conn;
+  };
+  /** 等第 n 条连接挂好事件 */
+  const conn = async (n: number) => {
+    await until(() => !!conns[n]?.ready());
+    return conns[n];
+  };
+  return { conns, open, conn };
 }
 
 /** 一条假的单聊消息 */

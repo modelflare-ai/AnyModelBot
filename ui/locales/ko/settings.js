@@ -67,6 +67,7 @@ export default {
       "weixin": "휴대폰 WeChat으로 QR 코드 스캔",
       "feishu": "휴대폰 Feishu로 스캔(앱은 자동으로 생성)",
       "telegram": "@BotFather에서 봇을 만들고 토큰 입력",
+      "whatsapp": "휴대폰 WhatsApp으로 QR 코드 스캔",
       "slack": "Slack 앱을 만들고 토큰 2개 입력",
       "discord": "Discord 앱을 만들고 봇 토큰 입력"
     },
@@ -100,6 +101,10 @@ export default {
         "Telegram에서 {bot}을 찾아 {cmd}를 보내 봇 만들기",
         "받은 토큰을 아래에 입력"
       ],
+      "whatsapp": [
+        "휴대폰 WhatsApp에서 설정 › 연결된 기기를 열고 ‘기기 연결’ 누르기",
+        "아래 QR 코드 스캔"
+      ],
       "slack": [
         "{link}에서 앱을 만들고 Socket Mode를 켠 뒤 {conn} 권한의 App-Level Token 생성",
         "Bot Token에 {s1}, {s2}, {s3}, {s4}를 추가하고 이벤트 {event} 구독",
@@ -123,6 +128,12 @@ export default {
         "휴대폰 Feishu로 스캔해 대화와 메시지 읽기 허용"
       ]
     },
+    "whatsappRisk": "이 컴퓨터를 WhatsApp의 기기로 연결하는 방식이며 공식 봇 API가 아닙니다. WhatsApp은 자동 응답을 권장하지 않으며 일부 계정이 제한될 수 있습니다. 걱정된다면 덜 중요한 번호를 사용하세요.",
+    "tryItWhatsapp": "WhatsApp에서 나와의 채팅을 열고 메시지나 음성 메시지를 보내 보세요",
+    "viaScanWhatsapp": "WhatsApp QR 코드",
+    "waQrAlt": "WhatsApp 연결 QR 코드",
+    "whatsappOthers": "다른 사람도 사용을 요청할 수 있음",
+    "whatsappOthersHint": "봇 전용 번호를 마련했을 때 켜세요. 다른 사람이 보낸 메시지는 사용 요청이 되고, 승인한 사람만 대화할 수 있습니다. 평소 쓰는 번호를 연결했다면 꺼 두세요. 켜면 메시지를 보낸 모든 사람에게 자동 답장이 갑니다.",
     "tryIt": "{channel}에서 메시지를 보내 보세요",
     "switchBot": "다른 봇과 대화하려면 /bot과 이름을 보내세요",
     "ownerWaiting": "첫 메시지를 기다리는 중입니다. 먼저 메시지를 보낸 사람이 소유자가 되고, 다른 사람은 소유자의 허용이 필요합니다.",
@@ -134,6 +145,7 @@ export default {
     "limit": {
       "weixin": "WeChat 규정: 메시지 1건당 24시간 안에 최대 10건까지 답할 수 있습니다.",
       "telegram": "지금은 1:1 대화만 처리합니다. 앱이 꺼져 있을 때 온 메시지는 24시간 안이면 나중에 받을 수 있습니다.",
+      "whatsapp": "나와의 채팅(나에게 메시지 보내기)에서만 답합니다. 다른 사람이 보낸 메시지는 읽지도 답하지도 않습니다. 봇의 답장은 내가 보낸 것으로 처리되어 휴대폰 알림이 울리지 않습니다. 앱이 꺼져 있을 때 보낸 메시지는 24시간 안이면 나중에 처리합니다.",
       "slack": "지금은 1:1 대화만 처리합니다. 앱이 꺼져 있을 때 온 메시지는 받을 수 없습니다.",
       "discord": "지금은 1:1 대화만 처리합니다. 앱이 꺼져 있을 때 온 메시지는 받을 수 없습니다."
     },
@@ -329,8 +341,8 @@ export default {
     },
     "lowBalancePush": {
       "name": "채팅 앱에도 알림 보내기",
-      "sub": "봇이 알림을 보냅니다. WeChat은 로그인 QR 코드를 스캔한 사람(최근 메시지 필요), Feishu는 가장 최근 개인 대화, Telegram·Slack·Discord는 소유자에게 보냅니다",
-      "keys": "푸시 알림 WeChat Feishu Lark Telegram Slack Discord"
+      "sub": "봇이 알림을 보냅니다. WeChat은 로그인 QR 코드를 스캔한 사람(최근 메시지 필요), Feishu는 가장 최근 개인 대화, Telegram·WhatsApp·Slack·Discord는 소유자에게 보냅니다",
+      "keys": "푸시 알림 WeChat Feishu Lark Telegram WhatsApp Slack Discord"
     },
     "usage": {
       "name": "사용량",

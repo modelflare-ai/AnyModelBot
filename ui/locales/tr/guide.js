@@ -61,7 +61,7 @@ export default {
       title: "{name} botunu WeChat'e bağla",
       desc: "Bir QR kodu tara, sonra doğrudan WeChat'ten mesaj at. Yeni uygulama gerekmez ve bilgisayarın açıkken çevrimiçidir.",
       how: ["Sağ paneli açmak için üstteki bot adına tıkla, sonra “Sohbet kanallarını yönet”", "WeChat satırında “Bağla”ya tıkla", "Kodu WeChat ile tara ve telefonda onayla"],
-      note: "WeChat kuralı: gönderdiğin her mesaj için 24 saat içinde en fazla 10 kez yanıtlayabilir. Feishu, Telegram, Slack veya Discord için hesabı aynı yerden ekle. Tüm botlar hesapları paylaşır; sohbette /bot ve bir ad göndererek bot değiştirirsin.",
+      note: "WeChat kuralı: gönderdiğin her mesaj için 24 saat içinde en fazla 10 kez yanıtlayabilir. Feishu, Telegram, WhatsApp, Slack veya Discord için hesabı aynı yerden ekle. Tüm botlar hesapları paylaşır; sohbette /bot ve bir ad göndererek bot değiştirirsin.",
       doneText: "WeChat'ten bir mesaj gönder. Başka bir botla konuşmak için /bot gönder.",
     },
     hands: {

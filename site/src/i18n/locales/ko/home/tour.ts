@@ -31,7 +31,7 @@ export default {
     },
     {
       "title": "채팅 앱에서도 만나기",
-      "caption": "한 번 연결하면 Slack, Telegram, Discord에서도 같은 기억을 가진 같은 봇과 대화할 수 있습니다."
+      "caption": "한 번 연결하면 WhatsApp, Slack, Telegram, Discord에서도 같은 기억을 가진 같은 봇과 대화할 수 있습니다."
     }
   ],
   "ui": {

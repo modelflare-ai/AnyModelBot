@@ -6,11 +6,14 @@ import type { ActivityStep } from "../domain/activity.js";
 import { t, type MessageKey } from "../i18n/index.js";
 import type { FolderBinding } from "../folders/service.js";
 
-/** 同一套接法的聊天平台（channels/messenger）：填 token 连上，单聊，流式靠改消息 */
-export const MESSENGERS = ["telegram", "slack", "discord"] as const;
+/**
+ * 同一套接法的聊天平台（channels/messenger）：单聊，经出站队列发消息。Telegram、Slack、Discord 填 token 连上，流式靠改消息；
+ * WhatsApp 扫码关联成一台设备（channels/messenger/whatsapp.ts），不改消息。
+ */
+export const MESSENGERS = ["telegram", "slack", "discord", "whatsapp"] as const;
 export type MessengerId = (typeof MESSENGERS)[number];
 /** 平台名（品牌名，不分语言） */
-export const MESSENGER_LABEL: Readonly<Record<MessengerId, string>> = { telegram: "Telegram", slack: "Slack", discord: "Discord" };
+export const MESSENGER_LABEL: Readonly<Record<MessengerId, string>> = { telegram: "Telegram", slack: "Slack", discord: "Discord", whatsapp: "WhatsApp" };
 export const isMessenger = (c: string): c is MessengerId => (MESSENGERS as readonly string[]).includes(c);
 
 export type ChannelId = "feishu" | "weixin" | "web" | MessengerId;
@@ -35,7 +38,14 @@ export type Part =
       /** 来自被引用的消息 */
       quoted?: boolean;
     }
-  | { type: "voice"; ref?: string; transcript?: string }
+  | {
+      type: "voice";
+      ref?: string;
+      /** 语音转成的文字：微信由平台给，其他渠道由宿主转写（channels/voice.ts） */
+      transcript?: string;
+      /** 没能转成文字的原因（下载失败、没有可用的转写模型） */
+      error?: string;
+    }
   | { type: "quote"; text: string };
 
 export interface InboundEvent {
@@ -144,7 +154,9 @@ export function eventText(ev: InboundEvent): string {
         case "quote":
           return `> ${p.text}`;
         case "voice":
-          return p.transcript ? p.transcript : t("app.media_voice");
+          // 转写出来的就是对方说的话；没转成的写明原因，机器人才能告诉对方为什么没听到
+          if (p.transcript) return p.transcript;
+          return p.error ? `[${t("app.media_voice_failed", { error: p.error })}]` : t("app.media_voice");
         case "image":
         case "file":
         case "video": {

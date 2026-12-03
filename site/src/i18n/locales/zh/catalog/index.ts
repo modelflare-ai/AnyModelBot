@@ -18,6 +18,7 @@ export default {
   },
   "minimumVersion": "需要 AnyModelBot {version} 及以上版本。",
   "requirements": {
+    "castaly": "需要登录 Modelflare 账户。生成用你在 Castaly 的余额，按用量计费，作品同步出现在 castaly.ai。",
     "printfilm": "规划和编辑需要本机 Python 3.10+；素材校验与成片合成需要 FFmpeg（含 ffprobe）。AI 图片和视频需连接 Modelflare，按用量计费。"
   }
 };

@@ -31,7 +31,7 @@ export default {
     },
     {
       "q": "能在手機上用嗎？",
-      "a": "目前沒有獨立的手機 App。你可以在 Slack、Telegram、Discord、微信或飛書與機器人聊天。"
+      "a": "目前沒有獨立的手機 App。你可以在 WhatsApp、Slack、Telegram、Discord、微信或飛書與機器人聊天。"
     },
     {
       "q": "一個聊天帳號可以和多個機器人聊天嗎？",

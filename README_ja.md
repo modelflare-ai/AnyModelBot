@@ -55,13 +55,13 @@
 
 # 🤖 AnyModelBot
 
-AnyModelBot は、Windows、macOS、Linux のパソコンで動く AI ボットのチームです。ボットごとに役割、既定のモデル、ワークスペース、記憶を持ちます。アプリ内で会話できるほか、WeChat、Feishu、Telegram、Slack、Discord にも接続できます。ファイルの読み書きやコマンド実行に加え、許可すればデスクトップも操作します。ワークスペースの外に書き込むときは、先に確認します。
+AnyModelBot は、Windows、macOS、Linux のパソコンで動く AI ボットのチームです。ボットごとに役割、既定のモデル、ワークスペース、記憶を持ちます。アプリ内で会話できるほか、WeChat、Feishu、Telegram、Slack、Discord、WhatsApp にも接続できます。ファイルの読み書きやコマンド実行に加え、許可すればデスクトップも操作します。ワークスペースの外に書き込むときは、先に確認します。
 
 会話、記憶、ファイル、API キーは自分の端末に残ります。モデルは [Modelflare](https://modelflare.dev/?utm_source=anymodelbot&utm_campaign=amb_readme)（ログインして従量課金で利用）経由で使うか、自分の公式 API キーで提供元に直接接続できます。AnyModelBot 自体にサブスクリプション料金はありません。
 
 インストールすればすぐに使えます。バックグラウンドタスク、定期ルール、あなたの確認を待つ項目は標準で備えています。
 
-**0.1.51:** Web チャットで PDF・Word・Excel・PowerPoint を読めるようになり、ボットが Excel の表や Word 文書を作れます。メインモデルのエラー時は予備のモデルに切り替わり、返信は書きながら表示されます。 [変更履歴](./CHANGELOG_ja.md#0151---2026-12-02)
+**0.1.52:** WhatsApp に接続でき、チャットアプリの音声メッセージは文字に起こしてボットに渡します。画像・動画制作 Bot「Castaly」を追加し、Claude Code や Codex のセッションの続きから始められ、長い会話でも忘れにくくなりました。 [変更履歴](./CHANGELOG_ja.md#0152---2026-12-03)
 
 📥 [ダウンロード](#-ダウンロードと実行) · 🌠 [画面紹介](#-画面紹介) · 🌟 [主な機能](#-主な機能) · 🆚 [比較](#-anymodelbot-と-grok-botopenai-dotsclaude-duet-の比較) · 🔐 [プライバシー](#-仕組みとプライバシー)
 
@@ -223,6 +223,7 @@ npm start          # http://127.0.0.1:3600/ でローカルコンソールを起
 - **PPT マスター：** 文書やテーマから編集可能なスライドを作成。既存のプレゼン資料も編集できます。
 - **映像スタジオ：** 短編動画と連続ドラマを、脚本・絵コンテから音声・編集・完成まで制作します。
 - **米国株リサーチ：** 米国上場企業の決算と SEC 提出書類を調べ、数字の出典をたどれるレポートを作成します。
+- **Castaly：** 画像と動画の制作パートナー。素材と好みを覚え、一式を最後まで仕上げます。Modelflare へのログインが必要です。
 
 映像スタジオには AnyModelBot 0.1.23 以降と、端末上の Python 3.10+、FFmpeg（ffprobe を含む）が必要です。AI 画像・動画は Modelflare の従量課金で生成し、プロジェクトと素材は端末に保存します。
 
@@ -275,10 +276,12 @@ npm start          # http://127.0.0.1:3600/ でローカルコンソールを起
 
 - **会話をまたぐ記憶。** あなた自身のことは全ボット共有の「わたしについて」に入り、一度伝えればどのボットも知っています。設定で確認・編集・取り消しができ、住所・電話番号・メールは保存前に確認します。ボットやグループもそれぞれ自分の記憶を Markdown で持ち、混ざることはありません。パスワードやキーらしい内容は記憶しません。
 - **長い会話も続けやすく。** コンテキスト管理が上限に近づく前に圧縮するか、引き継ぎ要約を作って新しい区間を始めます。
-- **すべてのボットでアカウントを共有。** WeChat、Feishu、Telegram、Slack、Discord のチャットアカウントは「設定 › チャットチャネル」で一度追加すれば、すべてのボットで共有できます。チャネルごとに別名付きで複数登録でき、チャットで `/bot name` を一度送るだけでボットが切り替わります。
+- **すべてのボットでアカウントを共有。** WeChat、Feishu、Telegram、Slack、Discord、WhatsApp のチャットアカウントは「設定 › チャットチャネル」で一度追加すれば、すべてのボットで共有できます。チャネルごとに別名付きで複数登録でき、チャットで `/bot name` を一度送るだけでボットが切り替わります。
 - **アプリを接続。** アバターメニューの「アプリとスキル」には、Feishu、Tencent Docs、DingTalk、Amap、Yuque、Notion、GitHub、Linear、Atlassian、Canva のコネクタが内蔵されており、カスタム MCP（リモートサービスまたはローカルコマンド）も追加できます。一度接続すれば既定ですべてのボットが使え、ボットごと・ツールごとに絞り込めます。読み取りはそのまま実行し、書き込みは先に確認、削除と外部への送信は毎回確認します。
 - **WeChat と Feishu。** WeChat は QR コードで接続します。Feishu は返信が逐次表示されるカードに対応し、WeChat でも画像とファイルを扱えます。
 - **Telegram、Slack、Discord。** 設定 › チャットチャネルにトークンを貼り付けるだけで、公開アドレスは不要です。返信は逐次表示され、画像とファイルを双方向で送れます。現在はダイレクトメッセージのみで、承認や質問には文章で回答します。
+- **WhatsApp。** スマートフォンの WhatsApp で QR コードを読み取ってリンクします。公開アドレスは不要です。自分宛てのチャット（自分にメッセージ）でボットと会話でき、画像とファイルも送れます。既定では自分にだけ返信します。公式のボット API ではなく、アカウントが WhatsApp に制限されることがあります。
+- **音声メッセージ。** WhatsApp、Telegram、Discord、Slack で音声を送ると、ボットは文字に起こした内容を受け取ります。WeChat はプラットフォーム側の文字起こしを使います。
 - **4 つの使い方。** デスクトップ、コマンドライン、Docker、`127.0.0.1:3600` のローカル Web コンソールから使えます。
 
 <p align="center">
@@ -292,7 +295,7 @@ npm start          # http://127.0.0.1:3600/ でローカルコンソールを起
 ## 🔒 ローカル中心で、見やすい画面
 
 - **データは手元に。** 会話、記憶、ファイル、API キーは端末に保存します。コンソールは `127.0.0.1` のみで待ち受け、開くにはアクセストークンが必要です（デスクトップは起動ごとに新しいトークンを作ります）。
-- **あなたが許可した相手だけに回答。** 既定では所有者と許可リストの相手に限ります。WeChat は QR コードを読み取ったアカウント、Feishu、Telegram、Slack、Discord は接続後最初に話しかけた本人が所有者です。それ以外には短い案内だけを返し、モデルは呼びません。情報パネルまたは `yes <code>` の返信で許可できます。
+- **あなたが許可した相手だけに回答。** 既定では所有者と許可リストの相手に限ります。WeChat と WhatsApp は QR コードを読み取ったアカウント、Feishu、Telegram、Slack、Discord は接続後最初に話しかけた本人が所有者です。それ以外には短い案内だけを返し、モデルは呼びません。情報パネルまたは `yes <code>` の返信で許可できます。
 - **返信を失わないために。** 送信前にローカルへ保存し、通信エラー時は再試行、再起動後も送信を再開します。WeChat の 24 時間制限を過ぎた返信は、次にメッセージを受け取ってから届けます。
 - **テレメトリーを無効化。** 同梱の操作ドライバーのテレメトリーと、内蔵ゲートウェイの自動更新を無効にしています。
 - **アプリ内更新。** 0.1.29 以降のデスクトップインストール版では「設定 → 一般 → 更新を自動ダウンロード」が標準で有効です。バックグラウンドでダウンロードし、完了すると「再起動して更新」を表示します。インストールはユーザーのクリック後、実行中のタスクがない場合に行います。設定をオフにすると手動ダウンロードになります。0.1.28 以前からは、一度だけ 0.1.29 以降を手動インストールしてください。Docker とソースからの実行は手動更新です。0.1.30 以降は、更新後に初めて開いたときに変更点を表示します。サイドバーのアカウント横にある更新ボタンでダウンロードし、準備ができたら再起動して更新でき、「設定 → このアプリについて」でいつでも更新履歴を見られます。
@@ -316,7 +319,7 @@ npm start          # http://127.0.0.1:3600/ でローカルコンソールを起
 | 実行場所 | 自分のパソコンまたはサーバー | xAI のクラウドコンピューター | OpenAI のクラウドコンピューター | Anthropic のクラウド |
 | モデル | GPT、Claude、Gemini、Grok など（Modelflare または公式 API 経由） | 主に xAI の Grok | OpenAI のモデル | Claude（Opus 5.5） |
 | 費用 | アプリ無料、モデルはトークン単位 | 定額契約 | ChatGPT Pro / Business Premium 契約 | Claude Pro / Max 契約 |
-| 利用手段 | デスクトップ（Windows、macOS、Linux）、Docker、WeChat、Feishu、Telegram、Slack、Discord | デスクトップ、iPhone | ChatGPT、Slack、Teams | iOS、Android、claude.ai |
+| 利用手段 | デスクトップ（Windows、macOS、Linux）、Docker、WeChat、Feishu、Telegram、Slack、Discord、WhatsApp | デスクトップ、iPhone | ChatGPT、Slack、Teams | iOS、Android、claude.ai |
 | 提供状況 | 今すぐダウンロード可能 | ベータ | 一部地域 | 研究プレビュー、米国の待機リスト |
 
 AnyModelBot もバックグラウンドで働きます。依頼したタスクを終えたらチャットアプリに結果を届け、承認や回答が必要な項目はサイドバーの「あなたの対応待ち」に表示します。すべての作業手順を確認でき、ワークスペース外の操作は先に尋ねます。
@@ -354,7 +357,7 @@ Modelflare はリクエストログを保持します。項目と期間は [ト�
 | モデルゲートウェイ | [magpie](https://github.com/yetone/magpie)（Go、MIT）、同梱してアプリから起動 |
 | エージェントランタイム | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（MIT）、別プロセスで実行 |
 | コンピューター操作 | 同梱の [Cua Driver](https://github.com/trycua/cua) |
-| チャネル | Feishu（持続接続と逐次更新カード）、WeChat（iLink）、Telegram（ロングポーリング）、Slack（Socket Mode）、Discord（Gateway） |
+| チャネル | Feishu（持続接続と逐次更新カード）、WeChat（iLink）、Telegram（ロングポーリング）、Slack（Socket Mode）、Discord（Gateway）、WhatsApp（デバイスのリンク、Baileys） |
 | アプリを接続 | 内蔵コネクタ：Feishu、Tencent Docs、DingTalk、Amap、Yuque、Notion、GitHub、Linear、Atlassian、Canva。カスタム MCP：Streamable HTTP（SSE 互換）、ローカルコマンド |
 | テストと CI | Vitest、GitHub Actions |
 
@@ -371,8 +374,8 @@ Modelflare はリクエストログを保持します。項目と期間は [ト�
 - [ ] **常時稼働・バックアップ・移行**：パソコンがオフだとルールは動かないため、自分のサーバーへの簡単な配備、会話・記憶・アカウントの移行、バックアップ・復元を整備。
 - [ ] **独自 MCP サーバーの追加**：現在は内蔵ツールとアカウントのみ。GitHub や Linear などを自分で接続できるようにする。
 - [ ] **ボット同士の協力**：別のモデルで下書きとレビューを分担するなど、費用を分けて作業を引き継ぐ。
-- [ ] **音声メッセージの文字起こし**：現在 Telegram の音声は聞けず、WeChat はプラットフォーム側の文字起こしに依存。
-- [ ] **独立したモバイルアプリ**：現在は WeChat、Feishu、Telegram、Slack、Discord から利用。
+- [x] **音声メッセージの文字起こし**：WhatsApp、Telegram、Discord、Slack の音声は文字に起こしてボットに渡します。WeChat はプラットフォーム側の文字起こしに依存。
+- [ ] **独立したモバイルアプリ**：現在は WeChat、Feishu、Telegram、Slack、Discord、WhatsApp から利用。
 
 ほかのアイデアは [Issue](https://github.com/modelflare-ai/AnyModelBot/issues) や [Discussion](https://github.com/modelflare-ai/AnyModelBot/discussions) へ。取り組む項目には [`roadmap`](https://github.com/modelflare-ai/AnyModelBot/labels/roadmap) ラベルを付けます。
 

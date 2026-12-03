@@ -1,7 +1,7 @@
 export default {
   "h2": "Nerede olursan ol botu bulursun.",
   "h2dim": "Aynı bot, aynı bellek.",
-  "lead": "Masaüstü, Docker ve tarayıcı — telefonda da Slack, Telegram veya Discord.",
+  "lead": "Masaüstü, Docker ve tarayıcı — telefonda da WhatsApp, Slack, Telegram veya Discord.",
   "items": {
     "desktop": {
       "title": "Masaüstü",
@@ -31,7 +31,7 @@ export default {
   "chatBody": "Bağladıktan sonra telefondan görev gönderebilirsin; botu çalıştıran bilgisayar veya sunucunun açık ve çevrimiçi kalması gerekir.",
   "howTo": "Adımları gör",
   "guideTitle": "Kurulum kılavuzu",
-  "note": "Henüz ayrı bir iOS/Android uygulaması yok; telefonda Slack, Telegram veya Discord'da sohbet et. Web konsolu yerel veya kendi sunucundadır — bulut web uygulaması değildir.",
+  "note": "Henüz ayrı bir iOS/Android uygulaması yok; telefonda WhatsApp, Slack, Telegram veya Discord'da sohbet et. Web konsolu yerel veya kendi sunucundadır — bulut web uygulaması değildir.",
   "browserGuide": {
     "title": "Yerel web konsolu",
     "steps": [

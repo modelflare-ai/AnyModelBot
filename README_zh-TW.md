@@ -57,13 +57,13 @@
 
 # 🤖 AnyModelBot
 
-AnyModelBot 是執行於 Windows / macOS / Linux 上的 AI 機器人團隊。每個機器人有自己的人設、預設模型、工作區和記憶；可在應用程式內聊天，也可連接微信、飛書、Telegram、Slack、Discord。它能讀寫檔案、執行指令、在授權後操作桌面；要寫到工作區以外，會先問你。
+AnyModelBot 是執行於 Windows / macOS / Linux 上的 AI 機器人團隊。每個機器人有自己的人設、預設模型、工作區和記憶；可在應用程式內聊天，也可連接微信、飛書、Telegram、Slack、Discord、WhatsApp。它能讀寫檔案、執行指令、在授權後操作桌面；要寫到工作區以外，會先問你。
 
 對話、記憶、檔案和 API Key 留在你的裝置上。模型可走 [Modelflare](https://modelflare.dev/?utm_source=anymodelbot&utm_campaign=amb_readme)（登入後按用量付費），或使用自己的官方 API Key 直連廠商。AnyModelBot 本身沒有訂閱費。
 
 裝好即可用：背景任務、排程規則和待你確認的事項都已內建。
 
-**0.1.51：** 網頁對話能讀 PDF、Word、Excel 和 PowerPoint，機器人能產生 Excel 試算表和 Word 文件；主模型出錯時自動換用備用模型，回覆邊寫邊顯示。 [更新紀錄](./CHANGELOG_zh-TW.md#0151---2026-12-02)
+**0.1.52：** 可以連接 WhatsApp，通訊軟體裡的語音訊息自動轉成文字；新增圖片影片創作 Bot「Castaly」，能接著 Claude Code、Codex 的工作階段繼續，長對話記得更牢。 [更新紀錄](./CHANGELOG_zh-TW.md#0152---2026-12-03)
 
 📥 [下載](#-下載與執行) · 🌠 [螢幕截圖](#-螢幕截圖) · 🌟 [核心功能](#-核心功能) · 🆚 [對比](#-對比-grok-bot--openai-dots--claude-duet) · 🔐 [工作原理與隱私](#-工作原理與隱私)
 
@@ -225,6 +225,7 @@ npm start          # 本機管理介面：http://127.0.0.1:3600/（首次用終�
 - **PPT 大師：** 把文件或主題做成可編輯的 PPT，也能改現有的簡報。
 - **影視創作室：** 做短片和分集短劇，從劇本、分鏡到配音、剪輯和成片。
 - **美股研究報告：** 查閱美股財報和申報檔案，寫出資料可追溯的研究報告。
+- **Castaly：** 圖片和影片創作夥伴，記得你的素材和風格，把一整套作品一個一個做到定稿；需要登入 Modelflare 帳戶。
 
 影視創作室需要 AnyModelBot 0.1.23 及以上版本、本機 Python 3.10+ 和 FFmpeg（含 ffprobe）。AI 圖片和影片通過 Modelflare 按用量計費；專案與素材儲存在你的裝置上。
 
@@ -277,10 +278,12 @@ npm start          # 本機管理介面：http://127.0.0.1:3600/（首次用終�
 
 - **記憶會延續。** 關於你本人的事記在所有機器人共用的「關於我」裡，說一次都知道，可在設定中查看、修改和撤銷；位址、電話、電子信箱先問你再記。機器人和群也各有自己的記憶，以 Markdown 儲存，互不混用；看起來像密碼、金鑰的內容不會被記住。
 - **長對話也能用下去。** 上下文快滿之前，上下文管家會壓縮，或開一個新段並帶上交接摘要。
-- **帳號全域共用。** 微信、飛書、Telegram、Slack、Discord 的聊天帳號在「設定 › 聊天管道」裡加一次，所有機器人共用，每個管道可以加多個、起別名。在通訊軟體裡發一次 `/bot 名字` 就換一個機器人聊。
+- **帳號全域共用。** 微信、飛書、Telegram、Slack、Discord、WhatsApp 的聊天帳號在「設定 › 聊天管道」裡加一次，所有機器人共用，每個管道可以加多個、起別名。在通訊軟體裡發一次 `/bot 名字` 就換一個機器人聊。
 - **連線應用程式。** 左下角大頭貼選單裡的「應用程式與技能」內建飛書、騰訊文件、釘釘、高德地圖、語雀、Notion、GitHub、Linear、Atlassian、Canva 的連接器，也可以新增自訂 MCP（遠端服務或本機指令）。連一次，預設所有機器人都能用，可以按機器人、按工具收窄。唯讀直接用，寫入先問你，刪除和對外傳送每次都問。
 - **微信和飛書。** 微信掃碼連線，飛書機器人支援串流回覆卡片；微信還能收發圖片和檔案。
 - **Telegram、Slack、Discord。** 在 設定 › 聊天管道 裡填 token 連線，不需要公用網路位址；回覆邊寫邊顯示，能收發圖片和檔案。目前只處理單聊，核准和提問回覆文字。
+- **WhatsApp。** 用手機 WhatsApp 掃碼連結，不需要公用網路位址；在「傳訊息給自己」的對話裡和機器人聊，能收發圖片和檔案，預設只回覆你自己。這不是官方的機器人介面，個別帳號可能受到 WhatsApp 限制。
+- **語音訊息。** 在 WhatsApp、Telegram、Discord、Slack 裡傳語音，機器人收到的是轉好的文字；微信用平台內附的轉寫。
 - **四種執行方式。** 桌面版、命令列、Docker，以及 `127.0.0.1:3600` 的本機網頁控制台。
 
 <p align="center">
@@ -294,7 +297,7 @@ npm start          # 本機管理介面：http://127.0.0.1:3600/（首次用終�
 ## 🔒 本機優先，也好看
 
 - **資料留在你手裡。** 對話、記憶、檔案和 API Key 都存放在你的裝置上。本機控制台只監聽 `127.0.0.1`，並且要帶存取權杖才能開啟（桌面版每次啟動都會產生新的權杖）。
-- **只聽主人的。** 機器人預設只回應主人（掃碼登入的微信；飛書、Telegram、Slack、Discord 連上後第一個給它傳送訊息的人，也就是你）和你允許的人。其他人傳送訊息只會收到一句提示，不會呼叫模型；你在資訊面板裡，或在聊天裡回覆「同意 編號」放行。
+- **只聽主人的。** 機器人預設只回應主人（掃碼登入的微信和 WhatsApp；飛書、Telegram、Slack、Discord 連上後第一個給它傳送訊息的人，也就是你）和你允許的人。其他人傳送訊息只會收到一句提示，不會呼叫模型；你在資訊面板裡，或在聊天裡回覆「同意 編號」放行。
 - **回覆不會丟。** 回覆先存到本機再發；網路斷了會自動重試，應用程式重新啟動後接著發；你在微信裡超過 24 小時沒說話時，回覆先留著，等你下次傳送訊息時一起送到。
 - **遙測保持關閉。** 內建電腦操作驅動的遙測已關閉，內建閘道以關閉自動更新的方式執行。
 - **應用程式內更新。** 從 0.1.29 起，桌面安裝版預設開啟「設定 → 一般 → 自動下載更新」。新版本在背景下載，完成後提示「重新啟動並更新」，由你點選並在任務空閒時安裝；關閉切換開關後可手動下載。0.1.28 及更早版本需要先手動安裝一次 0.1.29 或更高版本。Docker 和原始碼部署仍手動升級。從 0.1.30 起，升級後第一次開啟會說明這次更新了什麼；側欄帳號旁的更新按鈕可直接下載，準備好後點選重新啟動更新，「設定 → 關於」裡隨時可以看更新紀錄。
@@ -318,7 +321,7 @@ npm start          # 本機管理介面：http://127.0.0.1:3600/（首次用終�
 | 執行位置 | 你自己的電腦或伺服器 | xAI 的雲端電腦 | OpenAI 的雲端電腦 | Anthropic 的雲端 |
 | 能用的模型 | GPT、Claude、Gemini、Grok 等（經 Modelflare 或官方 API） | 以 xAI 的 Grok 模型為主 | OpenAI 的模型 | Claude（Opus 5.5） |
 | 費用 | 應用程式免費，模型按 token 計費 | 訂閱 | ChatGPT Pro / Business Premium 訂閱 | Claude Pro / Max 訂閱 |
-| 在哪找它 | 桌面應用程式（Windows、macOS、Linux）、Docker、微信、飛書、Telegram、Slack、Discord | 桌面應用程式、iPhone | ChatGPT、Slack、Teams | iOS、Android、claude.ai |
+| 在哪找它 | 桌面應用程式（Windows、macOS、Linux）、Docker、微信、飛書、Telegram、Slack、Discord、WhatsApp | 桌面應用程式、iPhone | ChatGPT、Slack、Teams | iOS、Android、claude.ai |
 | 現在能用嗎 | 直接下載 | 測試版 | 部分地區開放 | 研究預覽，美國候補名單 |
 
 AnyModelBot 同樣能在背景做事：交代的任務可以在背景跑完，再把結果發到你用的聊天管道；需要你核准或回答時，它會出現在側欄的「需要你」裡。機器人做的每一步都看得見，越出工作區的操作先問你。
@@ -356,7 +359,7 @@ Modelflare 會保留請求記錄；保留什麼、保留多久，見它的[信�
 | 模型閘道 | [magpie](https://github.com/yetone/magpie)（Go，MIT），隨應用程式封裝並由應用程式啟動 |
 | AI 代理執行階段 | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（MIT），作為獨立程序執行 |
 | 電腦操作 | [Cua Driver](https://github.com/trycua/cua)，隨應用程式封裝 |
-| 管道 | 飛書（持續連線 + 串流卡片）、微信（iLink）、Telegram（長輪詢）、Slack（Socket Mode）、Discord（Gateway） |
+| 管道 | 飛書（持續連線 + 串流卡片）、微信（iLink）、Telegram（長輪詢）、Slack（Socket Mode）、Discord（Gateway）、WhatsApp（連結裝置，Baileys） |
 | 連線應用程式 | 內建連接器：飛書、騰訊文件、釘釘、高德地圖、語雀、Notion、GitHub、Linear、Atlassian、Canva；自訂 MCP：Streamable HTTP（相容 SSE）、本機指令 |
 | 測試與 CI | Vitest、GitHub Actions |
 
@@ -373,8 +376,8 @@ Modelflare 會保留請求記錄；保留什麼、保留多久，見它的[信�
 - [ ] **常駐執行、備份和移轉**：電腦關機時規則不會跑。讓普通使用者也能一鍵部署到自己的伺服器，把對話、記憶和帳號搬過去，也能備份和還原。
 - [ ] **自己新增 MCP**：目前只能用內建的工具和帳號。開放後，可以自己連接 GitHub、Linear 等服務。
 - [ ] **機器人之間協作**：讓一個機器人把活交給另一個，例如用不同的模型寫稿和審稿，花費分開算。
-- [ ] **語音訊息轉寫**：Telegram 的語音訊息目前聽不到內容，微信靠平台內附的轉寫。
-- [ ] **獨立的手機應用程式**：目前可以從微信、飛書、Telegram、Slack、Discord 找到你的機器人。
+- [x] **語音訊息轉寫**：WhatsApp、Telegram、Discord、Slack 的語音訊息會轉成文字交給機器人；微信靠平台內附的轉寫。
+- [ ] **獨立的手機應用程式**：目前可以從微信、飛書、Telegram、Slack、Discord、WhatsApp 找到你的機器人。
 
 有別的想法？歡迎提 [issue](https://github.com/modelflare-ai/AnyModelBot/issues) 或發起[討論](https://github.com/modelflare-ai/AnyModelBot/discussions)。我們決定要做的事項，會用 [`roadmap`](https://github.com/modelflare-ai/AnyModelBot/labels/roadmap) 標籤跟蹤。
 

@@ -24,7 +24,7 @@ export default {
     "pc": "Funciona en tu computadora",
     "phone": "Chatea desde tu teléfono"
   },
-  "link": "Slack, Telegram y más",
+  "link": "WhatsApp, Telegram y más",
   "perks": [
     {
       "title": "El trabajo está en la personalidad",

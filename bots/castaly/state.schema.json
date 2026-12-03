@@ -1,0 +1,611 @@
+{
+  "type": "object",
+  "properties": {
+    "sample": {
+      "type": "boolean"
+    },
+    "selectedProjectId": {
+      "type": "string",
+      "maxLength": 48
+    },
+    "castaly": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "signed_out",
+            "unavailable",
+            "unknown"
+          ]
+        },
+        "balanceUsd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "checkedAt": {
+          "type": "string",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "workbench": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "about": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "start": {
+          "type": "string",
+          "enum": [
+            "home",
+            "project"
+          ]
+        },
+        "home": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "recipes",
+              "projects",
+              "assets",
+              "rules"
+            ]
+          }
+        },
+        "defaults": {
+          "type": "object",
+          "properties": {
+            "imageRatio": {
+              "type": "string",
+              "enum": [
+                "",
+                "1:1",
+                "3:4",
+                "4:3",
+                "9:16",
+                "16:9"
+              ]
+            },
+            "videoRatio": {
+              "type": "string",
+              "enum": [
+                "",
+                "1:1",
+                "3:4",
+                "4:3",
+                "9:16",
+                "16:9"
+              ]
+            },
+            "takes": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "imageModel": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "videoModel": {
+              "type": "string",
+              "maxLength": 80
+            }
+          }
+        },
+        "recipes": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "image",
+                  "video",
+                  "mixed"
+                ]
+              },
+              "count": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 24
+              },
+              "ratio": {
+                "type": "string",
+                "enum": [
+                  "",
+                  "1:1",
+                  "3:4",
+                  "4:3",
+                  "9:16",
+                  "16:9"
+                ]
+              },
+              "spec": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "style": {
+                "type": "string",
+                "maxLength": 800
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 240
+              },
+              "model": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "assetIds": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "string",
+                  "maxLength": 48
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind"
+            ]
+          }
+        },
+        "actions": {
+          "type": "array",
+          "maxItems": 24,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "image",
+                  "video",
+                  "any"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "prompt"
+            ]
+          }
+        }
+      }
+    },
+    "projects": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "mixed"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "rev": {
+            "type": "number",
+            "minimum": 0
+          },
+          "works": {
+            "type": "number",
+            "minimum": 0
+          },
+          "finals": {
+            "type": "number",
+            "minimum": 0
+          },
+          "updatedAt": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "review": {
+            "type": "number",
+            "minimum": 0
+          },
+          "cover": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "path",
+          "rev"
+        ]
+      }
+    },
+    "assets": {
+      "type": "array",
+      "maxItems": 300,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "character",
+              "product",
+              "style",
+              "scene",
+              "logo",
+              "other"
+            ]
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "upload",
+              "castaly",
+              "generated"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "file"
+        ]
+      }
+    },
+    "preferences": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "at": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ]
+      }
+    },
+    "sampleProject": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "image",
+            "video",
+            "mixed"
+          ]
+        },
+        "goal": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "style": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "styleAssets": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "maxLength": 48
+          }
+        },
+        "spentUsd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "works": {
+          "type": "array",
+          "maxItems": 80,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "image",
+                  "video"
+                ]
+              },
+              "spec": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "brief": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "planned",
+                  "review",
+                  "final"
+                ]
+              },
+              "chosen": {
+                "type": "string",
+                "maxLength": 48
+              },
+              "takes": {
+                "type": "array",
+                "maxItems": 24,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 48
+                    },
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "poster": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "model": {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "maxLength": 4000
+                    },
+                    "params": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "refs": {
+                      "type": "array",
+                      "maxItems": 12,
+                      "items": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "taskId": {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "via": {
+                      "type": "string",
+                      "enum": [
+                        "castaly",
+                        "media",
+                        "import"
+                      ]
+                    },
+                    "costUsd": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "at": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "note": {
+                      "type": "string",
+                      "maxLength": 300
+                    },
+                    "outputId": {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "tool": {
+                      "type": "string",
+                      "enum": [
+                        "upscale",
+                        "frame-interpolation"
+                      ]
+                    },
+                    "share": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "maxLength": 80
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "draft",
+                            "pending_review",
+                            "published",
+                            "unpublished",
+                            "rejected"
+                          ]
+                        },
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "output_only",
+                            "full_request"
+                          ]
+                        },
+                        "at": {
+                          "type": "string",
+                          "maxLength": 40
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "status"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "file"
+                  ]
+                }
+              },
+              "prompt": {
+                "type": "string",
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "kind",
+              "status",
+              "takes"
+            ]
+          }
+        },
+        "log": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              }
+            },
+            "required": [
+              "text"
+            ]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "works"
+      ]
+    }
+  },
+  "required": [
+    "projects",
+    "assets",
+    "preferences"
+  ]
+}

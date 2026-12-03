@@ -1,6 +1,19 @@
 import type { Channel } from "./channels";
 export default [
   {
+    id: "whatsapp", icon: "phone", title: "WhatsApp", body: "掃碼連結後，在 WhatsApp 的「傳訊息給自己」對話裡聊，也能傳語音。", format: "聊天管道（連結裝置）",
+    guide: {
+      title: "連接 WhatsApp",
+      steps: [
+        "開啟「設定 → 聊天管道 → WhatsApp → 新增帳號」，畫面上會出現 QR Code。",
+        "在手機 WhatsApp 的「設定」裡打開「已連結的裝置」，點「連結裝置」，掃描 QR Code。",
+        "在 WhatsApp 裡打開和自己的對話（傳訊息給自己），發一句話或一段語音。",
+      ],
+      limit: "只在你「傳訊息給自己」的對話裡回覆，別人發給你的訊息它不看也不回。它的回覆算你自己發的，手機不會響。應用程式沒開時你發的訊息，24 小時內都能補上。這是把這台電腦連結成你 WhatsApp 的一台裝置，不是官方的機器人介面。WhatsApp 不鼓勵自動回覆，個別帳號可能受到限制；介意的話換一個不常用的號碼。",
+      qr: "示意 QR Code，無法掃描",
+    },
+  },
+  {
     id: "slack", icon: "hash", title: "Slack", body: "在電腦或手機上用 Slack 私訊機器人，也可以傳送圖片和檔案。", format: "聊天管道（Socket Mode）",
     guide: {
       title: "連接 Slack",

@@ -55,13 +55,13 @@
 
 # 🤖 AnyModelBot
 
-AnyModelBot은 Windows, macOS, Linux의 내 컴퓨터에서 실행하는 AI 봇 팀입니다. 봇마다 역할, 기본 모델, 작업 공간, 기억을 따로 갖습니다. 앱에서 대화하거나 WeChat, Feishu, Telegram, Slack, Discord에 연결할 수 있습니다. 파일을 읽고 쓰고 명령을 실행하며, 권한을 주면 데스크톱도 조작합니다. 작업 공간 밖에 쓸 때는 먼저 물어봅니다.
+AnyModelBot은 Windows, macOS, Linux의 내 컴퓨터에서 실행하는 AI 봇 팀입니다. 봇마다 역할, 기본 모델, 작업 공간, 기억을 따로 갖습니다. 앱에서 대화하거나 WeChat, Feishu, Telegram, Slack, Discord, WhatsApp에 연결할 수 있습니다. 파일을 읽고 쓰고 명령을 실행하며, 권한을 주면 데스크톱도 조작합니다. 작업 공간 밖에 쓸 때는 먼저 물어봅니다.
 
 대화, 기억, 파일, API 키는 내 기기에 남습니다. 모델은 [Modelflare](https://modelflare.dev/?utm_source=anymodelbot&utm_campaign=amb_readme)(로그인 후 사용한 만큼 결제)를 통해 쓰거나, 내 공식 API 키로 제공업체에 직접 연결해 쓸 수 있습니다. AnyModelBot 자체에는 구독료가 없습니다.
 
 설치하면 바로 쓸 수 있습니다. 백그라운드 작업, 예약 규칙, 내 확인을 기다리는 항목이 기본으로 들어 있습니다.
 
-**0.1.51:** 웹 채팅에서 PDF, Word, Excel, PowerPoint를 읽고, 봇이 Excel 표와 Word 문서를 만들 수 있습니다. 기본 모델에 오류가 나면 예비 모델로 바뀌고, 답변은 쓰는 대로 표시됩니다. [변경 내역](./CHANGELOG_ko.md#0151---2026-12-02)
+**0.1.52:** WhatsApp을 연결할 수 있고, 채팅 앱의 음성 메시지는 텍스트로 바꿔 봇에 전달합니다. 이미지·영상 제작 Bot ‘Castaly’를 추가했고, Claude Code나 Codex 세션을 이어서 할 수 있으며, 긴 대화도 더 잘 기억합니다. [변경 내역](./CHANGELOG_ko.md#0152---2026-12-03)
 
 📥 [다운로드](#-다운로드-및-실행) · 🌠 [스크린샷](#-스크린샷) · 🌟 [기능](#-주요-기능) · 🆚 [비교](#-anymodelbot과-grok-bot-openai-dots-claude-duet-비교) · 🔐 [개인정보](#-작동-방식과-개인정보)
 
@@ -223,6 +223,7 @@ npm start          # http://127.0.0.1:3600/에서 로컬 콘솔 실행(처음에
 - **PPT 마스터:** 문서나 주제를 편집 가능한 슬라이드로 만들고, 기존 발표 자료도 수정합니다.
 - **영상 스튜디오:** 숏폼과 시리즈 드라마를 대본, 스토리보드부터 음성, 편집, 완성까지 만듭니다.
 - **미국 주식 리서치:** 미국 상장사의 재무제표와 SEC 공시를 조사해 수치를 추적할 수 있는 보고서를 작성합니다.
+- **Castaly:** 이미지·영상 제작 파트너. 소재와 취향을 기억하고 한 세트를 끝까지 완성합니다. Modelflare 로그인이 필요합니다.
 
 영상 스튜디오는 AnyModelBot 0.1.23 이상과 기기에 설치된 Python 3.10+, FFmpeg(ffprobe 포함)가 필요합니다. AI 이미지와 영상은 Modelflare에서 사용량에 따라 과금되며, 프로젝트와 미디어는 내 기기에 저장됩니다.
 
@@ -275,10 +276,12 @@ npm start          # http://127.0.0.1:3600/에서 로컬 콘솔 실행(처음에
 
 - **대화가 바뀌어도 이어지는 기억.** 나에 관한 정보는 모든 봇이 함께 쓰는 "내 정보"에 들어가 한 번만 말하면 모든 봇이 알고, 설정에서 보고 고치고 취소할 수 있습니다. 주소·전화번호·이메일은 저장하기 전에 묻습니다. 봇과 그룹도 각자의 기억을 Markdown으로 가지며 서로 섞이지 않습니다. 비밀번호나 키로 보이는 내용은 기억하지 않습니다.
 - **긴 대화도 계속 편하게.** 컨텍스트 관리자가 한도에 도달하기 전에 압축하거나 인계 요약과 함께 새 구간을 시작합니다.
-- **모든 봇이 계정 공유.** 설정 › 채팅 채널에서 WeChat, Feishu, Telegram, Slack, Discord 채팅 계정을 한 번 추가하면 모든 봇이 공유합니다. 채널마다 여러 계정과 별칭을 사용할 수 있습니다. 채팅 앱에서 `/bot name`을 한 번 보내 다른 봇으로 전환하세요.
+- **모든 봇이 계정 공유.** 설정 › 채팅 채널에서 WeChat, Feishu, Telegram, Slack, Discord, WhatsApp 채팅 계정을 한 번 추가하면 모든 봇이 공유합니다. 채널마다 여러 계정과 별칭을 사용할 수 있습니다. 채팅 앱에서 `/bot name`을 한 번 보내 다른 봇으로 전환하세요.
 - **앱 연결.** 아바타 메뉴의 ‘앱과 스킬’에는 Feishu, Tencent Docs, DingTalk, Amap, Yuque, Notion, GitHub, Linear, Atlassian, Canva 커넥터가 들어 있고, 커스텀 MCP(원격 서비스 또는 로컬 명령)도 추가할 수 있습니다. 한 번 연결하면 기본적으로 모든 봇이 사용할 수 있으며 봇별·도구별로 좁힐 수 있습니다. 읽기는 바로 실행하고, 쓰기는 먼저 묻고, 삭제와 외부 전송은 매번 묻습니다.
 - **WeChat과 Feishu.** QR 코드로 WeChat을 연결하거나 실시간 응답 카드를 지원하는 Feishu 봇을 연결하세요. WeChat에서도 이미지와 파일을 주고받을 수 있습니다.
 - **Telegram, Slack, Discord.** 설정 › 채팅 채널에 토큰을 붙여 넣으세요. 공개 주소가 필요하지 않습니다. 답변은 작성되는 대로 표시되고 이미지와 파일을 양방향으로 지원합니다. 현재는 개인 메시지만 지원하며 승인과 질문에는 텍스트로 답합니다.
+- **WhatsApp.** 휴대폰 WhatsApp으로 QR 코드를 스캔해 연결합니다. 공개 주소가 필요하지 않습니다. 나와의 채팅(나에게 메시지 보내기)에서 봇과 대화하고 이미지와 파일도 주고받습니다. 기본적으로 나에게만 답합니다. 공식 봇 API가 아니며 일부 계정은 WhatsApp에서 제한될 수 있습니다.
+- **음성 메시지.** WhatsApp, Telegram, Discord, Slack에서 음성 메시지를 보내면 봇은 받아 적은 텍스트를 받습니다. WeChat은 플랫폼 자체 받아쓰기를 사용합니다.
 - **네 가지 실행 방법.** 데스크톱 앱, 명령줄, Docker, `127.0.0.1:3600`의 로컬 웹 콘솔을 사용하세요.
 
 <p align="center">
@@ -292,7 +295,7 @@ npm start          # http://127.0.0.1:3600/에서 로컬 콘솔 실행(처음에
 ## 🔒 로컬 우선, 편안한 화면
 
 - **데이터는 내 곁에.** 대화, 기억, 파일, API 키는 기기에 저장됩니다. 로컬 콘솔은 `127.0.0.1`에서만 수신 대기하며 접근 토큰이 있어야 열립니다(데스크톱 앱은 실행마다 새 토큰을 생성합니다).
-- **허용한 사람에게만 응답.** 기본적으로 소유자와 허용 목록의 사용자에게만 답합니다. WeChat 소유자는 QR 코드를 스캔한 계정이고 Feishu, Telegram, Slack, Discord에서는 연결 후 처음 메시지를 보내는 본인입니다. 다른 사람에게는 짧은 안내만 보내고 모델을 호출하지 않습니다. 정보 패널이나 대화의 `yes <code>` 응답으로 허용할 수 있습니다.
+- **허용한 사람에게만 응답.** 기본적으로 소유자와 허용 목록의 사용자에게만 답합니다. WeChat과 WhatsApp 소유자는 QR 코드를 스캔한 계정이고 Feishu, Telegram, Slack, Discord에서는 연결 후 처음 메시지를 보내는 본인입니다. 다른 사람에게는 짧은 안내만 보내고 모델을 호출하지 않습니다. 정보 패널이나 대화의 `yes <code>` 응답으로 허용할 수 있습니다.
 - **답변을 잃지 않도록.** 전송 전에 로컬에 저장합니다. 네트워크 오류는 재시도하고 다시 시작해도 전송을 재개합니다. WeChat의 24시간 제한이 지나면 다음 메시지를 받을 때까지 기다렸다가 전달합니다.
 - **텔레메트리 비활성화.** 내장 컴퓨터 사용 드라이버의 텔레메트리를 끄고 내장 게이트웨이의 자동 업데이트를 비활성화했습니다.
 - **앱 내 업데이트.** 0.1.29부터 데스크톱 설치 버전은 설정 → 일반 → 업데이트 자동 다운로드가 기본으로 켜져 있습니다. 새 버전을 백그라운드에서 내려받고 완료되면 ‘재시작하여 업데이트’를 표시합니다. 사용자가 클릭하고 실행 중인 작업이 없을 때 설치하며, 설정을 끄면 직접 내려받을 수 있습니다. 0.1.28 이전 사용자는 먼저 0.1.29 이상을 한 번 직접 설치해야 합니다. Docker와 소스 배포는 계속 수동으로 업데이트합니다. 0.1.30부터는 업데이트 후 처음 열 때 바뀐 내용을 보여 주며, 사이드바 계정 옆 업데이트 버튼으로 다운로드하고 준비가 되면 재시작하여 설치할 수 있으며, 설정 → 앱 정보에서 언제든 업데이트 기록을 볼 수 있습니다.
@@ -316,7 +319,7 @@ npm start          # http://127.0.0.1:3600/에서 로컬 콘솔 실행(처음에
 | 실행 위치 | 내 컴퓨터 또는 서버 | xAI 클라우드 컴퓨터 | OpenAI 클라우드 컴퓨터 | Anthropic 클라우드 |
 | 모델 | GPT, Claude, Gemini, Grok 등(Modelflare 또는 공식 API 경유) | 주로 xAI Grok 모델 | OpenAI 모델 | Claude(Opus 5.5) |
 | 비용 | 앱 무료, 모델은 토큰 단위 과금 | 구독 | ChatGPT Pro / Business Premium 구독 | Claude Pro / Max 구독 |
-| 이용 경로 | 데스크톱 앱(Windows, macOS, Linux), Docker, WeChat, Feishu, Telegram, Slack, Discord | 데스크톱 앱, iPhone | ChatGPT, Slack, Teams | iOS, Android, claude.ai |
+| 이용 경로 | 데스크톱 앱(Windows, macOS, Linux), Docker, WeChat, Feishu, Telegram, Slack, Discord, WhatsApp | 데스크톱 앱, iPhone | ChatGPT, Slack, Teams | iOS, Android, claude.ai |
 | 제공 상태 | 지금 다운로드 가능 | 베타 | 일부 시장 | 연구 미리 보기, 미국 대기 명단 |
 
 AnyModelBot도 백그라운드에서 일합니다. 맡긴 작업을 마친 뒤 채팅 앱으로 결과를 보내고 승인이나 답변이 필요한 항목은 사이드바의 ‘내 확인 필요’에 표시합니다. 모든 작업 단계를 볼 수 있으며 작업 공간 밖의 작업은 먼저 확인합니다.
@@ -354,7 +357,7 @@ Modelflare는 요청 로그를 보관합니다. 보관 항목과 기간은 [신�
 | 모델 게이트웨이 | [magpie](https://github.com/yetone/magpie)(Go, MIT), 앱에 포함되어 자동 시작 |
 | 에이전트 런타임 | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)(MIT), 별도 프로세스로 실행 |
 | 컴퓨터 사용 | 내장 [Cua Driver](https://github.com/trycua/cua) |
-| 채널 | Feishu(지속 연결 + 실시간 카드), WeChat(iLink), Telegram(롱 폴링), Slack(Socket Mode), Discord(Gateway) |
+| 채널 | Feishu(지속 연결 + 실시간 카드), WeChat(iLink), Telegram(롱 폴링), Slack(Socket Mode), Discord(Gateway), WhatsApp(기기 연결, Baileys) |
 | 앱 연결 | 기본 제공 커넥터: Feishu, Tencent Docs, DingTalk, Amap, Yuque, Notion, GitHub, Linear, Atlassian, Canva. 커스텀 MCP: Streamable HTTP(SSE 호환), 로컬 명령 |
 | 테스트 및 CI | Vitest, GitHub Actions |
 
@@ -371,8 +374,8 @@ Modelflare는 요청 로그를 보관합니다. 보관 항목과 기간은 [신�
 - [ ] **상시 호스팅, 백업, 이전**: 컴퓨터가 꺼져 있으면 규칙이 실행되지 않음. 누구나 자신의 서버에 한 번에 배포하고 대화·기억·계정을 이전하며 백업·복원할 수 있도록 개선.
 - [ ] **사용자 지정 MCP 서버**: 현재는 내장 도구와 계정만 사용 가능. GitHub, Linear 등의 서비스를 직접 연결할 수 있도록 확장.
 - [ ] **봇 간 협업**: 서로 다른 모델로 초안 작성과 검토를 나누는 등 봇끼리 작업을 넘기고 비용은 별도 추적.
-- [ ] **음성 메시지 전사**: 현재 Telegram 음성 메시지를 들을 수 없으며 WeChat은 플랫폼 자체 전사에 의존.
-- [ ] **독립 모바일 앱**: 현재는 WeChat, Feishu, Telegram, Slack, Discord로 봇에 접근.
+- [x] **음성 메시지 전사**: WhatsApp, Telegram, Discord, Slack의 음성 메시지는 텍스트로 바꿔 봇에 전달합니다. WeChat은 플랫폼 자체 전사에 의존.
+- [ ] **독립 모바일 앱**: 현재는 WeChat, Feishu, Telegram, Slack, Discord, WhatsApp으로 봇에 접근.
 
 다른 아이디어가 있나요? [이슈](https://github.com/modelflare-ai/AnyModelBot/issues)나 [토론](https://github.com/modelflare-ai/AnyModelBot/discussions)을 열어 주세요. 진행하기로 한 항목은 [`roadmap`](https://github.com/modelflare-ai/AnyModelBot/labels/roadmap) 레이블로 추적합니다.
 

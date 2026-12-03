@@ -1,0 +1,127 @@
+{
+  "id": "castaly",
+  "version": "1.0.0",
+  "minAppVersion": "0.1.52",
+  "name": {
+    "zh-CN": "Castaly",
+    "zh-TW": "Castaly",
+    "en": "Castaly",
+    "ja": "Castaly",
+    "ko": "Castaly",
+    "ru": "Castaly",
+    "es": "Castaly",
+    "pt": "Castaly",
+    "tr": "Castaly"
+  },
+  "summary": {
+    "zh-CN": "图片和视频创作伙伴：记得你的素材和风格，把一整套作品一个一个做到定稿。",
+    "zh-TW": "圖片和影片創作夥伴：記得你的素材和風格，把一整套作品一個一個做到定稿。",
+    "en": "Your image and video partner: remembers your assets and look, finishes the set.",
+    "ja": "画像と動画の制作パートナー。素材と好みを覚え、一式を最後まで仕上げます。",
+    "ko": "이미지·영상 제작 파트너. 소재와 취향을 기억하고 한 세트를 끝까지 완성합니다.",
+    "ru": "Партнёр по изображениям и видео: помнит ваш стиль и доводит серию до конца.",
+    "es": "Tu compañero de imagen y video: recuerda tu estilo y termina el conjunto.",
+    "pt": "Seu parceiro de imagem e vídeo: lembra seu estilo e conclui o conjunto.",
+    "tr": "Görsel ve video ortağın: tarzını hatırlar, seti sonuna kadar bitirir."
+  },
+  "about": {
+    "zh-CN": [
+      "一个你自己的工作台：常做的东西存成配方，常提的修改做成按钮，首页怎么排、默认规格是什么，都由你说了算",
+      "把一套海报、一组产品图、一条短片拆成清单逐个做到定稿，并且一直记得你的人物、产品、风格图和长期要求",
+      "用你的 Castaly 账户生成，作品同步出现在 castaly.ai，那边做过的也能取回来接着做；还能提升视频清晰度、补帧，以及在你确认后投稿到 Castaly 社区"
+    ],
+    "zh-TW": [
+      "一個你自己的工作台：常做的東西存成配方，常提的修改做成按鈕，首頁怎麼排、預設規格是什麼，都由你決定",
+      "把一套海報、一組產品圖、一支短片拆成清單逐個做到定稿，並且一直記得你的人物、產品、風格圖和長期要求",
+      "用你的 Castaly 帳戶生成，作品同步出現在 castaly.ai，那邊做過的也能取回來接著做；還能提升影片清晰度、補幀，以及在你確認後投稿到 Castaly 社群"
+    ],
+    "en": [
+      "A workbench of your own: save what you make often as recipes, turn frequent changes into buttons, and arrange the home page and defaults your way",
+      "Breaks a poster series, a product set or a short film into works and finishes each one, always remembering your characters, products, looks and standing rules",
+      "Generates on your Castaly account: results appear on castaly.ai, and what you made there can be brought in. It can also upscale and smooth videos, and publish to the Castaly community once you confirm"
+    ],
+    "ja": [
+      "自分用のワークベンチ：よく作るものはレシピに、よく頼む修正はボタンに。ホームの並びも既定の仕様も自分で決められます",
+      "ポスターのシリーズ、商品画像のセット、短編動画を作品リストに分けて 1 点ずつ確定まで仕上げ、人物、商品、スタイル画像、いつものルールを覚えています",
+      "あなたの Castaly アカウントで生成。作品は castaly.ai にも表示され、そちらで作ったものも取り込めます。動画の高画質化やフレーム補間、確認後の Castaly コミュニティへの投稿もできます"
+    ],
+    "ko": [
+      "나만의 작업대: 자주 만드는 것은 레시피로, 자주 요청하는 수정은 버튼으로 저장하고, 홈 구성과 기본 규격도 직접 정합니다",
+      "포스터 시리즈, 제품 이미지 세트, 짧은 영상을 작품 목록으로 나눠 하나씩 확정까지 완성하고, 인물, 제품, 스타일 이미지와 항상 지킬 규칙을 기억합니다",
+      "내 Castaly 계정으로 생성합니다. 작품은 castaly.ai에도 나타나고, 거기서 만든 것도 가져올 수 있습니다. 영상 고화질화와 프레임 보간, 확인 후 Castaly 커뮤니티 게시도 할 수 있습니다"
+    ],
+    "ru": [
+      "Ваш собственный рабочий стол: частые задачи сохраняются как рецепты, частые правки становятся кнопками, а главную и формат по умолчанию вы настраиваете сами",
+      "Разбивает серию постеров, набор продуктовых кадров или короткий ролик на работы и доводит каждую до утверждения, помня ваших персонажей, продукты, стили и постоянные правила",
+      "Генерирует через ваш аккаунт Castaly: результаты видны на castaly.ai, а сделанное там можно перенести сюда. Также повышает разрешение и плавность видео и после вашего подтверждения публикует в сообществе Castaly"
+    ],
+    "es": [
+      "Una mesa de trabajo propia: guarda lo que haces a menudo como recetas, convierte los cambios frecuentes en botones y ordena el inicio y el formato por defecto a tu manera",
+      "Divide una serie de carteles, un set de producto o un corto en obras y termina cada una, recordando siempre tus personajes, productos, estilos y reglas permanentes",
+      "Genera con tu cuenta de Castaly: los resultados aparecen en castaly.ai y puedes traer lo que hiciste allí. También aumenta la resolución y la fluidez de los videos y publica en la comunidad de Castaly cuando lo confirmas"
+    ],
+    "pt": [
+      "Uma bancada só sua: salve o que você faz com frequência como receitas, transforme mudanças frequentes em botões e organize o início e o formato padrão do seu jeito",
+      "Divide uma série de cartazes, um conjunto de produto ou um curta em peças e finaliza cada uma, sempre lembrando seus personagens, produtos, estilos e regras permanentes",
+      "Gera com sua conta do Castaly: os resultados aparecem em castaly.ai e você pode trazer o que fez lá. Também aumenta a resolução e a fluidez dos vídeos e publica na comunidade do Castaly depois que você confirma"
+    ],
+    "tr": [
+      "Kendi çalışma masan: sık yaptıklarını tarif olarak kaydet, sık istediğin değişiklikleri düğmeye dönüştür, ana sayfayı ve varsayılan biçimi kendin düzenle",
+      "Bir afiş serisini, ürün görseli setini ya da kısa filmi işlere böler ve her birini onaya getirir; karakterlerini, ürünlerini, görünümlerini ve kalıcı kurallarını hep hatırlar",
+      "Castaly hesabınla üretir: sonuçlar castaly.ai'de görünür, orada yaptıkların da buraya alınabilir. Videoların çözünürlüğünü ve akıcılığını artırabilir, sen onayladıktan sonra Castaly topluluğunda yayımlayabilir"
+    ]
+  },
+  "avatar": "design",
+  "permissions": [
+    "workspace-write",
+    "castaly"
+  ],
+  "starters": {
+    "zh-CN": [
+      "帮我搭工作台：我主要做电商主图和产品短视频",
+      "规划一套秋季新品海报",
+      "记住：画面里不要出现文字"
+    ],
+    "zh-TW": [
+      "幫我搭工作台：我主要做電商主圖和產品短影片",
+      "規劃一套秋季新品海報",
+      "記住：畫面裡不要出現文字"
+    ],
+    "en": [
+      "Set up my workbench: I mostly make store images and short product videos",
+      "Plan a set of autumn launch posters",
+      "Remember: no text in my pictures"
+    ],
+    "ja": [
+      "ワークベンチを作って：主に EC の商品画像と商品のショート動画を作ります",
+      "秋の新商品ポスター一式を計画して",
+      "覚えて：画像に文字を入れない"
+    ],
+    "ko": [
+      "내 작업대를 만들어 줘: 주로 쇼핑몰 상품 이미지와 짧은 제품 영상을 만들어",
+      "가을 신제품 포스터 세트를 기획해 줘",
+      "기억해 줘: 이미지에 글자 넣지 않기"
+    ],
+    "ru": [
+      "Собери мне рабочий стол: я в основном делаю карточки товаров и короткие видео о продуктах",
+      "Спланируй серию осенних постеров",
+      "Запомни: никакого текста на картинках"
+    ],
+    "es": [
+      "Monta mi mesa de trabajo: sobre todo hago imágenes de tienda y videos cortos de producto",
+      "Planifica una serie de carteles de otoño",
+      "Recuerda: sin texto en mis imágenes"
+    ],
+    "pt": [
+      "Monte a minha bancada: faço principalmente imagens de loja e vídeos curtos de produto",
+      "Planeje uma série de cartazes de outono",
+      "Lembre: sem texto nas minhas imagens"
+    ],
+    "tr": [
+      "Çalışma masamı kur: çoğunlukla mağaza görselleri ve kısa ürün videoları yapıyorum",
+      "Bir sonbahar afiş serisi planla",
+      "Hatırla: görsellerimde yazı olmasın"
+    ]
+  },
+  "skills": []
+}

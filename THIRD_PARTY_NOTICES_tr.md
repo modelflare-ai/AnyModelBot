@@ -116,6 +116,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - yaml 2.9.1 — ISC
 - electron-updater 6.8.12 — MIT
 - @modelcontextprotocol/client 2.2.0 — MIT
+- baileys 7.0.1 — MIT (WhatsApp kanalı için protokol uygulaması, Copyright (c) Rajeh Taher/WhiskeySockets; whatsapp-rust-bridge içerir, MIT)
 
 Geçişli bağımlılıkların lisansları her paketle birlikte node_modules içinde tutulur. Masaüstü uygulama ayrıca Electron (MIT) ve Chromium gibi bileşenler içerir; lisansları kurulum dizinindeki LICENSE ve LICENSES.chromium.html içindedir.
 

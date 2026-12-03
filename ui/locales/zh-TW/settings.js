@@ -68,6 +68,7 @@ export default {
       weixin: "用手機微信掃碼",
       feishu: "用手機飛書掃碼，應用程式自動建立",
       telegram: "在 @BotFather 建立機器人，填 Token",
+      whatsapp: "用手機 WhatsApp 掃碼",
       slack: "建立 Slack 應用程式，填兩個 Token",
       discord: "建立 Discord 應用程式，填 Bot Token"
     },
@@ -101,6 +102,10 @@ export default {
         "在 Telegram 裡找 {bot}，發 {cmd} 建立機器人",
         "把它給你的 Token 填到下面"
       ],
+      whatsapp: [
+        "在手機 WhatsApp 的「設定」裡打開「已連結的裝置」，點「連結裝置」",
+        "掃下面的QR Code"
+      ],
       slack: [
         "在 {link} 建立應用程式，開啟 Socket Mode，產生帶 {conn} 的 App-Level Token",
         "給 Bot Token 加 {s1}、{s2}、{s3}、{s4}，事件訂閱 {event}",
@@ -124,6 +129,12 @@ export default {
         "用手機飛書掃碼，授權讀取你的對話和訊息"
       ]
     },
+    whatsappRisk: "這是把這台電腦連結成你 WhatsApp 的一台裝置，不是官方的機器人介面。WhatsApp 不鼓勵自動回覆，個別帳號可能受到限制；介意的話換一個不常用的號碼。",
+    tryItWhatsapp: "在 WhatsApp 裡打開和自己的對話（傳訊息給自己），發一句話或一段語音試試",
+    viaScanWhatsapp: "WhatsApp 掃碼",
+    waQrAlt: "WhatsApp 連結QR Code",
+    whatsappOthers: "其他人可以申請使用",
+    whatsappOthersHint: "替機器人另外準備了一個號碼時再打開：別人發訊息給這個號碼會變成使用請求，你同意後才能和它聊。連結的是你平常用的號碼就別開，否則發訊息給你的人都會收到一句自動回覆。",
     tryIt: "在{channel}裡給它發一句話試試",
     switchBot: "想換一個機器人聊，發 /bot 名字",
     ownerWaiting: "等你發第一則訊息。第一個傳送訊息的人會成為主人，其他人要經主人允許才能用。",
@@ -135,6 +146,7 @@ export default {
     limit: {
       weixin: "微信的規定：你每發一則訊息，它 24 小時內最多回 10 條。",
       telegram: "目前只處理單聊。應用程式沒開時發來的訊息，24 小時內都能補上。",
+      whatsapp: "只在你「傳訊息給自己」的對話裡回覆，別人發給你的訊息它不看也不回。它的回覆算你自己發的，手機不會響。應用程式沒開時你發的訊息，24 小時內都能補上。",
       slack: "目前只處理單聊。應用程式沒開時發來的訊息收不到。",
       discord: "目前只處理單聊。應用程式沒開時發來的訊息收不到。"
     },
@@ -314,8 +326,8 @@ export default {
     },
     lowBalancePush: {
       name: "提醒也發到通訊軟體",
-      sub: "由機器人發給你：微信發給掃碼登入的人（需要他最近發過訊息），飛書發到最近的單聊，Telegram、Slack、Discord 發給主人",
-      keys: "推播 提醒 微信 飛書 telegram slack discord",
+      sub: "由機器人發給你：微信發給掃碼登入的人（需要他最近發過訊息），飛書發到最近的單聊，Telegram、WhatsApp、Slack、Discord 發給主人",
+      keys: "推播 提醒 微信 飛書 telegram whatsapp slack discord",
     },
     usage: {
       name: "用量",

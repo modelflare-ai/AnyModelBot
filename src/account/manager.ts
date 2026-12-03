@@ -501,6 +501,21 @@ export class AccountManager {
     return { ok: true, json: r.json };
   }
 
+  // ---------- Castaly 创作（src/tools/castaly/）----------
+
+  /**
+   * 调用 /api/connected-app/castaly/*，返回原始 Response。只有登录账户才能用（自己填的 Key 不行）：没登录时抛
+   * ApiError(409)；授权被撤销时和其他接口一样回到登录页，并抛 ApiError(401)（调用方只看 status，不用认识这里的错误类型）。
+   */
+  async castaly(method: string, path: string, init: { body?: () => BodyInit; headers?: Record<string, string>; timeoutMs: number }): Promise<Response> {
+    try {
+      return await this.call((s) => s.send(method, `/castaly${path}`, init));
+    } catch (e) {
+      if (e instanceof AccountRevokedError) throw new ApiError(e.message, 401);
+      throw e;
+    }
+  }
+
   // ---------- 需求与反馈（src/feedback/）：schema 2 工单 ----------
 
   /** 工单服务支持的反馈协议、限制和当前账户的联系身份（账号邮箱只来自当前登录身份） */

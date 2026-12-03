@@ -31,7 +31,7 @@ export default {
     },
     {
       "title": "Find it in your chat apps",
-      "caption": "Connect it once, then chat with the same bot — and the same memory — from Slack, Telegram or Discord."
+      "caption": "Connect it once, then chat with the same bot — and the same memory — from WhatsApp, Slack, Telegram or Discord."
     }
   ],
   "ui": {

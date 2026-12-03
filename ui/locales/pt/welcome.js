@@ -9,6 +9,7 @@ export default {
   },
   "discover": "Veja os Bots oficiais prontos →",
   "orDiscover": "Ou veja os Bots oficiais →",
+  "fromSession": "Este computador tem sessões do {source}. Continue uma aqui →",
   "normalBody": "Basta dizer o que precisa. Você pode conectá-lo ao Slack, Telegram ou Discord pelo painel de informações.",
   "collapse": "Minimizar na barra lateral",
   "hiddenToast": "Lista ocultada. Você pode reativá-la em Configurações › Geral.",

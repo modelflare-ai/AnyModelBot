@@ -29,6 +29,9 @@ export async function runCli(): Promise<App> {
   };
   process.on("SIGINT", () => void shutdown("SIGINT"));
   process.on("SIGTERM", () => void shutdown("SIGTERM"));
+  // 没人接的 Promise 拒绝，Node 默认会让整个进程退出。渠道用的第三方协议库（WhatsApp 的 Baileys）断线时就会留下这种拒绝：
+  // 一个渠道断线不该让所有机器人停掉。和桌面版（electron/main.ts）一样记日志、不退出
+  process.on("unhandledRejection", (e) => log.warn(`unhandled rejection: ${(e as Error)?.stack || String(e)}`));
   return app;
 }
 

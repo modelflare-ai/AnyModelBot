@@ -31,7 +31,7 @@ export default {
     },
     {
       "q": "¿Puedo usarlo en el teléfono?",
-      "a": "Todavía no hay una app independiente; chatea con él en Slack, Telegram o Discord."
+      "a": "Todavía no hay una app independiente; chatea con él en WhatsApp, Slack, Telegram o Discord."
     },
     {
       "q": "¿Una cuenta de chat puede hablar con varios bots?",

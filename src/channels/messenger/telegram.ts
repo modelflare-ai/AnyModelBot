@@ -19,15 +19,16 @@ export function telegramMessage(u: any, download: (fileId: string) => Promise<Bu
   const m = u?.message;
   if (!m?.chat || !m.from || m.from.is_bot) return undefined;
   const files: MessengerFile[] = [];
-  const file = (type: MessengerFile["type"], fileId: string | undefined, name?: string) => {
-    if (fileId) files.push({ type, ...(name ? { name } : {}), download: () => download(fileId) });
+  const file = (type: MessengerFile["type"], fileId: string | undefined, name?: string, mime?: string) => {
+    if (fileId) files.push({ type, ...(name ? { name } : {}), ...(mime ? { mime } : {}), download: () => download(fileId) });
   };
   // 照片有好几种尺寸，最后一个最大
   if (Array.isArray(m.photo) && m.photo.length) file("image", m.photo.at(-1).file_id);
   if (m.document) file("file", m.document.file_id, m.document.file_name || "file");
   if (m.video) file("video", m.video.file_id);
   if (m.video_note) file("video", m.video_note.file_id);
-  if (m.voice) file("voice", m.voice.file_id);
+  // 语音消息（OGG/Opus）：转成文字交给机器人（channels/voice.ts）
+  if (m.voice) file("voice", m.voice.file_id, undefined, m.voice.mime_type ? String(m.voice.mime_type) : undefined);
   if (m.audio) file("file", m.audio.file_id, m.audio.file_name || "audio");
   const reply = m.reply_to_message;
   const quote = m.quote?.text || reply?.text || reply?.caption;

@@ -1,6 +1,19 @@
 import type { Channel } from './channels';
 export default [
   {
+    id: "whatsapp", icon: "phone", title: "WhatsApp", body: "QR コードでリンクし、自分宛てのチャットで話しかけられます。音声メッセージも送れます。", format: "チャネル（デバイスのリンク）",
+    guide: {
+      title: "WhatsApp に接続する",
+      steps: [
+        "「設定 → 接続 → WhatsApp → アカウントを追加」を開くと、QR コードが表示されます。",
+        "スマートフォンの WhatsApp で「設定」›「リンク済みデバイス」を開き、「デバイスをリンク」をタップしてコードを読み取ってください。",
+        "WhatsApp で自分宛てのチャット（自分にメッセージ）を開き、メッセージか音声を送ってください。",
+      ],
+      limit: "返信するのは自分宛てのチャット（自分にメッセージ）だけです。ほかの人から届いたメッセージは読まず、返信もしません。ボットの返信は自分が送った扱いになるため、スマートフォンに通知は出ません。アプリを閉じている間に送ったメッセージは、24時間以内なら後から処理します。このパソコンを WhatsApp のデバイスとしてリンクします。公式のボット API ではありません。WhatsApp は自動返信を推奨しておらず、アカウントが制限されることがあります。気になる場合は、あまり使っていない番号を使ってください。",
+      qr: "見本の QR コードです。読み取れません",
+    },
+  },
+  {
     id: 'slack', icon: 'hash', title: 'Slack', body: 'デスクでも外出先でも、Slack の DM で話しかけられます。画像やファイルも送れます。', format: 'チャネル（Socket Mode）',
     guide: { title: 'Slack に接続する', steps: [
       'api.slack.com/apps でアプリを作成し、Socket Mode を有効にします。connections:write を付けたアプリレベルトークン（xapp-…）を発行してください。',

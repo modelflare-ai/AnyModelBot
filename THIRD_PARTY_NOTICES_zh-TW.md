@@ -116,6 +116,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - yaml 2.9.1 — ISC
 - electron-updater 6.8.12 — MIT
 - @modelcontextprotocol/client 2.2.0 — MIT
+- baileys 7.0.1 — MIT（WhatsApp 管道的協定實作，Copyright (c) Rajeh Taher/WhiskeySockets；內含 whatsapp-rust-bridge，MIT）
 
 傳遞依賴的授權條款隨各自包儲存在 node_modules 中。桌面版另含 Electron（MIT）及 Chromium 等元件，其授權條款位於安裝目錄的 LICENSE 與 LICENSES.chromium.html。
 

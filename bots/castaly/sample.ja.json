@@ -1,0 +1,304 @@
+{
+  "sample": true,
+  "selectedProjectId": "sample-osmanthus",
+  "workbench": {
+    "name": "お茶の店のワークベンチ",
+    "about": "自分のお茶の店の新商品ポスター、SNS カバー、開封ショート動画を作る",
+    "start": "home",
+    "home": [
+      "todo",
+      "recipes",
+      "projects",
+      "assets",
+      "rules"
+    ],
+    "defaults": {
+      "imageRatio": "3:4",
+      "videoRatio": "9:16",
+      "takes": 1
+    },
+    "recipes": [
+      {
+        "id": "launch-posters",
+        "name": "新商品ポスター",
+        "kind": "image",
+        "count": 4,
+        "ratio": "3:4",
+        "spec": "3:4 · 2K",
+        "style": "暖かい自然光、木のテーブルと陶器。余白のあるすっきりした画面で、スタジオ感は出さない。",
+        "note": "季節ごとの新発売用、4 点セット",
+        "assetIds": [
+          "tea-tin",
+          "brand-look"
+        ]
+      },
+      {
+        "id": "social-cover",
+        "name": "SNS カバー",
+        "kind": "image",
+        "count": 3,
+        "ratio": "3:4",
+        "spec": "3:4 · 2K",
+        "style": "真上からの構図が中心。上部に見出し用の余白。",
+        "note": "SNS 投稿用",
+        "assetIds": [
+          "tea-tin"
+        ]
+      },
+      {
+        "id": "unboxing-film",
+        "name": "開封ショート動画",
+        "kind": "video",
+        "count": 1,
+        "ratio": "9:16",
+        "spec": "9:16 · 720p · 5 秒",
+        "style": "カメラはゆっくり商品に寄る。動きは少なく、安定させる。",
+        "note": "確定したメインビジュアルを最初のフレームに使う",
+        "assetIds": [
+          "tea-tin"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "a1",
+        "label": "光をもう少し暖かく",
+        "prompt": "光をもっと暖かく、やわらかくして。ほかはそのまま。",
+        "kind": "any"
+      },
+      {
+        "id": "a2",
+        "label": "背景をすっきり",
+        "prompt": "背景の余計なものを取り除き、すっきりと余白を保って。被写体は変えない。",
+        "kind": "image"
+      },
+      {
+        "id": "a3",
+        "label": "別のアングル",
+        "prompt": "同じ場面を別のカメラアングルで。ほかはそのまま。",
+        "kind": "any"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "sample-osmanthus",
+      "title": "金木犀烏龍 · 秋の新発売",
+      "kind": "mixed",
+      "path": "",
+      "rev": 1,
+      "works": 5,
+      "finals": 1,
+      "updatedAt": "2026-11-28 16:40",
+      "archived": false,
+      "review": 2,
+      "cover": "./samples/poster-b.svg"
+    }
+  ],
+  "assets": [
+    {
+      "id": "tea-tin",
+      "name": "金木犀烏龍の缶",
+      "kind": "product",
+      "file": "./samples/tin.svg",
+      "note": "100 g のブリキ缶。深緑の本体に金色の帯。帯は必ずカメラに向ける。",
+      "source": "upload"
+    },
+    {
+      "id": "brand-look",
+      "name": "ブランドの色と質感",
+      "kind": "style",
+      "file": "./samples/style.svg",
+      "note": "琥珀色、松葉色、テラコッタ、生成り。暖かい自然光。",
+      "source": "upload"
+    }
+  ],
+  "preferences": [
+    {
+      "id": "p1",
+      "text": "画像に文字や透かしを入れない。文字は後で自分で入れる",
+      "at": "2026-11-20 10:12"
+    },
+    {
+      "id": "p2",
+      "text": "商品の帯は必ずカメラに向ける",
+      "at": "2026-11-28 15:30"
+    },
+    {
+      "id": "p3",
+      "text": "SNS 用の画像はすべて 3:4",
+      "at": "2026-11-28 15:41"
+    }
+  ],
+  "sampleProject": {
+    "id": "sample-osmanthus",
+    "title": "金木犀烏龍 · 秋の新発売",
+    "kind": "mixed",
+    "goal": "秋の新商品「金木犀烏龍」の発売用素材一式：EC のメイン画像、SNS のカバー、開封ショート動画。ゆったり暮らしたい 25〜35 歳のお茶好き向け。",
+    "style": "午後の窓辺の暖かい自然光。深緑の缶に金色の帯、木のテーブル、陶器、金木犀の花を少し。余白のあるすっきりした画面で、スタジオ感は出さない。",
+    "styleAssets": [
+      "tea-tin",
+      "brand-look"
+    ],
+    "spentUsd": 0.4,
+    "works": [
+      {
+        "id": "w1",
+        "title": "メインビジュアル",
+        "kind": "image",
+        "spec": "3:4 · 2K",
+        "brief": "木のテーブルに立つ缶、背景は金木犀の枝と暖かい空。秋の新商品だとひと目で分かるように。",
+        "status": "final",
+        "chosen": "t2",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/poster-a.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "木のテーブルの中央に立つ深緑の茶缶、金色の帯がカメラに向いている。背景は淡い灰緑の壁と金木犀の花が少し。柔らかい拡散光、縦構図、上部に余白、商品写真。画像に文字は入れない。",
+            "params": "size 1024x1536 · quality high",
+            "refs": [
+              "asset:tea-tin"
+            ],
+            "taskId": "ct_4f1c20a9",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 15:20",
+            "note": "第 1 版。光がやや冷たい",
+            "outputId": "co_4f1c20a9"
+          },
+          {
+            "id": "t2",
+            "file": "./samples/poster-b.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "木のテーブルに立つ深緑の茶缶、金色の帯がカメラに向いている。隣に湯気の立つお茶。背景は暖色の夕日と金木犀の枝、午後の自然光、縦構図、上部に余白、ライフスタイルの商品写真。画像に文字は入れない。",
+            "params": "size 1024x1536 · quality high",
+            "refs": [
+              "asset:tea-tin",
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f1c7be2",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 15:34",
+            "note": "指示どおり修正：暖色の夕日に変え、金木犀の枝と温かいお茶を追加",
+            "outputId": "co_4f1c7be2",
+            "share": {
+              "id": "cs_7d20e1",
+              "status": "published",
+              "mode": "output_only",
+              "at": "2026-11-28 16:52"
+            }
+          }
+        ]
+      },
+      {
+        "id": "w2",
+        "title": "缶のクローズアップ",
+        "kind": "image",
+        "spec": "4:3 · 2K",
+        "brief": "金色の帯とふたの質感を近くで。背景はぼかす。",
+        "status": "review",
+        "chosen": "t1",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/closeup.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "茶缶の上部のマクロ撮影：金色のふたと帯の金属の質感、深緑の本体、暖色の玉ボケの背景、浅い被写界深度。画像に文字は入れない。",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:tea-tin"
+            ],
+            "taskId": "ct_4f21d305",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:02",
+            "outputId": "co_4f21d305"
+          }
+        ]
+      },
+      {
+        "id": "w3",
+        "title": "午後のティーテーブル",
+        "kind": "image",
+        "spec": "4:3 · 2K",
+        "brief": "窓辺の木のテーブルに急須、湯のみ、缶が並ぶ暮らしの場面。",
+        "status": "review",
+        "chosen": "t2",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/scene-a.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "窓辺の木のテーブルに素焼きの急須と白磁の湯のみ、湯のみには琥珀色のお茶。午後の斜めの日差し、暖色、暮らしの場面。画像に文字は入れない。",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f2409c1",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:15",
+            "note": "この版には缶がない",
+            "outputId": "co_4f2409c1"
+          },
+          {
+            "id": "t2",
+            "file": "./samples/scene-b.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "窓辺の木のテーブル。素焼きの急須の左に深緑の茶缶、金色の帯がカメラに向いている。白磁の湯のみには湯気の立つ琥珀色のお茶。午後の暖かい日差し、暮らしの場面。画像に文字は入れない。",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:tea-tin",
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f29ae77",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:40",
+            "note": "指示どおり修正：缶を急須の隣に置き、光をもう少し暖かく",
+            "outputId": "co_4f29ae77"
+          }
+        ]
+      },
+      {
+        "id": "w4",
+        "title": "SNS カバー",
+        "kind": "image",
+        "spec": "3:4 · 2K",
+        "brief": "淹れたての金木犀烏龍を真上から。横に缶の角を少し、上部に余白。",
+        "status": "planned",
+        "takes": [],
+        "prompt": "淹れたての金木犀烏龍を真上から。黄金色のお茶、縁に湯気。右下に深緑の缶の角、金色の帯はカメラに向ける。明るい木のテーブル、午後の暖かい自然光、上部 3 分の 1 は余白、縦構図、ライフスタイルの商品写真。画像に文字は入れない。"
+      },
+      {
+        "id": "w5",
+        "title": "開封ショート動画",
+        "kind": "video",
+        "spec": "9:16 · 720p · 5 秒",
+        "brief": "手が缶をテーブルに置き、カメラがゆっくり帯に寄る。湯気が立ちのぼる。メインビジュアルを最初のフレームに使う。",
+        "status": "planned",
+        "takes": []
+      }
+    ],
+    "log": [
+      {
+        "at": "2026-11-28 15:05",
+        "text": "プロジェクトを作成し、5 作品を計画"
+      },
+      {
+        "at": "2026-11-28 15:20",
+        "text": "メインビジュアル：第 1 版を生成"
+      },
+      {
+        "at": "2026-11-28 15:34",
+        "text": "メインビジュアル：指示どおり第 2 版に修正し、確定"
+      },
+      {
+        "at": "2026-11-28 16:40",
+        "text": "缶のクローズアップと午後のティーテーブルを各 1 版生成。ティーテーブルは第 2 版に修正"
+      }
+    ]
+  }
+}

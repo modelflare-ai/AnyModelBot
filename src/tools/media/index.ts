@@ -87,7 +87,7 @@ export interface MediaPlan {
   estimate?: number;
 }
 
-interface CatalogEntry {
+export interface CatalogEntry {
   model_name: string;
   display_priority?: number;
   quota_type?: number;
@@ -98,7 +98,7 @@ interface CatalogEntry {
   media_options?: { image?: Record<string, unknown>; video?: Record<string, unknown> };
 }
 
-interface Catalog {
+export interface Catalog {
   data?: CatalogEntry[];
   group_ratio?: Record<string, number>;
   usable_group?: Record<string, unknown>;

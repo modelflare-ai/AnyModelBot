@@ -24,7 +24,7 @@ export default {
     "pc": "Roda no seu computador",
     "phone": "Converse pelo celular"
   },
-  "link": "Slack, Telegram e mais",
+  "link": "WhatsApp, Telegram e mais",
   "perks": [
     {
       "title": "A função vem da persona",

@@ -32,6 +32,7 @@
 | WeChat 로그인 상태와 동기화 커서 | 데이터 폴더 내부(`weixin/` 등) | WeChat iLink API와 통신할 때 | Tencent WeChat |
 | Feishu 채팅 계정의 App ID / Secret | `anymodel.db` | Feishu Open Platform에 지속 연결할 때 | Feishu |
 | Telegram, Slack, Discord 토큰 | `anymodel.db` | 해당 플랫폼과 통신할 때 | 연결한 플랫폼 |
+| WhatsApp 로그인 상태(연결된 기기의 키) | `whatsapp/<계정>/` | WhatsApp과 통신할 때 | WhatsApp(Meta) |
 | 허용 목록과 접근 요청 | `anymodel.db`: 채널 계정별 사용 허용 대상, 낯선 사람이 보낸 첫 메시지(신원 확인용으로 일부만 저장) | 아니요 | — |
 | 전송 대기 중인 답변 | `anymodel.db` 보낼 편지함: 미전송 내용과 사유. 상대방이 다시 메시지를 보낼 때까지 보류된 WeChat 메시지 포함(최대 7일 보관, 전송된 항목은 7일 후, 전달 불가 항목은 30일 후 삭제) | 전송 시 | WeChat / Feishu |
 | 백그라운드 작업과 규칙 | `anymodel.db`(작업·규칙·실행 기록, 30일 보관). `workspaces/<bot>/tasks/`의 작업 폴더는 30일 미사용 시 삭제(‘내 확인 필요’에서 먼저 안내). `dsh/<bot>/sessions/`의 세션 파일은 작업과 함께 삭제 | 실행 중 | 대화와 동일: 모델 요청의 컨텍스트로 Modelflare를 거쳐 선택한 제공업체에 전달 |
@@ -61,6 +62,7 @@
 - 요청에는 답변에 필요한 프롬프트, 대화 맥락, 사용 중인 기억, 파일 내용, 도구 결과와 컴퓨터 사용 시의 스크린샷이 포함됩니다.
 - Modelflare가 요청 출처를 식별하도록 `X-Modelflare-Skill: anymodel-bot/<version>` 헤더를 보냅니다. 앱에서 여는 Modelflare 링크에는 `utm_source=anymodelbot`이 포함됩니다. 앱에서 충전 페이지를 열 때 URL의 `#` 뒤에 로그인 시 ID 토큰의 계정 식별자(`#amb_account=…`, 비밀 정보 아님)를 붙여 Modelflare 페이지가 브라우저에 같은 계정으로 로그인되어 있는지 확인합니다. `#` 뒤의 내용은 서버, CDN, 분석 스크립트로 전송되지 않습니다. ‘키 구성 변경’ 안내는 기기에서 임의의 솔트로 키의 HMAC을 계산해 비교할 뿐, 키나 그 요약을 저장하거나 전송하지 않습니다.
 - Modelflare는 요청 로그를 보관합니다. 항목과 기간은 [Modelflare 신뢰 센터](https://modelflare.dev/trust?utm_source=anymodelbot&utm_campaign=amb_readme)를 확인하세요. 각 모델 제공업체의 데이터 처리는 자체 약관을 따릅니다.
+- Castaly(카탈로그의 이미지·영상 Bot): 생성할 때 프롬프트, 설정, 사용하도록 지정한 참조 소재가 로그인한 Modelflare 계정으로 Castaly(Modelflare의 이미지·영상 제작 서비스, castaly.ai)에 전송됩니다. 생성된 작품은 castaly.ai의 제작 기록에 나타나고, 비용은 Castaly에서 쓸 수 있는 잔액에서 차감됩니다. Castaly에 있는 작품과 소재를 보거나 가져오라고 하면 그곳의 제작 기록과 소재 라이브러리를 읽으며, 가져온 파일은 이 기기에 저장됩니다. 영상을 고화질로 올리거나 프레임 보간을 할 때, 그 영상은 해당 작업 한 번을 위한 임시 소재로 Castaly에 업로드됩니다. 작품을 Castaly 커뮤니티에 게시하거나(검토 후에는 누구나 볼 수 있으며, 프롬프트, 설정, 참조 소재는 대화 상자에서 그것을 확인한 경우에만 함께 공개됩니다), 제출을 철회하거나, Castaly의 제작 기록에서 작업을 삭제하는 것은 사용자가 요청하고 앱의 대화 상자에서 확인한 경우에만 이루어지며, 매번 묻습니다. 작업대 구성, 레시피, 빠른 작업, 기본 규격은 이 기기에만 저장됩니다. 처음 생성할 때와 처음 제작 기록을 읽을 때는 먼저 묻습니다. 계정으로 로그인하지 않으면 이 기능들은 사용할 수 없습니다.
 
 ## 내 공식 API 키 사용
 
@@ -87,6 +89,8 @@
 - WeChat 채널: `ilinkai.weixin.qq.com`과 통신하고 WeChat CDN에서 보낸 이미지와 파일 다운로드.
 - Feishu 채널: Feishu Open Platform과 지속 연결 유지.
 - Telegram, Slack, Discord 채널: 연결 후 `api.telegram.org`, `slack.com`, `discord.com` 및 파일 호스트와 통신해 메시지와 첨부 파일 송수신.
+- WhatsApp 채널: 연결 후 계정의 연결된 기기로서 WhatsApp 서버(`web.whatsapp.com`, `*.whatsapp.net`)와 연결을 유지하며 메시지와 파일 송수신.
+- 음성 메시지 받아쓰기: WhatsApp, Telegram, Discord, Slack에서 봇에게 보낸 음성은 이 기기로 내려받은 뒤, 오디오를 받아쓰기 서비스로 보내 텍스트로 바꿉니다. Modelflare를 연결했다면 Modelflare(이 봇의 키 사용)로, Modelflare 없이 OpenAI 공식 키를 등록했다면 OpenAI로, 자체 OpenAI 호환 엔드포인트를 지정한 배포는 그 주소로 보냅니다. 오디오는 이 기기에 저장하지 않고, 받아 적은 텍스트를 메시지 내용으로 저장합니다. WeChat 음성은 WeChat이 직접 받아씁니다.
 - Windows에서 에이전트 모드가 켜져 있고 사용 가능한 PowerShell 7이 없으면 Microsoft 공식 릴리스 위치에서 PowerShell 7 다운로드(`AMB_PWSH_AUTO_INSTALL=0`으로 끌 수 있음, [개발 안내](./development_ko.md) 참조).
 - 데스크톱 설치 버전은 시작 후와 6시간마다 GitHub에서 업데이트를 확인하고 기본적으로 업데이트 파일을 백그라운드에서 내려받습니다. 설정 → 일반에서 자동 다운로드를 끌 수 있습니다. 요청에는 계정 인증 정보나 대화 내용이 포함되지 않습니다. 설치하려면 ‘재시작하여 업데이트’를 클릭해야 하며 실행 중인 작업이 없어야 합니다.
 - 아직 설치하지 않은 새 버전의 ‘업데이트 내용’을 열면 해당 버전의 변경 내역을 GitHub(`raw.githubusercontent.com`)에서 읽어 옵니다. 열 때만 요청하며 계정 인증 정보나 대화 내용은 포함하지 않습니다. 설치된 버전의 변경 내역은 앱에 포함되어 있어 네트워크를 쓰지 않습니다.
@@ -100,7 +104,8 @@
 
 ## 채널
 
-- WeChat, Feishu, Telegram, Slack, Discord에서 봇과 주고받은 메시지는 해당 플랫폼의 서버를 거치며 각 개인정보 처리방침을 따릅니다.
+- WeChat, Feishu, Telegram, Slack, Discord, WhatsApp에서 봇과 주고받은 메시지는 해당 플랫폼의 서버를 거치며 각 개인정보 처리방침을 따릅니다.
+- WhatsApp은 이 컴퓨터를 계정의 기기로 연결하는 방식입니다(오픈 소스 라이브러리 Baileys 사용, 공식 봇 API 아님). 따라서 계정이 받는 모든 메시지가 이 앱에 도착합니다. 기본적으로 나와의 채팅(나에게 메시지 보내기)에 쓴 내용만 처리하고 다른 채팅의 메시지는 버립니다. 저장하지 않고, 모델에 전달하지 않으며, 답하지도 않습니다. ‘다른 사람도 사용을 요청할 수 있음’을 켠 경우에만 다른 사람의 메시지를 사용 요청으로 처리합니다. 연결할 때 WhatsApp이 최근 대화 기록 일부를 새 기기에 동기화하는데, 이 앱은 연락처 주소를 알아보는 데만 사용하며 대화 내용을 저장하거나 모델에 전달하지 않습니다.
 - 기본적으로 소유자와 허용한 사람만 봇과 대화할 수 있습니다. 다른 사람의 메시지는 모델에 전달하지 않고 접근 요청으로만 기록합니다([개발 안내](./development_ko.md#봇을-사용할-수-있는-사람) 참조).
 
 ## 데이터 삭제
@@ -108,4 +113,4 @@
 1. AnyModelBot을 종료하세요(트레이 메뉴 → 종료).
 2. 위 표의 데이터 폴더를 삭제하세요. Docker: `docker rm -f amb && docker volume rm amb-data`.
 3. Modelflare 프로필의 인증된 앱에서 AnyModelBot의 권한을 취소하세요.
-4. 필요하면 Feishu Open Platform에서 만든 앱(QR 코드로 만든 앱 포함)을 비활성화하고, WeChat 봇 연결을 해제하며, Telegram(@BotFather)·Slack·Discord에서 만든 봇을 삭제하세요. 각 앱의 설정(Notion, Feishu, GitHub 등)에서도 AnyModelBot의 인증을 해제하고 생성한 토큰과 Key를 삭제하세요.
+4. 필요하면 Feishu Open Platform에서 만든 앱(QR 코드로 만든 앱 포함)을 비활성화하고, WeChat 봇 연결을 해제하며, Telegram(@BotFather)·Slack·Discord에서 만든 봇을 삭제하세요. 각 앱의 설정(Notion, Feishu, GitHub 등)에서도 AnyModelBot의 인증을 해제하고 생성한 토큰과 Key를 삭제하세요. 앱에서 WhatsApp 연결을 끊으면 연결된 기기에서도 로그아웃되고 로그인 상태가 삭제됩니다. 휴대폰 WhatsApp의 ‘연결된 기기’에서 제거할 수도 있습니다(Chrome으로 표시됨).

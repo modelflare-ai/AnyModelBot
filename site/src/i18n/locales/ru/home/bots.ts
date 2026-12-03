@@ -22,7 +22,7 @@ export default {
   phoneDay: "Сегодня, 21:08",
   swipeHint: "листайте для переключения",
   where: { pc: "Работает на вашем компьютере", phone: "Можно писать и с телефона" },
-  link: "Slack, Telegram и другие",
+  link: "WhatsApp, Telegram и другие",
   perks: [
     {
       title: "Роль задаётся в описании",

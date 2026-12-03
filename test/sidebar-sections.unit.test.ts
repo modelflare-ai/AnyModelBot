@@ -99,6 +99,24 @@ describe("界面：新行放进哪个分组（place）", () => {
     const { layout } = S.deleteSection(S.defaultLayout(), "latest", () => true);
     expect(items(S.place(layout, { bots: [], groups: [], catalog: [entry("x")] }))).toEqual({ mine: [] });
   });
+
+  it("置顶的目录 Bot 没用过时进默认分组的最上面，不进「上新」；只放这一次，拖走、移除之后不再放回去", async () => {
+    const S = await load();
+    const base = S.defaultLayout();
+    base.sections[0].items = ["b:a"];
+    const pinned = { ...entry("castaly"), pinned: true };
+    const out = S.place(base, { bots: [bot("a"), bot("b")], groups: [], catalog: [pinned, entry("x")] });
+    expect(items(out)).toEqual({ mine: ["c:castaly", "b:a", "b:b"], latest: ["c:x"] });
+    // 用户把它拖到别处：之后不动
+    const moved = S.moveItem(out, "c:castaly", "latest");
+    expect(S.place(moved, { bots: [bot("a"), bot("b")], groups: [], catalog: [pinned, entry("x")] })).toBe(moved);
+    // 用户从侧栏移除了它：不再出现
+    const gone = S.place(out, { bots: [bot("a"), bot("b")], groups: [], catalog: [{ ...pinned, userRemoved: true }, entry("x")] });
+    expect(items(gone)).toEqual({ mine: ["b:a", "b:b"], latest: ["c:x"] });
+    // 「上新」删掉之后，置顶的照样进默认分组
+    const { layout } = S.deleteSection(S.defaultLayout(), "latest", () => true);
+    expect(items(S.place(layout, { bots: [], groups: [], catalog: [pinned, entry("x")] }))).toEqual({ mine: ["c:castaly"] });
+  });
 });
 
 describe("界面：移动、新建、改名、删除", () => {

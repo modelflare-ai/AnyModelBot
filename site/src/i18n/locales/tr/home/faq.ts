@@ -31,7 +31,7 @@ export default {
     },
     {
       "q": "Telefonumda kullanabilir miyim?",
-      "a": "Henüz ayrı bir uygulama yok; Slack, Telegram veya Discord’da sohbet et."
+      "a": "Henüz ayrı bir uygulama yok; WhatsApp, Slack, Telegram veya Discord’da sohbet et."
     },
     {
       "q": "Bir sohbet hesabı birkaç botla konuşabilir mi?",

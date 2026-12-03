@@ -22,8 +22,10 @@ import { LarkTransport, type FeishuTransport } from "./channels/feishu/transport
 import { WeixinChannel } from "./channels/weixin/channel.js";
 import { WeixinLogin } from "./channels/weixin/login.js";
 import { MessengerChannel } from "./channels/messenger/channel.js";
-import { MESSENGER_FIELDS, createTransport, telegramOffsetKey } from "./channels/messenger/index.js";
+import { MESSENGER_FIELDS, createTransport, telegramOffsetKey, whatsappAuthDir } from "./channels/messenger/index.js";
 import { PlatformError, type MessengerTransport } from "./channels/messenger/transport.js";
+import { WhatsAppLogin, WhatsAppTransport, phoneOf, type WaIdentity, type WaOpen } from "./channels/messenger/whatsapp.js";
+import { VoiceTranscriber, type VoiceSource } from "./channels/voice.js";
 import { startWebServer, type WebServer } from "./web/server.js";
 import { initFileLog, logFilePath, logger, mask, registerSecret } from "./log.js";
 import { AgentManager } from "./agent/manager.js";
@@ -52,6 +54,7 @@ import {
 } from "./providers/modelflare.js";
 import { OFFICIAL_PROVIDERS, officialFailure, officialModelName, officialOf, officialPicks, officialProvider, officialProviderId, type OfficialFailure, type OfficialProvider } from "./providers/official.js";
 import { AccountManager } from "./account/manager.js";
+import { ApiError } from "./account/client.js";
 import { AccountVault, type LegacySecretBox } from "./account/vault.js";
 import { gatewayModelInfo, loadModelInfo, type ModelInfo, type Rates } from "./account/model-info.js";
 import { Attachments } from "./attachments/service.js";
@@ -59,6 +62,7 @@ import { FolderService } from "./folders/service.js";
 import { acceptsImages } from "./llm/client.js";
 import { loadQualitySnapshot } from "./account/model-quality.js";
 import { MediaService, pickDefault } from "./tools/media/index.js";
+import { CastalyService } from "./tools/castaly/service.js";
 import { ModelCapabilities, capsFor, pureImageModel, type CapsSnapshot, type ModelCaps } from "./tools/media/capabilities.js";
 import { ImageGeneration, verdictText, type GenerationPlan } from "./imagegen/generate.js";
 import { modelVerdict } from "./imagegen/reference.js";
@@ -178,8 +182,12 @@ export type OfficialConnectResult = { ok: true; models: string[] } | { ok: false
 export interface AppOptions {
   /** 测试注入：替换飞书传输层 */
   feishuTransport?: (account: { id: string; feishuAppId: string; feishuAppSecret: string; brand: "feishu" | "lark" }) => FeishuTransport;
-  /** 测试用：替换 Telegram、Slack、Discord 的传输层 */
+  /** 测试用：替换 Telegram、Slack、Discord、WhatsApp 的传输层 */
   messengerTransport?: (id: MessengerId, botId: string, credentials: Record<string, string>) => MessengerTransport;
+  /** 测试注入：替换 WhatsApp 的真实连接（扫码关联和收发都用它） */
+  whatsappOpen?: WaOpen;
+  /** 测试注入：替换语音转写用的 fetch */
+  voiceFetch?: typeof fetch;
   /** 测试注入：替换 iLink 的 fetch */
   weixinFetch?: typeof fetch;
   weixinPollTimeoutMs?: number;
@@ -204,8 +212,11 @@ interface BotChannels {
   feishuError?: string;
   weixin?: WeixinChannel;
   weixinLogin?: WeixinLogin;
-  /** Telegram、Slack、Discord */
+  /** Telegram、Slack、Discord、WhatsApp */
   messengers?: Partial<Record<MessengerId, MessengerChannel>>;
+  /** WhatsApp 的传输层（解除关联要用）和进行中的扫码 */
+  whatsapp?: WhatsAppTransport;
+  whatsappLogin?: WhatsAppLogin;
   /** 启动失败或凭据失效的原因（信息面板显示） */
   messengerErrors?: Partial<Record<MessengerId, string>>;
 }
@@ -227,6 +238,8 @@ export class App {
   readonly delivery: Delivery;
   /** 谁能和机器人对话：主人 + 允许名单 + 使用请求 */
   readonly access: AccessControl;
+  /** 渠道里收到的语音消息转成文字（channels/voice.ts） */
+  readonly voice: VoiceTranscriber;
   /** 后台任务：自己的会话和文件夹，结果经出站队列回到请求它的会话；规则（3d）也由它跑（定时器是 tasks.scheduler） */
   readonly tasks: TaskService;
   /** 存下的模型不在当前服务的列表里时换掉（core/model-check.ts）；外部端点的列表不一定完整，不核对 */
@@ -352,6 +365,7 @@ export class App {
     this.outbox = new Outbox(this.store);
     this.delivery = new Delivery({ store: this.store, outbox: this.outbox, timeZone: opts.timeZone, ...opts.deliveryLimits });
     this.access = new AccessControl(this.store, { notify: (to, text, id) => this.reach(to, text, id) });
+    this.voice = new VoiceTranscriber({ sources: (botId) => this.voiceSources(botId), fetchImpl: opts.voiceFetch });
     if (config.magpie.mode === "managed") {
       this.magpie = new MagpieSupervisor({ dataDir: config.dataDir, binPath: config.magpie.binPath || undefined });
     }
@@ -454,6 +468,22 @@ export class App {
           })
         : undefined,
       mediaReady: () => !!this.magpie?.modelflareInfo().connected,
+      // Castaly 创作（目录 Bot 的 castaly 权限）：用登录账户的令牌调 connected-app 接口，账户管理器要到 start() 才创建
+      castaly: new CastalyService({
+        api: (method, p, init) => {
+          if (!this.account) throw new ApiError(t("account.sign_in_first"), 409);
+          return this.account.castaly(method, p, init);
+        },
+        signedIn: () => !!this.account?.signedIn,
+        issuer: () => modelflareIssuer(),
+        pricingUrl: () => `${modelflareIssuer()}/api/pricing`,
+        keyFor: (botId) => this.botKey(botId),
+        workspace: (botId) => path.join(config.dataDir, "workspaces", botId),
+        defaults: () => ({ image: this.config.media.imageModel, video: this.config.media.videoModel }),
+        sniff: (data) => sniffImage(data),
+        // 取产物、读目录和账户接口一样：桌面版走系统代理
+        fetchImpl: (input, init) => this.accountFetch(input, init),
+      }),
       // 账号登录时自然语言生图也只用这条会话当前选的精确型号（PRD 2026-11-23 R4）；自定义 Key 照旧
       imageGate: (botId, conversationId, requested) => this.imageGate(botId, conversationId, requested),
       // install_skill 工具：卡片出在这个对话里；渠道里只有主人能装
@@ -1611,11 +1641,23 @@ export class App {
   private startMessenger(key: string, id: MessengerId, ch: BotChannels): void {
     const acct = this.store.getMessengerAccount(key, id);
     if (!acct || ch.messengers?.[id] || this.store.getChannelAccount(key, id)?.enabled === false) return;
-    for (const secret of Object.values(acct.credentials)) registerSecret(secret);
-    const transport = this.opts.messengerTransport?.(id, key, acct.credentials) ?? createTransport(id, key, acct.credentials, this.store);
+    // WhatsApp 存的是账号是谁和一个开关，不是密钥
+    if (id !== "whatsapp") for (const secret of Object.values(acct.credentials)) registerSecret(secret);
+    const transport =
+      this.opts.messengerTransport?.(id, key, acct.credentials) ??
+      createTransport(id, key, acct.credentials, this.store, {
+        authDir: whatsappAuthDir(this.config.dataDir, key),
+        open: this.opts.whatsappOpen,
+        // 「给自己发消息」里回复前面写这个对话现在归哪个机器人
+        selfLabel: () => this.store.getBot(botForPeer(this.store, key, "whatsapp", this.store.getMessengerAccount(key, "whatsapp")?.credentials.jid ?? ""))?.name ?? "",
+        onIdentity: (me) => this.rememberWhatsApp(key, me),
+      });
+    if (transport instanceof WhatsAppTransport) ch.whatsapp = transport;
     const channel = new MessengerChannel(key, transport, this.runtime, this.queue, this.outbox);
     channel.delivery = this.delivery;
     channel.route = (peer) => botForPeer(this.store, key, id, peer);
+    channel.transcribe = (botId, audio, mime) => this.voice.transcribe(botId, audio, mime);
+    if (id === "whatsapp") channel.admit = (m) => this.whatsappAdmits(key, m.chatId);
     channel.onFatal = (detail) => {
       (ch.messengerErrors ??= {})[id] = detail;
       this.notice("warn", t("app.messenger_failed", { name: this.store.getChannelAccount(key, id)?.label ?? key, channel: MESSENGER_LABEL[id], message: detail }));
@@ -1634,6 +1676,7 @@ export class App {
     await ch?.messengers?.[id]?.stop().catch(() => {});
     if (ch?.messengers) delete ch.messengers[id];
     if (ch?.messengerErrors) delete ch.messengerErrors[id];
+    if (ch && id === "whatsapp") ch.whatsapp = undefined;
   }
 
   /**
@@ -1641,6 +1684,8 @@ export class App {
    * 换了一个机器人（凭据变了）：主人对不上了，连上后第一个发消息的人成为主人；Telegram 的收取位置也作废。
    */
   async connectMessenger(key: string, id: MessengerId, input: Record<string, unknown>): Promise<void> {
+    // WhatsApp 没有凭据可填：扫码关联（startWhatsAppLogin）
+    if (id === "whatsapp") throw new PlatformError(t("channel.wa_not_linked"), true);
     const old = this.store.getMessengerAccount(key, id);
     const credentials: Record<string, string> = {};
     for (const field of MESSENGER_FIELDS[id]) {
@@ -1667,11 +1712,99 @@ export class App {
   }
 
   async disconnectMessenger(key: string, id: MessengerId): Promise<void> {
+    if (id === "whatsapp") {
+      const ch = this.channels.get(key);
+      ch?.whatsappLogin?.cancel();
+      // 解除关联：手机上「已关联的设备」里这一台跟着消失；没连着就只删本机的登录态
+      await ch?.whatsapp?.logout();
+    }
     await this.stopMessenger(key, id);
     this.access.resetOwner(key, id);
     this.store.deleteMessengerAccount(key, id);
     this.store.deleteChannelAccount(key, id);
     if (id === "telegram") this.store.deleteKV(telegramOffsetKey(key));
+    if (id === "whatsapp") await fs.promises.rm(whatsappAuthDir(this.config.dataDir, key), { recursive: true, force: true }).catch(() => {});
+  }
+
+  // ---------- WhatsApp：扫码关联、准入、语音转写的去处 ----------
+  /**
+   * 扫码把这台电脑关联成一台设备。扫码用一个临时目录：成功了才换掉原来的登录态（重新扫码失败时原来的还能用）。
+   * 主人就是扫码的这个账号（core/access.ts）：默认只在它「给自己发消息」的对话里回复。
+   */
+  startWhatsAppLogin(key: string): WhatsAppLogin {
+    const ch = this.channels.get(key) ?? {};
+    this.channels.set(key, ch);
+    ch.whatsappLogin?.cancel();
+    const dir = whatsappAuthDir(this.config.dataDir, key);
+    const pending = `${dir}.login`;
+    const login = new WhatsAppLogin({ authDir: pending, open: this.opts.whatsappOpen, printTerminal: this.opts.printQrToTerminal ?? true, ...(this.opts.whatsappOpen ? { settleMs: 0 } : {}) });
+    ch.whatsappLogin = login;
+    void login.run().then(async (me) => {
+      if (!me) return;
+      try {
+        // 原来那台设备先解除关联（手机上不会留下一台用不了的），再换上新的登录态
+        await ch.whatsapp?.logout();
+        await this.stopMessenger(key, "whatsapp");
+        await fs.promises.rm(dir, { recursive: true, force: true });
+        await fs.promises.rename(pending, dir);
+        const old = this.store.getMessengerAccount(key, "whatsapp");
+        const name = phoneOf(me.jid);
+        this.store.saveMessengerAccount({ botId: key, channel: "whatsapp", credentials: { ...(old?.credentials.others ? { others: old.credentials.others } : {}), jid: me.jid, lid: me.lid }, name });
+        const account = this.ensureChannelAccount(key, "whatsapp", MESSENGER_LABEL.whatsapp);
+        if (!account.enabled) this.store.saveChannelAccount({ ...account, enabled: true });
+        await this.startBot(key);
+        this.notice("info", t("app.whatsapp_connected", { name: name || account.label }));
+      } catch (e) {
+        log.error("saving the whatsapp login failed", { message: (e as Error).message });
+        this.notice("warn", t("app.messenger_failed", { name: key, channel: MESSENGER_LABEL.whatsapp, message: (e as Error).message }));
+      }
+    });
+    return login;
+  }
+
+  /** 连上后才知道完整的账号信息（匿名地址有时扫码当下还没有）：记下来，判断「给自己发消息」要用 */
+  private rememberWhatsApp(key: string, me: WaIdentity): void {
+    const acct = this.store.getMessengerAccount(key, "whatsapp");
+    if (!acct || (acct.credentials.jid === me.jid && (acct.credentials.lid ?? "") === me.lid)) return;
+    this.store.saveMessengerAccount({ botId: key, channel: "whatsapp", credentials: { ...acct.credentials, jid: me.jid, lid: me.lid }, name: phoneOf(me.jid) || acct.name });
+  }
+
+  /**
+   * WhatsApp 的这条消息归不归机器人管。关联的是用户自己的号：「给自己发消息」的对话算，已经在允许名单里的人算；
+   * 其他人默认不算（他们是在找用户本人），除非这个账号开了「其他人可以申请使用」——那时走和别的渠道一样的使用请求。
+   */
+  private whatsappAdmits(key: string, chatId: string): boolean {
+    const c = this.store.getMessengerAccount(key, "whatsapp")?.credentials;
+    if (!c?.jid) return false;
+    if (chatId === c.jid) return true;
+    return this.store.getAccess(key, "whatsapp", chatId)?.status === "allowed" || c.others === "request";
+  }
+
+  /** 「其他人可以申请使用」开关（给机器人单独准备了一个号的用法） */
+  setWhatsAppOthers(key: string, on: boolean): boolean {
+    const acct = this.store.getMessengerAccount(key, "whatsapp");
+    if (!acct) return false;
+    const { others: _others, ...rest } = acct.credentials;
+    this.store.saveMessengerAccount({ botId: key, channel: "whatsapp", credentials: on ? { ...rest, others: "request" } : rest, name: acct.name });
+    return true;
+  }
+
+  /**
+   * 语音转写能发去哪：连了 Modelflare 用这个机器人的 Key；另外填了 OpenAI 官方 Key 的可以直连 OpenAI。
+   * 没有内置网关时（自己指定了 OpenAI 兼容的模型地址）就发给那个地址。
+   */
+  private voiceSources(botId: string): VoiceSource[] {
+    if (!this.magpie) {
+      const baseUrl = this.config.magpie.externalBaseUrl.replace(/\/+$/, "");
+      return baseUrl ? [{ baseUrl, key: this.config.magpie.externalApiKey, discover: true }] : [];
+    }
+    const out: VoiceSource[] = [];
+    const key = this.magpie.modelflareInfo().connected ? this.botKey(botId) : "";
+    if (key) out.push({ baseUrl: modelflareBaseUrl(this.config.modelflare.line), key, headers: this.requestHeaders(), discover: true });
+    const openai = officialProvider("openai");
+    const openaiKey = openai?.chat ? this.magpie.providerKey(officialProviderId(openai.id)) : "";
+    if (openai?.chat && openaiKey) out.push({ baseUrl: openai.chat, key: openaiKey, discover: false });
+    return out;
   }
 
   /** 连接（或改凭据）飞书应用：Secret 留空沿用已保存的；App ID 留空就是移除。换了应用：单聊会话都是新的，连上后第一个发消息的人成为主人 */
@@ -1760,6 +1893,8 @@ export class App {
     const ch = this.channels.get(key);
     const error = ch?.messengerErrors?.[id];
     const st: ChannelStatus = error ? { state: "error", detail: error, since: Date.now() } : ch?.messengers?.[id]?.status ?? { state: "disabled", since: 0 };
+    // WhatsApp 存的不是密钥：给号码和开关，不给掩码
+    if (id === "whatsapp") return { ...st, account: { name: acct.name, saved: {}, others: acct.credentials.others === "request" } } as ChannelStatus & { account: { name: string; saved: Record<string, string> } };
     return { ...st, account: { name: acct.name, saved: Object.fromEntries(Object.entries(acct.credentials).map(([k, v]) => [k, mask(v)])) } };
   }
 
@@ -1767,6 +1902,7 @@ export class App {
     const ch = this.channels.get(key);
     if (!ch) return;
     ch.weixinLogin?.cancel();
+    ch.whatsappLogin?.cancel();
     this.runtime.registerReplier(key, "feishu", undefined);
     this.runtime.registerReplier(key, "weixin", undefined);
     for (const id of MESSENGERS) await this.stopMessenger(key, id);
@@ -1845,6 +1981,7 @@ export class App {
       telegram: this.messengerStatus(key, "telegram"),
       slack: this.messengerStatus(key, "slack"),
       discord: this.messengerStatus(key, "discord"),
+      whatsapp: { ...this.messengerStatus(key, "whatsapp"), ...(ch?.whatsappLogin ? { login: ch.whatsappLogin.snapshot } : {}) },
     };
   }
 }

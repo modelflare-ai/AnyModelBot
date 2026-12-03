@@ -5,6 +5,7 @@
 // 默认两个分组：「我的」（默认分组）和「上新」（收件分组）。哪一行进哪个分组：
 // - 新机器人、新群聊，以及第一次用的目录 Bot（用之前不在任何分组里）进默认分组的末尾；
 // - 新上架、还没用过的目录 Bot 进收件分组的最上面；收件分组删掉之后，它们只在发现页出现；
+// - 置顶的目录 Bot（目录条目带 pinned）没用过时进默认分组的最上面，不进收件分组；放好之后和别的行一样，可以拖走、移除；
 // - 目录 Bot 用过之后还是同一个键（c:<目录 id>），留在原来的分组里。
 // 删掉一个分组时，里面的机器人和群聊移到默认分组（删的就是默认分组时，剩下的第一个分组接着当默认分组）；
 // 没用过的目录 Bot 不跟着移：收件分组还在就回到那里，不在就只在发现页。
@@ -34,7 +35,7 @@ export const newSectionId = () => `s-${Date.now().toString(36)}${Math.random().t
 export const sectionOf = (layout, key) => layout.sections.find((s) => s.items.includes(key));
 
 /**
- * 还不在任何分组里的行放进去：机器人和群聊进默认分组的末尾，没用过的目录 Bot 进收件分组的最上面。
+ * 还不在任何分组里的行放进去：机器人和群聊进默认分组的末尾，没用过的目录 Bot 进收件分组的最上面（置顶的进默认分组的最上面）。
  * 某一类还没读到时传 null，那一类先不动。没有要放的时候原样返回同一个对象（调用方靠这个判断要不要保存）。
  */
 export function place(layout, { bots, groups, catalog }) {
@@ -50,10 +51,14 @@ export function place(layout, { bots, groups, catalog }) {
   ];
   const inbox = layout.sections.find((s) => s.inbox);
   // 用过的目录 Bot 由它的机器人那一行负责（同一个键）；目录按上架时间从新到旧排好了，保持这个顺序放在最上面
-  const toInbox = inbox ? (catalog || []).filter((e) => !e.instanceId && !e.userRemoved).map(keyOfEntry).filter(take) : [];
-  if (!toDefault.length && !toInbox.length) return layout;
+  const fresh = (catalog || []).filter((e) => !e.instanceId && !e.userRemoved);
+  // 置顶的不看有没有收件分组：直接放到默认分组的最上面
+  const toTop = fresh.filter((e) => e.pinned).map(keyOfEntry).filter(take);
+  const toInbox = inbox ? fresh.filter((e) => !e.pinned).map(keyOfEntry).filter(take) : [];
+  if (!toDefault.length && !toInbox.length && !toTop.length) return layout;
   const next = copy(layout);
   const def = next.sections.find((s) => s.default) || next.sections[0];
+  def.items.unshift(...toTop);
   def.items.push(...toDefault);
   if (toInbox.length) {
     const box = next.sections.find((s) => s.inbox);

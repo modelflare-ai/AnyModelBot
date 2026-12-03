@@ -1,0 +1,304 @@
+{
+  "sample": true,
+  "selectedProjectId": "sample-osmanthus",
+  "workbench": {
+    "name": "茶铺视觉工作台",
+    "about": "给自家茶铺做新品海报、小红书封面和开箱短片",
+    "start": "home",
+    "home": [
+      "todo",
+      "recipes",
+      "projects",
+      "assets",
+      "rules"
+    ],
+    "defaults": {
+      "imageRatio": "3:4",
+      "videoRatio": "9:16",
+      "takes": 1
+    },
+    "recipes": [
+      {
+        "id": "launch-posters",
+        "name": "新品海报",
+        "kind": "image",
+        "count": 4,
+        "ratio": "3:4",
+        "spec": "3:4 · 2K",
+        "style": "暖色自然光，木桌和陶器，画面干净留白，不要影棚感。",
+        "note": "每季上新用，一套 4 张",
+        "assetIds": [
+          "tea-tin",
+          "brand-look"
+        ]
+      },
+      {
+        "id": "social-cover",
+        "name": "小红书封面",
+        "kind": "image",
+        "count": 3,
+        "ratio": "3:4",
+        "spec": "3:4 · 2K",
+        "style": "俯拍为主，上方留白放标题。",
+        "note": "发小红书用",
+        "assetIds": [
+          "tea-tin"
+        ]
+      },
+      {
+        "id": "unboxing-film",
+        "name": "开箱短片",
+        "kind": "video",
+        "count": 1,
+        "ratio": "9:16",
+        "spec": "9:16 · 720p · 5 秒",
+        "style": "镜头慢慢推近产品，动作少而稳。",
+        "note": "用定稿的主视觉当首帧",
+        "assetIds": [
+          "tea-tin"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "a1",
+        "label": "光再暖一点",
+        "prompt": "把光线调得更暖、更柔和，其他都不变。",
+        "kind": "any"
+      },
+      {
+        "id": "a2",
+        "label": "背景更干净",
+        "prompt": "把背景里多余的东西拿掉，保持干净留白，主体不变。",
+        "kind": "image"
+      },
+      {
+        "id": "a3",
+        "label": "换个角度",
+        "prompt": "同一个画面换一个拍摄角度，其他都不变。",
+        "kind": "any"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "sample-osmanthus",
+      "title": "桂花乌龙 · 秋季上新",
+      "kind": "mixed",
+      "path": "",
+      "rev": 1,
+      "works": 5,
+      "finals": 1,
+      "updatedAt": "2026-11-28 16:40",
+      "archived": false,
+      "review": 2,
+      "cover": "./samples/poster-b.svg"
+    }
+  ],
+  "assets": [
+    {
+      "id": "tea-tin",
+      "name": "桂花乌龙茶罐",
+      "kind": "product",
+      "file": "./samples/tin.svg",
+      "note": "100 克铁罐，深绿罐身配金色腰封；腰封始终朝向镜头。",
+      "source": "upload"
+    },
+    {
+      "id": "brand-look",
+      "name": "品牌色与质感",
+      "kind": "style",
+      "file": "./samples/style.svg",
+      "note": "琥珀金、松绿、陶土红、米白；暖调自然光。",
+      "source": "upload"
+    }
+  ],
+  "preferences": [
+    {
+      "id": "p1",
+      "text": "画面里不出现文字和水印，文字我后期自己加",
+      "at": "2026-11-20 10:12"
+    },
+    {
+      "id": "p2",
+      "text": "产品的腰封始终朝向镜头",
+      "at": "2026-11-28 15:30"
+    },
+    {
+      "id": "p3",
+      "text": "发小红书的图一律 3:4",
+      "at": "2026-11-28 15:41"
+    }
+  ],
+  "sampleProject": {
+    "id": "sample-osmanthus",
+    "title": "桂花乌龙 · 秋季上新",
+    "kind": "mixed",
+    "goal": "给秋季新品桂花乌龙做一套上新物料：电商主图、小红书封面和一条开箱短片。给 25–35 岁、喜欢慢生活的茶饮用户看。",
+    "style": "暖色自然光，午后窗边。深绿茶罐配金色腰封，木桌、陶器、桂花点缀。画面干净留白，不要影棚感。",
+    "styleAssets": [
+      "tea-tin",
+      "brand-look"
+    ],
+    "spentUsd": 0.4,
+    "works": [
+      {
+        "id": "w1",
+        "title": "主视觉海报",
+        "kind": "image",
+        "spec": "3:4 · 2K",
+        "brief": "茶罐立在木桌上，背景是桂花枝和暖色天光，一眼看出是秋天的新品。",
+        "status": "final",
+        "chosen": "t2",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/poster-a.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "深绿色茶罐立在木桌中央，金色腰封朝向镜头，背景是浅灰绿的墙和几点桂花，柔和的漫射光，竖构图，上方留白，产品摄影，画面里没有文字。",
+            "params": "size 1024x1536 · quality high",
+            "refs": [
+              "asset:tea-tin"
+            ],
+            "taskId": "ct_4f1c20a9",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 15:20",
+            "note": "第一版，光线偏冷",
+            "outputId": "co_4f1c20a9"
+          },
+          {
+            "id": "t2",
+            "file": "./samples/poster-b.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "深绿色茶罐立在木桌上，金色腰封朝向镜头，旁边一杯冒着热气的茶；背景是暖色夕照和一枝桂花，午后自然光，竖构图，上方留白，生活方式产品摄影，画面里没有文字。",
+            "params": "size 1024x1536 · quality high",
+            "refs": [
+              "asset:tea-tin",
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f1c7be2",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 15:34",
+            "note": "按意见改：换成暖色夕照，加上桂花枝和一杯热茶",
+            "outputId": "co_4f1c7be2",
+            "share": {
+              "id": "cs_7d20e1",
+              "status": "published",
+              "mode": "output_only",
+              "at": "2026-11-28 16:52"
+            }
+          }
+        ]
+      },
+      {
+        "id": "w2",
+        "title": "罐身特写",
+        "kind": "image",
+        "spec": "4:3 · 2K",
+        "brief": "近看金色腰封和罐盖的质感，背景虚化。",
+        "status": "review",
+        "chosen": "t1",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/closeup.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "茶罐上半部的微距特写：金色罐盖和腰封的金属质感，深绿罐身，暖色虚化光斑背景，浅景深，画面里没有文字。",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:tea-tin"
+            ],
+            "taskId": "ct_4f21d305",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:02",
+            "outputId": "co_4f21d305"
+          }
+        ]
+      },
+      {
+        "id": "w3",
+        "title": "午后茶桌",
+        "kind": "image",
+        "spec": "4:3 · 2K",
+        "brief": "陶壶、茶杯和茶罐在窗边木桌上的生活场景。",
+        "status": "review",
+        "chosen": "t2",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/scene-a.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "窗边木桌上的陶土茶壶和白瓷茶杯，杯里是琥珀色茶汤，午后阳光斜照进来，暖色调，生活场景，画面里没有文字。",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f2409c1",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:15",
+            "note": "这一版没放茶罐",
+            "outputId": "co_4f2409c1"
+          },
+          {
+            "id": "t2",
+            "file": "./samples/scene-b.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "窗边木桌上，深绿茶罐放在陶土茶壶左边，金色腰封朝向镜头，白瓷茶杯里是冒着热气的琥珀色茶汤；午后暖阳，生活场景，画面里没有文字。",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:tea-tin",
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f29ae77",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:40",
+            "note": "按意见改：把茶罐放到壶旁边，光再暖一点",
+            "outputId": "co_4f29ae77"
+          }
+        ]
+      },
+      {
+        "id": "w4",
+        "title": "小红书封面",
+        "kind": "image",
+        "spec": "3:4 · 2K",
+        "brief": "俯拍一杯刚泡好的桂花乌龙，旁边露出茶罐一角，上方留白。",
+        "status": "planned",
+        "takes": [],
+        "prompt": "俯拍一杯刚泡好的桂花乌龙，茶汤金黄，杯沿有热气；右下角露出深绿茶罐的一角，金色腰封朝向镜头；浅色木桌，午后暖色自然光，上方三分之一留白，竖构图，生活方式产品摄影，画面里没有文字。"
+      },
+      {
+        "id": "w5",
+        "title": "开箱短片",
+        "kind": "video",
+        "spec": "9:16 · 720p · 5 秒",
+        "brief": "手把茶罐放到桌上，镜头慢慢推近腰封，热气升起。用主视觉当首帧。",
+        "status": "planned",
+        "takes": []
+      }
+    ],
+    "log": [
+      {
+        "at": "2026-11-28 15:05",
+        "text": "建了项目，规划了 5 个作品"
+      },
+      {
+        "at": "2026-11-28 15:20",
+        "text": "主视觉海报：生成第 1 版"
+      },
+      {
+        "at": "2026-11-28 15:34",
+        "text": "主视觉海报：按意见改出第 2 版，已定稿"
+      },
+      {
+        "at": "2026-11-28 16:40",
+        "text": "罐身特写、午后茶桌各生成 1 版；午后茶桌改出第 2 版"
+      }
+    ]
+  }
+}

@@ -9,6 +9,7 @@ import { scopeLabel } from "../../agent/memory.js";
 import { publicChange, publicLine, publicProposal } from "./about-me.js";
 import { t } from "../../i18n/index.js";
 import { FolderError, type FolderBinding } from "../../folders/service.js";
+import { ForeignSessionError, IMPORTED_COUNT, foreignSource, foreignSourcesPresent, importedMessages, listForeignSessions, readForeignSession, seedEntries, seedText, type ForeignSession } from "../../agent/session-import.js";
 import { HttpError, readJson, send, publicBot, publicMessage, CollectReply, webEvent, consoleConvId, publicApproval, accountCall, isLoopback, localReason, type Route, type WebContext } from "../http.js";
 
 /** 界面发回来的「以后都允许」只留下原来就有的（撤销可以，添加不行） */
@@ -69,6 +70,50 @@ export function botsRoutes(ctx: WebContext, previews = new FilePreviews()): Rout
         if (error instanceof TemplateError) throw new HttpError(error.status, error.message);
         throw error;
       }
+    }
+    // 从这台电脑上 Claude Code / Codex 的会话建机器人（agent/session-import.ts）。读的是本机的会话记录，
+    // 所以和「从本机导入技能」一样只在桌面版、本机请求里开放；报错给代号（code），界面按自己的语言说。
+    // 新手引导的欢迎页问一次：这台电脑上有没有能迁的会话。只答有哪些来源，不带会话的任何内容
+    if (p === "/bots/from-session/sources" && m === "GET") {
+      return send(res, 200, { sources: localReason(app, req) ? [] : foreignSourcesPresent() });
+    }
+    if (p === "/bots/from-session/sessions" && m === "GET") {
+      const reason = localReason(app, req);
+      if (reason) return send(res, 200, { available: false, reason, sessions: [] });
+      const source = foreignSource(url.searchParams.get("source"));
+      if (!source) throw new HttpError(400, "unknown source");
+      return send(res, 200, { available: true, sessions: listForeignSessions(source) });
+    }
+    if (p === "/bots/from-session" && m === "POST") {
+      const b = await readJson(req);
+      if (localReason(app, req)) return send(res, 403, { error: "local", code: "local" });
+      const source = foreignSource(b.source);
+      const name = String(b.name || "").trim().slice(0, 60);
+      if (!name) throw new HttpError(400, t("web.nameRequired"));
+      if (!source) throw new HttpError(400, "unknown source");
+      let session: ForeignSession;
+      try {
+        session = readForeignSession(source, String(b.sessionId ?? ""));
+      } catch (e) {
+        if (e instanceof ForeignSessionError) return send(res, e.code === "not_found" ? 404 : 422, { error: e.code, code: e.code });
+        throw e;
+      }
+      const bot = app.store.createBot({
+        name,
+        systemPrompt: String(b.systemPrompt ?? ""),
+        defaultModel: String(b.defaultModel ?? ""),
+        settings: normalizeSettings({ avatar: b.avatar }),
+      });
+      // 整段对话先进消息表（界面上往上翻就是它），再接到代理会话上让模型接着聊
+      const conv = app.store.ensureConversation(bot.id, "web", "console", "控制台");
+      const rows = importedMessages(session);
+      app.store.importMessages(conv.id, rows);
+      app.store.setKV(IMPORTED_COUNT + conv.id, String(rows.length));
+      await app.startBot(bot.id);
+      // 模型和平常聊天时取法一样（机器人的默认模型，没有就用全局默认，再过一遍路由）
+      const model = bot.defaultModel || app.config.llm.defaultModel || "";
+      const mode = await app.agent.importSession(bot.id, conv.id, model ? app.routeModel(bot.id, model) : "", seedEntries(session), seedText(session));
+      return send(res, 201, { bot: publicBot(bot), imported: { source, messages: rows.length, mode } });
     }
     if (seg[0] === "bots") {
       if (seg.length === 1) {
@@ -198,7 +243,8 @@ export function botsRoutes(ctx: WebContext, previews = new FilePreviews()): Rout
           // 机器人默认和全局默认：发消息时服务端可能换掉了已不在列表里的模型（core/model-check.ts），页面据此刷新
           botModel: app.store.getBot(id)?.defaultModel ?? "",
           defaultModel: app.config.llm.defaultModel || "",
-          messages: conv ? app.store.listMessages(conv.id, 200).filter((x) => x.id <= cut).map(publicMessage) : [],
+          // 从别的代理迁来的对话：迁入的那一段全部带上（往上翻就是原来的整段），不受平常这 200 条的限制
+          messages: conv ? app.store.listMessages(conv.id, 200 + (Number(app.store.getKV(IMPORTED_COUNT + conv.id)) || 0)).filter((x) => x.id <= cut).map(publicMessage) : [],
           // 用户主动开新对话的时刻：对话里在这些位置画「已开始新对话」分隔线（上下文管家自动换段不画）
           dividers: conv ? app.store.manualSegmentTimes(conv.id) : [],
           pending: app.store.listApprovals({ status: "pending", conversationId: consoleConvId(id), limit: 50 }).map((r) => publicApproval(r, app.store)),

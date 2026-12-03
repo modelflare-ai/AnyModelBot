@@ -9,6 +9,7 @@ export default {
   },
   "discover": "看看现成的官方 Bot →",
   "orDiscover": "或者看看现成的官方 Bot →",
+  "fromSession": "这台电脑上有 {source} 的会话，在这里接着聊 →",
   "normalBody": "直接说你想做什么。在信息面板里可以把它接到微信、飞书。",
   "collapse": "收起到左下角",
   "hiddenToast": "已隐藏上手清单，可以在「设置 › 常规」里重新打开。",

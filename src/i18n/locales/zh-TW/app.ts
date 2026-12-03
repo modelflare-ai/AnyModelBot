@@ -27,4 +27,6 @@ export default {
   // 資料目錄鎖（store/lock.ts）：同一個資料目錄只能有一個宿主
   data_dir_locked: "資料目錄 {dir} 正被另一個 anymodel bot 程序使用（{who}）。先結束它，或者換一個資料目錄（AMB_DATA_DIR）。",
   data_dir_locked_remote: "{host} 上的 pid {pid}",
+  whatsapp_connected: "WhatsApp 帳號「{name}」已連接",
+  media_voice_failed: "語音（沒能轉成文字：{error}）",
 } satisfies TranslatedCatalog["app"];

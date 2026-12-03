@@ -40,7 +40,7 @@ export default {
     },
     "channels": {
       "label": "Sohbet uygulamaları",
-      "sub": "Slack · Telegram · Discord",
+      "sub": "WhatsApp · Slack · Telegram · Discord",
       "body": "Bu uygulamalardaki mesajlar doğası gereği onların sunucularından geçer."
     }
   },

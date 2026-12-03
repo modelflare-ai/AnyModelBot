@@ -1,7 +1,7 @@
 export default {
   "h2": "Lo encuentras dondequiera que estés.",
   "h2dim": "El mismo bot, la misma memoria.",
-  "lead": "Escritorio, Docker y navegador, además de Slack, Telegram o Discord en tu teléfono.",
+  "lead": "Escritorio, Docker y navegador, además de WhatsApp, Slack, Telegram o Discord en tu teléfono.",
   "items": {
     "desktop": {
       "title": "Escritorio",
@@ -31,7 +31,7 @@ export default {
   "chatBody": "Una vez conectado, puedes enviarle tareas desde tu teléfono; la computadora o el servidor donde corre el bot tiene que estar encendido y en línea.",
   "howTo": "Ver los pasos",
   "guideTitle": "Guía de configuración",
-  "note": "Todavía no hay app independiente para iOS/Android; en el teléfono, chatea con él en Slack, Telegram o Discord. La consola web es local o autoalojada, no una app web en la nube.",
+  "note": "Todavía no hay app independiente para iOS/Android; en el teléfono, chatea con él en WhatsApp, Slack, Telegram o Discord. La consola web es local o autoalojada, no una app web en la nube.",
   "browserGuide": {
     "title": "Consola web local",
     "steps": [

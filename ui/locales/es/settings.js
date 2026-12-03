@@ -68,6 +68,7 @@ export default {
       weixin: "Escanea un código QR con WeChat en tu teléfono",
       feishu: "Escanea un código con Feishu en tu teléfono. La app se crea automáticamente",
       telegram: "Crea un bot con @BotFather y pega su token",
+      whatsapp: "Escanea un código QR con WhatsApp en tu teléfono",
       slack: "Crea una app de Slack y pega dos tokens",
       discord: "Crea una app de Discord y pega el token de su bot"
     },
@@ -101,6 +102,10 @@ export default {
         "Busca {bot} en Telegram y envía {cmd} para crear un bot",
         "Escribe abajo el token que te da"
       ],
+      whatsapp: [
+        "En tu teléfono, abre WhatsApp, entra en Ajustes › Dispositivos vinculados y toca Vincular un dispositivo",
+        "Escanea el código QR de abajo"
+      ],
       slack: [
         "En {link}, crea una app, activa Socket Mode y genera un App-Level Token con {conn}",
         "Dale al Bot Token {s1}, {s2}, {s3} y {s4}, y suscríbete al evento {event}",
@@ -124,6 +129,12 @@ export default {
         "Escanea el código con Feishu en tu teléfono para permitirle leer tus chats y mensajes"
       ]
     },
+    whatsappRisk: "Esto vincula este equipo a tu WhatsApp como un dispositivo. No es una API oficial para bots. WhatsApp desaconseja las respuestas automáticas y puede restringir algunas cuentas; si te preocupa, usa un número que te importe menos.",
+    tryItWhatsapp: "En WhatsApp, abre el chat contigo mismo (el contacto marcado como «Tú») y envía un mensaje o una nota de voz",
+    viaScanWhatsapp: "Código QR de WhatsApp",
+    waQrAlt: "Código QR para vincular WhatsApp",
+    whatsappOthers: "Otras personas pueden pedir usarlo",
+    whatsappOthersHint: "Actívalo cuando el bot tenga su propio número: los mensajes de otras personas se convierten en solicitudes y solo pueden chatear cuando las apruebes. Déjalo desactivado si vinculaste tu número habitual; de lo contrario, todo el que te escriba recibirá una respuesta automática.",
     tryIt: "Envíale un mensaje en {channel}",
     switchBot: "Para hablar con otro bot, envía /bot y su nombre",
     ownerWaiting: "Esperando tu primer mensaje. Quien escriba primero se convierte en el propietario, y todos los demás necesitan su aprobación.",
@@ -135,6 +146,7 @@ export default {
     limit: {
       weixin: "La regla de WeChat: por cada mensaje que envías, puede responder hasta 10 veces en un plazo de 24 horas.",
       telegram: "Por ahora solo se atienden los chats directos. Los mensajes enviados mientras la app está cerrada se recuperan si la vuelves a abrir en un plazo de 24 horas.",
+      whatsapp: "Solo responde en tu chat contigo mismo (el contacto marcado como «Tú»). No lee ni responde los mensajes que te envían otras personas. Sus respuestas cuentan como enviadas por ti, así que el teléfono no te avisa. Los mensajes que envíes con la app cerrada se recuperan en un plazo de 24 horas.",
       slack: "Por ahora solo se atienden los chats directos. Los mensajes enviados mientras la app está cerrada no se reciben.",
       discord: "Por ahora solo se atienden los chats directos. Los mensajes enviados mientras la app está cerrada no se reciben."
     },
@@ -314,8 +326,8 @@ export default {
     },
     lowBalancePush: {
       name: "Enviar también las alertas a tus apps de chat",
-      sub: "Las envía tu bot: en WeChat, a quien escaneó el código QR de inicio de sesión (tiene que haber escrito recientemente); en Feishu, al chat directo más reciente; en Telegram, Slack y Discord, al propietario",
-      keys: "notificación push alerta push alert wechat feishu lark telegram slack discord",
+      sub: "Las envía tu bot: en WeChat, a quien escaneó el código QR de inicio de sesión (tiene que haber escrito recientemente); en Feishu, al chat directo más reciente; en Telegram, WhatsApp, Slack y Discord, al propietario",
+      keys: "notificación push alerta push alert wechat feishu lark telegram whatsapp slack discord",
     },
     usage: {
       name: "Uso",

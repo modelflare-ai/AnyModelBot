@@ -9,6 +9,7 @@ export default {
   },
   "discover": "Browse ready-made official Bots →",
   "orDiscover": "Or browse ready-made official Bots →",
+  "fromSession": "This computer has {source} sessions. Continue one here →",
   "normalBody": "Just say what you need. You can connect it to Slack, Telegram or Discord from the info panel.",
   "collapse": "Minimize to sidebar",
   "hiddenToast": "Checklist hidden. You can turn it back on in Settings › General.",

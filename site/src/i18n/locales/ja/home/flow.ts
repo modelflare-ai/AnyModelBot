@@ -40,7 +40,7 @@ export default {
     },
     channels: {
       label: "チャットサービス",
-      sub: "Slack · Telegram · Discord",
+      sub: "WhatsApp · Slack · Telegram · Discord",
       body: "各サービスでのメッセージは、そのサービスのサーバーを経由します。",
     },
   },

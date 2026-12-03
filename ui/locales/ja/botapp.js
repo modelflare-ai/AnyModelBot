@@ -24,6 +24,7 @@ export default {
     "channel-send": "チャットチャネルへの自発的な送信",
     "computer-use": "コンピューターの操作",
     accounts: "連携したアカウントの利用",
+    castaly: "Modelflare アカウントで Castaly の制作を行う（残高を使います）",
   },
   intro: {
     hello: "こんにちは、{name}です。",

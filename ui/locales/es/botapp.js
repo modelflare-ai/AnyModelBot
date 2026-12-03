@@ -24,6 +24,7 @@ export default {
     "channel-send": "Enviar mensajes a canales de chat por su cuenta",
     "computer-use": "Controlar tu computadora",
     accounts: "Usar las cuentas que conectaste",
+    castaly: "Crear en Castaly con tu cuenta de Modelflare (gasta tu saldo)",
   },
   intro: {
     hello: "Hola, soy {name}.",

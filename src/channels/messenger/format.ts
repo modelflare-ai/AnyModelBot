@@ -1,5 +1,6 @@
 /**
- * 模型写的 Markdown → 各平台能显示的格式。Discord 基本原样；Slack 有自己的 mrkdwn；Telegram 用 HTML 模式（比 MarkdownV2 好转义）。
+ * 模型写的 Markdown → 各平台能显示的格式。Discord 基本原样；Slack 有自己的 mrkdwn；Telegram 用 HTML 模式（比 MarkdownV2 好转义）；
+ * WhatsApp 有自己的一套标记（*粗* _斜_ ~删~），没有链接和标题。
  * 只转常见的（标题、粗斜体、删除线、行内代码、代码块、链接、列表）。转错了 Telegram 会拒收，那时改发纯文本（见 telegram.ts）。
  */
 import { splitText } from "../../core/types.js";
@@ -101,6 +102,31 @@ export function toSlackMrkdwn(md: string): string {
         .replace(/^[ \t]*#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$/gm, `${BOLD}$1${BOLD}`)
         .replace(/^([ \t]*)[-*+][ \t]+/gm, "$1• ")
         .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, "<$2|$1>")
+        .replace(/\*\*(?=\S)(.+?)(?<=\S)\*\*/g, `${BOLD}$1${BOLD}`)
+        .replace(/(?<![\w_])__(?=\S)(.+?)(?<=\S)__(?![\w_])/g, `${BOLD}$1${BOLD}`)
+        .replace(/(?<![\w*])\*(?=[^\s*])([^*\n]+?)(?<=[^\s*])\*(?![\w*])/g, "_$1_")
+        .replace(/~~(?=\S)(.+?)(?<=\S)~~/g, "~$1~")
+        .replaceAll(BOLD, "*");
+      return restore(out);
+    })
+    .join("")
+    .trim();
+}
+
+/**
+ * Markdown → WhatsApp 的标记：粗体单星号、斜体下划线、删除线单波浪号，行内代码和代码块照旧。
+ * 没有标题（转成粗体）、没有带文字的链接（写成「文字 (地址)」，地址本身 WhatsApp 会变成可点的）。
+ */
+export function toWhatsAppText(md: string): string {
+  const BOLD = "\u0001";
+  return segments(fenceTables(md))
+    .map((seg) => {
+      if (seg.code) return `\`\`\`\n${seg.text}\n\`\`\``;
+      const { text, restore } = stashCode(seg.text, (c) => `\`${c}\``);
+      const out = text
+        .replace(/^[ \t]*#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$/gm, `${BOLD}$1${BOLD}`)
+        .replace(/^([ \t]*)[*+][ \t]+/gm, "$1- ")
+        .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label: string, url: string) => (label === url ? url : `${label} (${url})`))
         .replace(/\*\*(?=\S)(.+?)(?<=\S)\*\*/g, `${BOLD}$1${BOLD}`)
         .replace(/(?<![\w_])__(?=\S)(.+?)(?<=\S)__(?![\w_])/g, `${BOLD}$1${BOLD}`)
         .replace(/(?<![\w*])\*(?=[^\s*])([^*\n]+?)(?<=[^\s*])\*(?![\w*])/g, "_$1_")

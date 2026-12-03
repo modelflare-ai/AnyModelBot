@@ -24,7 +24,7 @@ export default {
     "pc": "Runs on your computer",
     "phone": "Chat from your phone"
   },
-  "link": "Slack, Telegram & more",
+  "link": "WhatsApp, Telegram & more",
   "perks": [
     {
       "title": "The job lives in the persona",

@@ -1,6 +1,6 @@
 // access · zh-TW
 export default {
-  channel: { web: "網頁", feishu: "飛書", weixin: "微信", telegram: "Telegram", slack: "Slack", discord: "Discord" },
+  channel: { web: "網頁", feishu: "飛書", weixin: "微信", telegram: "Telegram", whatsapp: "WhatsApp", slack: "Slack", discord: "Discord" },
   source: {
     request: "你允許的",
     migration: "升級前已在使用",

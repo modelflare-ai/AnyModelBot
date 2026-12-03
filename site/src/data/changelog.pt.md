@@ -4,6 +4,20 @@
 
 Aqui estão as mudanças que você vai notar no app. Para versões mais antigas, veja as [versões no GitHub](https://github.com/modelflare-ai/AnyModelBot/releases).
 
+## 0.1.52 - 2026-12-03
+
+### Novidades
+
+- **WhatsApp:** adicione o WhatsApp em Configurações › Canais de chat e escaneie o QR code com o WhatsApp do celular (Dispositivos conectados › Conectar dispositivo). Não precisa de endereço público nem de conta comercial. Depois, converse com o bot na sua conversa com você mesmo (o contato marcado como “você”): as mensagens que começam com o nome do bot são as respostas dele. Imagens e arquivos funcionam nos dois sentidos, e a resposta é enviada quando fica pronta. Por padrão, ele só responde nessa conversa; as mensagens que outras pessoas mandam para você não são lidas nem respondidas. Se o bot tiver um número só dele, ative “Outras pessoas podem pedir para usar”. Isso conecta seu computador ao seu WhatsApp como um dispositivo. Não é uma API oficial para bots, e o WhatsApp pode restringir algumas contas, como a tela avisa antes de escanear. Em português e espanhol, a lista de primeiros passos agora conecta o WhatsApp primeiro.
+- **Mensagens de voz viram texto:** mande um áudio para o bot no WhatsApp, Telegram, Discord ou Slack e ele recebe a transcrição e responde. O idioma é detectado automaticamente; até 25 MB por mensagem. A transcrição passa pela sua conexão com a Modelflare, ou pela OpenAI se você não conectou a Modelflare mas adicionou uma chave oficial da OpenAI. Quando não dá para transcrever, o bot explica o motivo. As mensagens de voz do WeChat continuam usando a transcrição do próprio WeChat.
+- **Novo bot do catálogo, Castaly:** uma bancada para imagens e vídeos, fixada no topo da barra lateral. Ele divide uma série de pôsteres, um conjunto de imagens de produto ou um curta em obras e finaliza uma por uma, lembrando seus personagens, produtos, estilos e regras permanentes. Salve como receitas o que você faz com frequência e organize a página inicial do seu jeito. Ele gera no Castaly com a conta Modelflare em que você entrou: os resultados aparecem em castaly.ai, e o que você fez lá pode ser trazido para continuar. Também melhora a nitidez de vídeos e interpola quadros. Publicar na comunidade do Castaly, retirar uma publicação e excluir registros de criação sempre perguntam a você antes.
+- **Continue uma sessão do Claude Code ou do Codex:** ao criar um bot no app de desktop, você pode escolher uma sessão do Claude Code ou do Codex neste computador. A conversa inteira vem como está, e você continua aqui.
+
+### Melhorias e correções
+
+- **Conversas longas lembram mais:** a compactação do contexto não começa mais cedo demais (modelos com janela de 128k compactavam por volta de 30.000 tokens), e o resumo agora é escrito para um assistente pessoal: quem você é, o que você quer, suas preferências e correções, o que está feito e o que ainda está em aberto. Quando a conversa passa para um novo trecho, a nota de passagem mantém o que ainda vale da nota anterior, então as coisas mais antigas sobrevivem a várias passagens. Se a sessão antiga não puder ser restaurada, a nova ainda começa com sua memória e as mensagens recentes.
+- **Registro de trabalho e consulta do que foi dito:** os bots mantêm um registro de trabalho datado do que foi concluído e decidido. As 10 entradas mais recentes abrem cada conversa, e você pode ler e excluir na página de memória. Quando a memória principal está cheia, as memórias novas não são mais descartadas em silêncio: o bot organiza primeiro e guarda o restante em tópicos. Os bots também podem procurar o que foi dito antes na mesma conversa.
+
 ## 0.1.51 - 2026-12-02
 
 ### Novidades

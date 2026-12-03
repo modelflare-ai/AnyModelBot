@@ -14,6 +14,7 @@ export function placeLine(p: ChatPlace): string {
   const chat = p.kind === "group" ? "群聊" : "私聊";
   if (p.channel === "weixin") return `微信${chat}（手机上看，只显示纯文本）`;
   if (p.channel === "feishu") return `飞书${chat}（支持 Markdown）`;
+  if (p.channel === "whatsapp") return `WhatsApp ${chat}（手机上看；有粗体、斜体、列表和代码，没有标题和表格；对方发的语音已经转成文字）`;
   if (p.channel === "web") return p.kind === "group" ? "应用里的群聊，有多个机器人一起聊（支持 Markdown、LaTeX 公式和 Mermaid 图表）" : "本机网页对话（支持 Markdown、LaTeX 公式和 Mermaid 图表）";
   return `${p.channel}${chat}`;
 }

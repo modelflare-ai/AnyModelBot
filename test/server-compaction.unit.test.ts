@@ -30,6 +30,7 @@ import {
   usageOf,
   type CompactionEvent,
 } from "../src/agent/server-compaction.js";
+import { dshLine } from "../src/agent/context-lines.js";
 
 const LEAD = { role: "developer", content: "SYSTEM PROMPT" };
 const TOOLS = [{ type: "function", name: "bash", description: "run", parameters: { type: "object", properties: { command: { type: "string" } }, required: ["command"] }, strict: false }];
@@ -171,10 +172,14 @@ describe("服务端压缩：纯函数", () => {
     delete process.env.AMB_SERVER_COMPACTION_TOKENS;
     expect(compactLine(1_050_000, 32_000)).toBe(200_000);
     expect(compactLine(400_000, 32_000)).toBe(200_000);
-    // 256k：DSH 在 min(204.8k, 158.5k) 压缩，服务端压缩要在它之前
+    // 256k：DSH 在 min(204.8k, 168k) 压缩（余量按模型算，见 context-lines.ts），服务端压缩要在它之前
     expect(compactLine(256_000, 32_000)).toBe(128_000);
-    expect(compactLine(200_000, 32_000)).toBeLessThan(200_000 - 32_000 - 65_536);
-    expect(compactLine(64_000, 16_000)).toBe(0);
+    expect(compactLine(200_000, 32_000)).toBe(100_000);
+    expect(compactLine(200_000, 32_000)).toBeLessThan(dshLine(200_000, 32_000));
+    // 128k：DSH 在 72k 压缩，服务端压缩在它的 85%
+    expect(compactLine(128_000, 32_000)).toBe(61_200);
+    expect(compactLine(64_000, 16_000)).toBe(30_600);
+    expect(compactLine(32_000, 8_000)).toBe(0);
     process.env.AMB_SERVER_COMPACTION_TOKENS = "1234";
     expect(compactLine(1_050_000, 32_000)).toBe(1234);
   });

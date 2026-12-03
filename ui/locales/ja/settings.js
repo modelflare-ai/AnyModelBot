@@ -67,6 +67,7 @@ export default {
       "weixin": "スマートフォンの WeChat で QR コードをスキャン",
       "feishu": "スマートフォンの Feishu でスキャン（アプリは自動で作成）",
       "telegram": "@BotFather でボットを作成し、トークンを入力",
+      "whatsapp": "スマートフォンの WhatsApp で QR コードを読み取る",
       "slack": "Slack アプリを作成し、トークンを2つ入力",
       "discord": "Discord アプリを作成し、ボットトークンを入力"
     },
@@ -100,6 +101,10 @@ export default {
         "Telegram で {bot} を探し、{cmd} を送ってボットを作成する",
         "受け取ったトークンを下に入力する"
       ],
+      "whatsapp": [
+        "スマートフォンの WhatsApp で「設定」›「リンク済みデバイス」を開き、「デバイスをリンク」をタップする",
+        "下の QR コードを読み取る"
+      ],
       "slack": [
         "{link} でアプリを作成し、Socket Mode を有効にして {conn} 付きの App-Level Token を生成する",
         "Bot Token に {s1}、{s2}、{s3}、{s4} を追加し、イベント {event} を購読する",
@@ -123,6 +128,12 @@ export default {
         "スマートフォンの Feishu でスキャンして、チャットとメッセージの読み取りを許可する"
       ]
     },
+    "whatsappRisk": "このパソコンを WhatsApp のデバイスとしてリンクします。公式のボット API ではありません。WhatsApp は自動返信を推奨しておらず、アカウントが制限されることがあります。気になる場合は、あまり使っていない番号を使ってください。",
+    "tryItWhatsapp": "WhatsApp で自分宛てのチャット（自分にメッセージ）を開き、メッセージか音声を送ってみる",
+    "viaScanWhatsapp": "WhatsApp の QR コード",
+    "waQrAlt": "WhatsApp リンク用 QR コード",
+    "whatsappOthers": "ほかの人も利用を申請できる",
+    "whatsappOthersHint": "ボット専用の番号を用意したときにオンにします。ほかの人からのメッセージは利用リクエストになり、承認した人だけがチャットできます。普段使いの番号をリンクした場合はオフのままにしてください。オンにすると、メッセージを送ってきた全員に自動返信が届きます。",
     "tryIt": "{channel} でメッセージを送ってみる",
     "switchBot": "別のボットと話すには /bot と名前を送る",
     "ownerWaiting": "最初のメッセージを待っています。最初にメッセージを送った人が所有者になり、他の人は所有者の許可が必要です。",
@@ -134,6 +145,7 @@ export default {
     "limit": {
       "weixin": "WeChat の規定：メッセージ1件につき、24時間以内に最大10件まで返信できます。",
       "telegram": "現在は1対1のチャットのみ対応しています。アプリを閉じている間のメッセージは、24時間以内なら後から受信できます。",
+      "whatsapp": "返信するのは自分宛てのチャット（自分にメッセージ）だけです。ほかの人から届いたメッセージは読まず、返信もしません。ボットの返信は自分が送った扱いになるため、スマートフォンに通知は出ません。アプリを閉じている間に送ったメッセージは、24時間以内なら後から処理します。",
       "slack": "現在は1対1のチャットのみ対応しています。アプリを閉じている間のメッセージは受信できません。",
       "discord": "現在は1対1のチャットのみ対応しています。アプリを閉じている間のメッセージは受信できません。"
     },
@@ -329,8 +341,8 @@ export default {
     },
     "lowBalancePush": {
       "name": "チャットアプリにも通知する",
-      "sub": "ボットから送信します。WeChat はログイン用 QR コードを読み取った人（最近のメッセージ送信が必要）、Feishu は直近のダイレクトチャット、Telegram・Slack・Discord は所有者に通知します",
-      "keys": "プッシュ 通知 WeChat Feishu Lark Telegram Slack Discord"
+      "sub": "ボットから送信します。WeChat はログイン用 QR コードを読み取った人（最近のメッセージ送信が必要）、Feishu は直近のダイレクトチャット、Telegram・WhatsApp・Slack・Discord は所有者に通知します",
+      "keys": "プッシュ 通知 WeChat Feishu Lark Telegram WhatsApp Slack Discord"
     },
     "usage": {
       "name": "利用状況",

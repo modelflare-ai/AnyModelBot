@@ -1,0 +1,304 @@
+{
+  "sample": true,
+  "selectedProjectId": "sample-osmanthus",
+  "workbench": {
+    "name": "Çay dükkânı görselleri",
+    "about": "Çay dükkânım için lansman afişleri, sosyal medya kapakları ve kutu açılış filmleri",
+    "start": "home",
+    "home": [
+      "todo",
+      "recipes",
+      "projects",
+      "assets",
+      "rules"
+    ],
+    "defaults": {
+      "imageRatio": "3:4",
+      "videoRatio": "9:16",
+      "takes": 1
+    },
+    "recipes": [
+      {
+        "id": "launch-posters",
+        "name": "Lansman afişleri",
+        "kind": "image",
+        "count": 4,
+        "ratio": "3:4",
+        "spec": "3:4 · 2K",
+        "style": "Sıcak doğal ışık, ahşap masa ve seramik. Temiz ve ferah bir kare; stüdyo havası olmasın.",
+        "note": "Her sezonun lansmanı için, 4'lü set",
+        "assetIds": [
+          "tea-tin",
+          "brand-look"
+        ]
+      },
+      {
+        "id": "social-cover",
+        "name": "Sosyal medya kapağı",
+        "kind": "image",
+        "count": 3,
+        "ratio": "3:4",
+        "spec": "3:4 · 2K",
+        "style": "Çoğunlukla yukarıdan çekim, üstte başlık için boşluk.",
+        "note": "Sosyal medya paylaşımları için",
+        "assetIds": [
+          "tea-tin"
+        ]
+      },
+      {
+        "id": "unboxing-film",
+        "name": "Kutu açılış filmi",
+        "kind": "video",
+        "count": 1,
+        "ratio": "9:16",
+        "spec": "9:16 · 720p · 5 sn",
+        "style": "Kamera ürüne yavaşça yaklaşır; az hareket, sabit kadraj.",
+        "note": "İlk kare olarak onaylanmış ana afişi kullanır",
+        "assetIds": [
+          "tea-tin"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "a1",
+        "label": "Işık daha sıcak",
+        "prompt": "Işığı daha sıcak ve yumuşak yap; gerisini değiştirme.",
+        "kind": "any"
+      },
+      {
+        "id": "a2",
+        "label": "Arka plan daha sade",
+        "prompt": "Arka plandaki gereksiz şeyleri kaldır, sade ve ferah kalsın; ana nesneyi değiştirme.",
+        "kind": "image"
+      },
+      {
+        "id": "a3",
+        "label": "Başka bir açı",
+        "prompt": "Aynı sahneyi başka bir kamera açısından göster; gerisini değiştirme.",
+        "kind": "any"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "sample-osmanthus",
+      "title": "Osmanthuslu Oolong · sonbahar lansmanı",
+      "kind": "mixed",
+      "path": "",
+      "rev": 1,
+      "works": 5,
+      "finals": 1,
+      "updatedAt": "2026-11-28 16:40",
+      "archived": false,
+      "review": 2,
+      "cover": "./samples/poster-b.svg"
+    }
+  ],
+  "assets": [
+    {
+      "id": "tea-tin",
+      "name": "Osmanthuslu oolong kutusu",
+      "kind": "product",
+      "file": "./samples/tin.svg",
+      "note": "100 g teneke kutu, koyu yeşil gövde ve altın bant. Bant her zaman kameraya bakar.",
+      "source": "upload"
+    },
+    {
+      "id": "brand-look",
+      "name": "Marka renkleri ve dokusu",
+      "kind": "style",
+      "file": "./samples/style.svg",
+      "note": "Kehribar altını, çam yeşili, kiremit ve krem. Sıcak doğal ışık.",
+      "source": "upload"
+    }
+  ],
+  "preferences": [
+    {
+      "id": "p1",
+      "text": "Görselde yazı ve filigran olmasın; yazıyı sonra kendim eklerim",
+      "at": "2026-11-20 10:12"
+    },
+    {
+      "id": "p2",
+      "text": "Ürünün bandı her zaman kameraya baksın",
+      "at": "2026-11-28 15:30"
+    },
+    {
+      "id": "p3",
+      "text": "Sosyal medya görselleri her zaman 3:4",
+      "at": "2026-11-28 15:41"
+    }
+  ],
+  "sampleProject": {
+    "id": "sample-osmanthus",
+    "title": "Osmanthuslu Oolong · sonbahar lansmanı",
+    "kind": "mixed",
+    "goal": "Yeni osmanthuslu oolong için lansman materyalleri: mağaza ana görselleri, bir sosyal medya kapağı ve kısa bir kutu açılış filmi. Sakin öğleden sonraları seven 25–35 yaş arası çay severler için.",
+    "style": "Öğleden sonra pencere kenarında sıcak doğal ışık. Altın bantlı koyu yeşil teneke kutu, ahşap masa, seramik, birkaç osmanthus çiçeği. Temiz ve ferah bir kare; stüdyo havası olmasın.",
+    "styleAssets": [
+      "tea-tin",
+      "brand-look"
+    ],
+    "spentUsd": 0.4,
+    "works": [
+      {
+        "id": "w1",
+        "title": "Ana afiş",
+        "kind": "image",
+        "spec": "3:4 · 2K",
+        "brief": "Kutu ahşap masanın üzerinde, arkada osmanthus dalları ve sıcak bir gökyüzü: sonbaharın yeni ürünü olduğu hemen anlaşılsın.",
+        "status": "final",
+        "chosen": "t2",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/poster-a.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "Ahşap bir masanın ortasında duran koyu yeşil bir çay kutusu, altın bant kameraya bakıyor, arkada açık gri-yeşil bir duvar ve birkaç osmanthus çiçeği, yumuşak dağınık ışık, dikey kompozisyon, üstte boşluk, ürün fotoğrafı, görselde yazı yok.",
+            "params": "size 1024x1536 · quality high",
+            "refs": [
+              "asset:tea-tin"
+            ],
+            "taskId": "ct_4f1c20a9",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 15:20",
+            "note": "İlk sürüm, ışık biraz soğuk",
+            "outputId": "co_4f1c20a9"
+          },
+          {
+            "id": "t2",
+            "file": "./samples/poster-b.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "Ahşap bir masanın üzerinde koyu yeşil bir çay kutusu, altın bant kameraya bakıyor, yanında buharı tüten bir fincan çay; arkada sıcak bir gün batımı ve bir osmanthus dalı, öğleden sonra doğal ışığı, dikey kompozisyon, üstte boşluk, yaşam tarzı ürün fotoğrafı, görselde yazı yok.",
+            "params": "size 1024x1536 · quality high",
+            "refs": [
+              "asset:tea-tin",
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f1c7be2",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 15:34",
+            "note": "İstendiği gibi düzeltildi: sıcak gün batımı, bir osmanthus dalı ve bir fincan sıcak çay",
+            "outputId": "co_4f1c7be2",
+            "share": {
+              "id": "cs_7d20e1",
+              "status": "published",
+              "mode": "output_only",
+              "at": "2026-11-28 16:52"
+            }
+          }
+        ]
+      },
+      {
+        "id": "w2",
+        "title": "Kutu yakın çekim",
+        "kind": "image",
+        "spec": "4:3 · 2K",
+        "brief": "Altın bandın ve kapağın dokusu yakından, arka plan bulanık.",
+        "status": "review",
+        "chosen": "t1",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/closeup.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "Bir çay kutusunun üst kısmının makro yakın çekimi: altın kapağın ve bandın metal dokusu, koyu yeşil gövde, arkada sıcak bulanık ışık noktaları, sığ alan derinliği, görselde yazı yok.",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:tea-tin"
+            ],
+            "taskId": "ct_4f21d305",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:02",
+            "outputId": "co_4f21d305"
+          }
+        ]
+      },
+      {
+        "id": "w3",
+        "title": "Öğleden sonra çay masası",
+        "kind": "image",
+        "spec": "4:3 · 2K",
+        "brief": "Pencere kenarındaki ahşap masada toprak demlik, fincan ve kutu.",
+        "status": "review",
+        "chosen": "t2",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/scene-a.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "Pencere kenarındaki ahşap masada toprak bir demlik ve beyaz porselen fincan, fincanda kehribar rengi çay, içeri süzülen öğleden sonra güneşi, sıcak tonlar, gündelik bir sahne, görselde yazı yok.",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f2409c1",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:15",
+            "note": "Bu sürümde kutu yok",
+            "outputId": "co_4f2409c1"
+          },
+          {
+            "id": "t2",
+            "file": "./samples/scene-b.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "Pencere kenarındaki ahşap masada, toprak demliğin solunda koyu yeşil bir çay kutusu, altın bant kameraya bakıyor; beyaz porselen fincanda buharı tüten kehribar rengi çay; sıcak öğleden sonra güneşi, gündelik bir sahne, görselde yazı yok.",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:tea-tin",
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f29ae77",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:40",
+            "note": "İstendiği gibi düzeltildi: kutu demliğin yanında, ışık daha sıcak",
+            "outputId": "co_4f29ae77"
+          }
+        ]
+      },
+      {
+        "id": "w4",
+        "title": "Sosyal medya kapağı",
+        "kind": "image",
+        "spec": "3:4 · 2K",
+        "brief": "Yeni demlenmiş bir fincan çay yukarıdan, yanında kutunun bir köşesi, üstte boşluk.",
+        "status": "planned",
+        "takes": [],
+        "prompt": "Yeni demlenmiş bir fincan osmanthuslu oolong yukarıdan; altın rengi çay, fincanın kenarında buhar. Sağ alt köşede koyu yeşil kutunun bir köşesi, altın bant kameraya bakıyor. Açık renkli ahşap masa, öğleden sonranın sıcak doğal ışığı, üstteki üçte birlik bölüm boş, dikey kompozisyon, yaşam tarzı ürün fotoğrafı, görselde yazı yok."
+      },
+      {
+        "id": "w5",
+        "title": "Kutu açılış filmi",
+        "kind": "video",
+        "spec": "9:16 · 720p · 5 sn",
+        "brief": "Bir el kutuyu masaya bırakır, kamera yavaşça banda yaklaşır, buhar yükselir. İlk kare ana afiş.",
+        "status": "planned",
+        "takes": []
+      }
+    ],
+    "log": [
+      {
+        "at": "2026-11-28 15:05",
+        "text": "Proje oluşturuldu, 5 iş planlandı"
+      },
+      {
+        "at": "2026-11-28 15:20",
+        "text": "Ana afiş: 1. sürüm üretildi"
+      },
+      {
+        "at": "2026-11-28 15:34",
+        "text": "Ana afiş: istendiği gibi 2. sürüm yapıldı, onaylandı"
+      },
+      {
+        "at": "2026-11-28 16:40",
+        "text": "Kutu yakın çekim ve çay masası: birer sürüm; çay masası 2. sürüme düzeltildi"
+      }
+    ]
+  }
+}

@@ -144,7 +144,7 @@ export interface WeixinAccount {
   updatedAt: number;
 }
 
-/** Telegram、Slack、Discord 的连接凭据（只在本机库里，不随机器人设置返回给界面） */
+/** Telegram、Slack、Discord 的连接凭据（只在本机库里，不随机器人设置返回给界面）。WhatsApp 没有凭据：这里存账号是谁和一个开关，登录态在 <dataDir>/whatsapp/ */
 export interface MessengerAccount {
   botId: string;
   channel: string;
@@ -1090,6 +1090,18 @@ export class Store {
       .run(conversationId, role, content, now, json(activity), json(extra.interim), json(extra.files), extra.ruleSource ? JSON.stringify(extra.ruleSource) : "", extra.permissionWait ? 1 : 0, extra.errorContext ? JSON.stringify(extra.errorContext) : "", json(extra.attachments), extra.generation ? JSON.stringify(extra.generation) : "");
     this.db.prepare("UPDATE conversations SET updated_at = ? WHERE id = ?").run(now, conversationId);
     return Number(res.lastInsertRowid);
+  }
+  /**
+   * 从别的代理迁来的对话（agent/session-import.ts）：一次写进一批消息，时间用原来的（at），过程（activity）原样存。
+   * 会话的更新时间记为现在。
+   */
+  importMessages(conversationId: string, rows: Array<{ role: "user" | "assistant"; content: string; at: number; activity?: unknown[] }>): number {
+    const insert = this.db.prepare("INSERT INTO messages(conversation_id, role, content, created_at, activity, interim, files, rule_source, permission_wait, error_context, attachments, generation) VALUES(?, ?, ?, ?, ?, '', '', '', 0, '', '', '')");
+    return this.transaction(() => {
+      for (const r of rows) insert.run(conversationId, r.role, r.content, r.at, r.activity?.length ? JSON.stringify(r.activity) : "");
+      this.db.prepare("UPDATE conversations SET updated_at = ? WHERE id = ?").run(Date.now(), conversationId);
+      return rows.length;
+    });
   }
   setMessageErrorContext(id: number, context: NonNullable<Message["errorContext"]>): void {
     this.db.prepare("UPDATE messages SET error_context = ? WHERE id = ?").run(JSON.stringify(context), id);

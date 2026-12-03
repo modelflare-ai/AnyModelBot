@@ -9,6 +9,7 @@ import tr from "./channels.tr";
 //
 // 不放在 i18n 里：中英文页面展示的渠道可以不同，不是同一份内容的两种语言——
 // 中文页面是微信、飞书；英文页面是 Slack、Telegram、Discord（用户 2026-11-01 定的：英文页不出现微信 / 飞书）。
+// 0.1.52 起非简体中文页面多一个 WhatsApp（扫码关联设备），排在第一个；各语言的顺序必须和英文页一致（scripts/check-i18n.ts 按位置核对 id 和 icon）。
 // 接入步骤和应用 设置 › 聊天渠道 里的说明一致（ui/screens/connections.js）。账号全局共用，所有机器人都能用。
 // 还没做好、要标出来的渠道写 soon（卡片和标签上标出来，接入指南里不放步骤），做好了再补步骤、去掉 soon。
 // 所以两边条数可以不同，check-i18n 的"结构一致"不适用；禁词扫描（scripts/banned.ts）照样覆盖这个文件。
@@ -17,7 +18,7 @@ import tr from "./channels.tr";
 // guide.qr 有值时，步骤下面附一张示意二维码（扫码登录类渠道用）。
 import type { Lang } from "../i18n";
 
-export type ChannelIcon = "chat" | "card" | "hash" | "send" | "headset";
+export type ChannelIcon = "chat" | "card" | "hash" | "send" | "headset" | "phone";
 export interface Channel {
   id: string;
   icon: ChannelIcon;
@@ -61,6 +62,19 @@ export const CHANNELS: Record<Lang, Channel[]> = {
     },
   ],
   en: [
+    {
+      id: "whatsapp", icon: "phone", title: "WhatsApp", body: "Link it with a QR code, then chat in your own “Message yourself” chat — voice notes too.", format: "Channel (linked device)",
+      guide: {
+        title: "Connect WhatsApp",
+        steps: [
+          "Open Settings → Connections → WhatsApp → Add account. A QR code appears.",
+          "On your phone, open WhatsApp Settings > Linked devices, tap Link a device and scan the code.",
+          "In WhatsApp, open the chat with yourself (Message yourself) and send a message or a voice note.",
+        ],
+        limit: "It only replies in your chat with yourself (Message yourself). Messages other people send you are never read or answered. Its replies count as sent by you, so your phone won't notify you. Messages you send while the app is closed are picked up within 24 hours. This links this computer to your WhatsApp as a device. It is not an official bot API. WhatsApp discourages automated replies and may restrict some accounts, so use a number you rely on less if that worries you.",
+        qr: "Sample QR code, can't be scanned",
+      },
+    },
     {
       id: "slack", icon: "hash", title: "Slack", body: "Message it in a Slack DM — at your desk or on your phone, pictures and files too.", format: "Channel (Socket Mode)",
       guide: {

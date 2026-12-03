@@ -98,7 +98,7 @@ import { actions as storedActions, canUndo, saveAction, type RuleAction } from "
 import { ruleMarkdown, taskMarkdown, type ExportedTaskRun } from "./export.js";
 
 /** 引用一条消息时，平台会把原文一起给我们的渠道：靠引用就认得出是哪个任务的结果 */
-const QUOTES_ORIGINAL: ReadonlySet<string> = new Set(["weixin", "telegram", "discord"]);
+const QUOTES_ORIGINAL: ReadonlySet<string> = new Set(["weixin", "telegram", "discord", "whatsapp"]);
 
 const log = logger("tasks");
 
@@ -219,7 +219,7 @@ export interface TaskServiceOptions {
 }
 
 /** 渠道单条消息最长多少字（简报超过就截断，末尾说完整内容在桌面端） */
-const CHANNEL_MAX: Record<string, number> = { weixin: 4000, feishu: 4000, telegram: 4000, slack: 4000, discord: 2000 };
+const CHANNEL_MAX: Record<string, number> = { weixin: 4000, feishu: 4000, telegram: 4000, slack: 4000, discord: 2000, whatsapp: 4000 };
 
 /** 规则用的技能出了什么问题（暂停的原因，存进 rules.paused_reason） */
 export type RuleSkillProblem = { code: "skill_deleted" | "skill_off" | "skill_ask" | "skill_blocked" | "skill_unverified"; item?: string };

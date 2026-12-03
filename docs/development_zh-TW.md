@@ -19,7 +19,7 @@ src/
   tools/         代理用的能力：連線上網搜尋（search.ts）、生圖 / 生影片（media/）、電腦操作（computer-use/）、Windows PowerShell（pwsh/）、連線應用程式——內建應用程式連接器和自訂 MCP（apps/）、現有的 Notion / 飛書帳號（accounts/）
   llm/           OpenAI 相容用戶端（模型連接介面）
   magpie/        內建 magpie 守護：隔離目錄、空閒連接埠、自動產生金鑰、健康檢查、崩潰重新啟動、乾淨結束
-  channels/      feishu/（持續連線 + CardKit）  weixin/（iLink，MIT 聲明見 LICENSE.openclaw-weixin）  messenger/（Telegram、Slack、Discord，共用一套收發）
+  channels/      feishu/（持續連線 + CardKit）  weixin/（iLink，MIT 聲明見 LICENSE.openclaw-weixin）  messenger/（Telegram、Slack、Discord、WhatsApp，共用一套收發）  voice.ts（語音訊息轉文字）
   tasks/         背景任務和規則：執行、階段、花費、保留與清理、時間表
   botkit/        目錄 Bot 框架：包格式、檢查、封裝簽名、目錄、安裝、介面靜態路由（見 docs/bot-framework.md）
   skills/        使用者自己裝的技能（ZIP 包）
@@ -113,9 +113,10 @@ docker exec amb cat /data/ui-token     # 開啟 http://<主機>:3600/?token=<權
 - 推理強度：在模型選擇面板或 設定 → 模型 裡選（自動 / 低 / 中 / 高），全域一個，下一輪生效。自動時不發任何參數，用模型預設。只對支援的模型生效：Responses 介面的推理模型、模型資料標了推理的 Chat 和 Claude（Claude 4.6 起用 adaptive + `output_config.effort`，更早的用 `budget_tokens`）。
 - 生圖 / 生影片：代理模式下機器人有 `media_models`（可用模型、預設模型、參數範圍、參考價）、`media_docs`（從 docs.modelflare.dev 即時讀該模型的請求格式）、`generate_image`、`generate_video` 四個工具，並內附一份 media 技能說明。各模型的參數格式不同，機器人按文件寫請求體，工作區裡的參考圖寫成 `workspace:路徑` 即可；Key 始終只在本程式裡，由本程式帶著該機器人用的 Key 調 Modelflare，結果存進機器人工作區的 `media/`，再交付到聊天。
 - 產生前確認：直接產生，不打擾你。機器人選了不是預設的模型、要求沒說清，都不問：它按最合理的理解產生，再說一句用了什麼。只在預計花費超過 $0.5 時（按參考價、張數、影片時長和解析度估算；影片估不出來也算）先在聊天裡問你這次用哪個模型（附提示詞、參數、參考價和為什麼問）。可以確認、換成別的模型或取消；微信回覆編號或模型名，飛書 / 網頁點選。10 分鐘內沒回答就不產生。想每次都確認：機器人設定 → 生圖 / 生影片 → 產生前確認 →「每次都問」。
+- Castaly（置頂的目錄 Bot；`bots/castaly/`、`src/tools/castaly/`、`dsh-runtime/plugins/amb-castaly.mjs`）：圖片和影片的專案工作台，做的是一整套作品而不是一張圖——專案 → 作品 → 版本，並記住你的素材和長期要求。它宣告 `castaly` 權限，因此多出 `castaly_status`、`castaly_models`、`castaly_generate`、`castaly_video_tool`、`castaly_library`、`castaly_import`、`castaly_share`、`castaly_delete` 八個工具（你自己建的機器人沒有）。工作台是使用者自己的：首頁放哪些區塊、常做的東西（配方）、作品上的快速操作、預設比例和模型都記在 `app/state.json` 的 `workbench` 裡，Bot 按使用者平常做什麼把它搭好，使用者說一句或在「調整工作台」裡就能改。本程式用登入帳戶的權杖呼叫 `{issuer}/api/connected-app/castaly/*`，所以在這裡生成和在 castaly.ai 生成是同一種任務：花你在 Castaly 能用的餘額（禮品券 → Castaly 贈送額度 → 錢包），出現在那邊的創作記錄裡；那邊做過的作品和素材也能取回工作區。模型、參數和參考素材的規則取自公開價格目錄裡每個模型的契約（`contract`），提交前先按契約粗查。每次生成先記到 `media/.jobs/castaly-<request_id>.json` 再提交，並帶 `Idempotency-Key`：結果不明時用同一個 `request_id` 取回，不重複扣費；產物存進 `app/works/`。預計花費超過上限（或機器人設成每次都問）時先問你；生成和讀創作記錄第一次用時各問一次。影片工具（`castaly_video_tool`：提升清晰度、補幀）把工作區裡的影片當成臨時素材傳到 Castaly，按影片長度計費，同樣先記錄再提交、超過上限先問，第一次用時問一次。投稿到 Castaly 社群、撤回投稿（`castaly_share`）和從創作記錄裡刪除（`castaly_delete`）每次都由本程式跳出對話框問你，不受機器人設定影響；連同提示詞、參數和參考素材一起公開只在你確認之後才送出。Castaly 的素材庫在這裡唯讀；提示詞由 Bot 自己寫和最佳化，不呼叫 Castaly 的提示詞最佳化介面。沒有登入帳戶、或伺服端還沒有這組介面時，工具會明說聯動不可用，Bot 可以改用 `generate_image` / `generate_video`。置頂由儲存庫根目錄 `catalog.json` 的 `pinned` 決定：沒用過時它在側欄「我的」的最上面。
 - 用作生圖參考（帳號登入；`src/tools/media/capabilities.ts`、`src/imagegen/`、`ui/components/composer.js`）：網頁單聊裡有圖片時，附件統計旁出現預設關閉的「用作生圖參考」切換開關。開啟後本條全部圖片按顯示順序作為參考，由宿主用右下角選的那個精確型號直接建置請求（`images_json` → `/v1/images/edits` JSON，`images_multipart` → multipart，`gemini_native` → `generateContent` 內容塊），不先呼叫聊天模型；選了純圖片生成型號時，純文字直接文生圖。能力只認 `GET /api/connected-app/model-capabilities?line=<line>`（`schema_version: 1`，每個型號的 `authorized`, `available`, `capabilities.{chat,vision,image_generation,reference_images}`, `image_generation.endpoint`, `reference_images.{encoding,max_images,formats,max_image_bytes,max_request_bytes,dimensions}`；三態寫 `supported` / `unsupported` / `unknown`，限制是數字或 `"none"`，`expires_in` 是秒數）。缺失、未知、過期或讀不到時不放行，不按型號名猜。條件不滿足時，輸入欄位外上方的一條驗證條只說最優先的原因，「切換模型」只開啟原選擇器。傳送時綁定帳號、精確型號與線路、有序的內容版本和能力修訂，提交前再復核；先寫 `media/.jobs/ref-<訊息 id>.json` 再提交，結果未知不自動重試。帳號登入時代理的 `generate_image` 也只能用目前所選型號；自訂 Key 原有行為不變。
 - 連線上網搜尋：代理的 `web_search` 不用 DeepSeek 內附的搜尋（它要 DeepSeek 的 Key），經 `amb-web-search` 外掛程式交給本程式搜。預設免費、不用設定：依次試 Exa 的公開 MCP、必應、DuckDuckGo，上次成功的先試，出錯的（限流、驗證頁、必應提供不相干的結果）跳過 10 分鐘。設定 → 網路與存取 → 連線上網搜尋 可以換成 Tavily、Exa、博查、智譜（填 Key）或自己的 SearXNG，填了就先用它，出錯時退回免費的。Key 和管道權杖一樣存在本機資料庫裡，代理程序拿不到。桌面版搜尋走系統 Proxy；命令列版用 Node 的 fetch（設 `NODE_USE_ENV_PROXY=1` 後認 `HTTPS_PROXY`）。
-- 聊天管道帳號（`src/core/routes.ts`）：微信、飛書、Telegram、Slack、Discord 的帳號也是全域的，在設定 › 聊天管道裡新增，可以起別名。訊息交給哪個機器人：這個人用 `/bot` 選過的 → 帳號的預設機器人 → 第一個機器人。`/bot` 列出機器人，發一次 `/bot 名字` 就切換並記住，之後這個對話一直和它聊。每個機器人的系統提示詞裡都有其他機器人的名單和切換方法，使用者問起時答得上來。名單和主人跟著帳號走，能用這個帳號的人可以和任何機器人聊。帳號的 key 是命名空間：升級前的管道 key 就是原來的機器人 id，登入狀態、配額、名單、佇列都不用搬，預設機器人也是原來那個。刪除機器人不影響帳號。
+- 聊天管道帳號（`src/core/routes.ts`）：微信、飛書、Telegram、Slack、Discord、WhatsApp 的帳號也是全域的，在設定 › 聊天管道裡新增，可以起別名。訊息交給哪個機器人：這個人用 `/bot` 選過的 → 帳號的預設機器人 → 第一個機器人。`/bot` 列出機器人，發一次 `/bot 名字` 就切換並記住，之後這個對話一直和它聊。每個機器人的系統提示詞裡都有其他機器人的名單和切換方法，使用者問起時答得上來。名單和主人跟著帳號走，能用這個帳號的人可以和任何機器人聊。帳號的 key 是命名空間：升級前的管道 key 就是原來的機器人 id，登入狀態、配額、名單、佇列都不用搬，預設機器人也是原來那個。刪除機器人不影響帳號。
 - 連線應用程式（`src/tools/apps/service.ts`）：全域一份（大頭貼選單 › 應用程式與技能），預設所有機器人都能用，可以按機器人、按工具收窄（機器人設定 › 應用程式）。一個應用程式在應用程式頁只有一張卡片，下面可以有多個帳號，例如對任何機器人說「看我第一個飛書和第二個飛書的訊息」，帳號用工具的 `account` 參數選（序號或名字）。
   - **內建應用程式**（`catalog.ts`）：飛書、騰訊文件、釘釘、高德地圖、語雀、Notion、GitHub、Linear、Atlassian、Canva。驗證方式和自訂連接器是同一套：授權登入（OAuth，動態註冊，`oauth.ts`）、請求標頭、查詢參數、專屬連結；語雀是隨安裝套件帶的本機程式（`vendor/yuque-mcp`，`scripts/vendor-yuque-mcp.mjs` 產生），使用者只貼上 Token。
   - **自訂連接器**：遠端 Streamable HTTP（連不上再試舊式 SSE）或本機指令，最多 20 個。貼上識別和表單 ⇄ JSON 在 `ui/lib/connector-config.js`。本機指令用登入 shell 的 PATH（`shell-path.ts`），第一次要下載軟體套件的（npx、uvx）等得久一些。
@@ -252,6 +253,15 @@ docker exec amb cat /data/ui-token     # 開啟 http://<主機>:3600/?token=<權
 - 關於我（`src/agent/about-me.ts`，存在 `memory/about-me.json`）：所有機器人共用、關於你本人的事，由原來的團隊記憶改名而來，升級時原樣搬進來（來源標「原團隊記憶」）。機器人在你本人的對話裡（應用程式裡的全部對話、管道裡主人的單聊）用 `remember` / `forget` 的 `scope: me` 讀寫，關著長期記憶的機器人不讀不寫；一次回覆最多記 3 句，位址、電話、電子信箱先出確認卡，證件號、銀行卡號和密碼類不存；你改過的句子帶鎖，機器人只能出建議卡；你刪掉的進「不再記回」名單（用小模型判斷換了說法的同一件事，名單不給模型看），親口說「記住……」才重新記。變更歷史保留 30 天，句子還保持那次變更後的樣子時可以撤銷。已開著的對話在下一則訊息前面帶上新內容；回合後的自動整理不再記你本人的事。介面：設定 › 關於我、對話裡的提示行和卡片（`ui/components/about-me.js`），通訊軟體裡提示行寫在回覆後面，回「撤銷」撤回。
 - 機器人之間傳送訊息（`src/collab/service.ts`、`src/store/collab.ts`）：你在 A 的應用程式單聊裡說「交給 B」，A 用 `message_bot` 發出（`dsh-runtime/plugins/amb-collab.mjs`）。服務層檢查已登入 Modelflare、A 和 B 目前都是 Modelflare 模型（不是自己的 API Key）、你點了 B 的名字或對 A 的建議說了好、一條使用者訊息一件、和 B 正在做的不重複、每天上限。B 做事是 B 名下的一個背景任務（`tasks.handoff_id`），名額、預算、時長上限、核准（以 B 的名義出現在 A 的對話裡，12 小時）和重新啟動還原都走任務那一套；任務、規則對話和子代理裡沒有這兩個工具，所以只發一層。B 用 `task_report` 回訊息後，A 在 `runtime.collabTurn` 裡核對（這一輪不併入新訊息，A 調 `bot_request` 讓 B 重做時這一輪的話不存），匯總後回覆你。兩人對話是一對機器人之間往來的唯讀記錄。設定 › 機器人協作：總切換開關、每件花費、時長、每天件數、重做次數。
 
+## 長對話：記憶、壓縮與換段
+
+一段對話可以一直聊下去。模型的上下文裝不下全部歷史，所以較早的內容會被壓縮或交接，原話始終留在聊天紀錄裡。
+
+- **三條線**（按 tokens，`src/agent/context-lines.ts`）：伺服器端壓縮 < 上下文管家的檢查線 < DSH 自動壓縮 < 視窗 − 最大輸出。DSH 內附的壓縮引擎給每個模型固定留 65,536 的餘量，128k 的模型約 3 萬 tokens 就開始壓縮；現在餘量按模型算（可用空間的四分之一，8,192 到 65,536 之間）。
+- **壓縮引擎**（`dsh-runtime/plugins/amb-compaction.mjs`）：繼承 DSH 的 compaction-basic，只改兩處：按模型定餘量；摘要提示詞從面向程式設計助理的換成個人助理的（使用者是誰和要什麼、偏好與糾正、做完的事和結果、事實與資料、沒做完和答應過的、下一步；用使用者的語言寫）。
+- **上下文管家**（`src/agent/steward.ts`）：回合結束時過了檢查線，請小模型判斷「換段」還是「原地壓縮」。換段時的交接便條把上一張便條裡仍然有效的內容和最近 80 則對話併在一起，所以連續換段不會把更早的事丟光；新一段的第一則訊息帶便條和最後 4 則訊息的原文。舊工作階段無法還原時，交接是上一張便條加最近 30 則對話的原文。
+- **工作日誌與記憶**（`src/agent/memory.ts`）：回合後把做完的事、定下的事記成一句一則、帶日期，按月存成主題 `log-YYYY-MM`；每段對話開頭的快照帶最近 10 則。主記憶（上限 4,000 字）超過八成時，請小模型把只在某件事上才用得上的條目挪進主題、去掉重複的；寫滿時新的記憶存進主題，不再被悄悄跳過。`recall` 的 `history` 在這段對話的聊天紀錄裡找原話，`message` 讀其中一則的全文和前後各兩則。
+
 ## 電腦操作（Computer Use）
 
 每個機器人可在 機器人設定（資訊面板的 ⚙）→ 電腦操作 中切換開關、選擇後端和核准方式；`/status` 與設定頁面會顯示目前後端、是否可用及原因。
@@ -292,6 +302,15 @@ docker exec amb cat /data/ui-token     # 開啟 http://<主機>:3600/?token=<權
 - 平台限制：使用者每發來一則訊息後 24 小時內最多可回覆 10 條；回覆在產生結束後一次發出，超過 4000 字自動分段；產生期間顯示「正在輸入」。
 - 圖片、檔案、影片：使用者發來（或引用）的會從微信 CDN 下載解密（單個最大 50 MB）。代理模式下存進機器人工作區的 `inbox/`，訊息裡寫明路徑，代理可以讀取、處理或當生圖的參考圖；能看圖的模型（Claude、GPT-5/6、Gemini、Grok 4、Kimi K3、Muse Spark 等）同時直接收到圖片本身，其餘模型只拿到路徑。Linux 版代理暫不直接收圖（sharp 在 Electron 下會崩潰），只給路徑。機器人交付的檔案（present）按圖片或檔案發回微信。
 - 登入過期（錯誤碼 -14）時自動暫停並在介面提示，重新掃碼即可。
+
+## WhatsApp 與語音轉寫
+
+- **WhatsApp**（`src/channels/messenger/whatsapp.ts`）：WhatsApp 沒有給個人帳號用的公開介面，這裡用開源程式庫 Baileys（MIT，純 JS）把本程式連結成帳號的一台裝置，和手機上「連結裝置」掃碼是同一回事，不需要公用網路位址。設定 › 聊天管道 → WhatsApp → 掃碼；登入狀態在 `<資料目錄>/whatsapp/<帳號>/`，掃碼時先寫到暫存目錄，成功後才換過去。主人就是掃碼的這個帳號。
+- 回覆只在「傳訊息給自己」的對話裡：連結的是使用者自己的號碼，別人發給他的訊息不該由機器人回答，所以其他對話的訊息在進入允許名單之前就丟棄（`App.whatsappAdmits`），不登記使用請求、不回覆。給機器人單獨準備了一個號碼時，在這個帳號的「管理」裡打開「其他人可以申請使用」，別人的訊息才按[誰能使用機器人](#誰能使用機器人)處理。
+- 機器人的回覆和使用者自己發的訊息在同一個對話裡，都算「我」發的：回覆開頭加一行粗體的機器人名字和一個不可見的標記，收訊息時靠這個標記認出自己發的回覆，不會把它再當成使用者的話。也因為算自己發的，手機不會跳通知。
+- 不靠改寫已發的訊息做串流顯示（每次改寫都帶「已編輯」標記）：生成期間顯示「正在輸入」，寫完發一則完整的回覆（`MessengerTransport.noLiveEdit`）。應用程式沒開時發來的訊息，重新連上後補上（24 小時內的）。
+- 這不是官方的機器人介面：WhatsApp 不鼓勵自動回覆，個別帳號可能受到限制，畫面在 QR Code 下面寫明。目前不支援經代理連線；打包版不帶 `sharp`，發出的圖片沒有縮圖預覽。
+- **語音轉寫**（`src/channels/voice.ts`）：WhatsApp、Telegram、Discord、Slack 的語音訊息由宿主下載後呼叫轉寫介面（OpenAI 的 `/v1/audio/transcriptions` 格式），轉出的文字當成對方說的話交給機器人；轉不了時把原因寫進訊息，機器人才能告訴對方。連了 Modelflare 就用這個機器人的 Key 發給 Modelflare，轉寫模型取這把 Key 真正能用的（`GET /v1/models?scope=authorized`），按 gpt-4o-transcribe、gpt-4o-mini-transcribe、whisper-large-v3 的順序挑，被拒絕了換下一個；沒連但填了 OpenAI 官方 Key 時直連 OpenAI；自行指定了 OpenAI 相容模型位址的部署發給那個位址。一則語音最大 25 MB，語言不指定，音訊不寫入磁碟。代理子行程拿不到任何金鑰，轉寫由宿主做。微信的語音由平台內附轉寫，不走這裡。
 
 ## 開發與測試
 

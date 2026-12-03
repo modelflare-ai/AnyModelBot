@@ -131,7 +131,7 @@ export default {
     "guideTitle": "こんにちは、{name} です",
     "guideBody": "5 分ほどで、チェックリストを通じてできることを体験できます。",
     "title": "{name} と話してみましょう",
-    "body": "ここでボットを試せます。右パネルから WeChat、Feishu、Telegram、Slack、Discord に接続できます。",
+    "body": "ここでボットを試せます。右パネルから WeChat、Feishu、Telegram、WhatsApp、Slack、Discord に接続できます。",
     "sample": "どんなことを手伝ってくれますか？",
     "helpChip": "/help でコマンドを表示"
   },

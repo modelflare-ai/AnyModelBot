@@ -1,7 +1,7 @@
 export default {
   "h2": "어디서든 불러 보세요.",
   "h2dim": "같은 봇, 같은 기억.",
-  "lead": "데스크톱, Docker, 브라우저는 물론 휴대폰의 Slack, Telegram, Discord에서도.",
+  "lead": "데스크톱, Docker, 브라우저는 물론 휴대폰의 WhatsApp, Slack, Telegram, Discord에서도.",
   "items": {
     "desktop": {
       "title": "데스크톱",
@@ -31,7 +31,7 @@ export default {
   "chatBody": "연결하면 휴대폰에서도 작업을 보낼 수 있습니다. 봇을 실행하는 컴퓨터나 서버는 켜져 있고 인터넷에 연결되어 있어야 합니다.",
   "howTo": "설정 방법 보기",
   "guideTitle": "설정 안내",
-  "note": "아직 별도의 iOS/Android 앱은 없습니다. 휴대폰에서는 Slack, Telegram, Discord로 대화하세요. 웹 콘솔은 로컬 또는 자체 호스팅 방식이며 클라우드 웹 앱이 아닙니다.",
+  "note": "아직 별도의 iOS/Android 앱은 없습니다. 휴대폰에서는 WhatsApp, Slack, Telegram, Discord로 대화하세요. 웹 콘솔은 로컬 또는 자체 호스팅 방식이며 클라우드 웹 앱이 아닙니다.",
   "browserGuide": {
     "title": "로컬 웹 콘솔",
     "steps": [

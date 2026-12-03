@@ -1,7 +1,7 @@
 // 上手清单 v2。完成与隐藏是持久状态；渠道跳过与真正连接分别记录。
 export const GUIDE_STEPS = ["hello", "memory", "second", "hands", "weixin"] as const;
 export type GuideStep = (typeof GUIDE_STEPS)[number];
-export const GUIDE_CHANNELS = ["weixin", "feishu", "telegram", "slack", "discord"] as const;
+export const GUIDE_CHANNELS = ["weixin", "feishu", "telegram", "whatsapp", "slack", "discord"] as const;
 export type GuideChannel = (typeof GUIDE_CHANNELS)[number];
 export interface GuideState {
   version: 2;

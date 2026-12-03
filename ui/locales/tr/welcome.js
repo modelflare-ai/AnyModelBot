@@ -9,6 +9,7 @@ export default {
   },
   "discover": "Hazır resmi Botlara göz at →",
   "orDiscover": "Ya da hazır resmi Botlara göz at →",
+  "fromSession": "Bu bilgisayarda {source} oturumları var. Birine buradan devam et →",
   "normalBody": "Ne istediğini söylemen yeterli. Bilgi panelinden Slack, Telegram veya Discord'a bağlayabilirsin.",
   "collapse": "Kenar çubuğuna küçült",
   "hiddenToast": "Kontrol listesi gizlendi. Ayarlar › Genel bölümünden yeniden açabilirsin.",

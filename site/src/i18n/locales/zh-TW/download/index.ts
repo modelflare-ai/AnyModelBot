@@ -3,7 +3,7 @@ export default {
   "win": "下載 Windows 版",
   "mac": "下載 macOS 版",
   "linux": "下載 Linux 版",
-  "mobile": "透過手機上的 Slack、Telegram 或 Discord 使用",
+  "mobile": "透過手機上的 WhatsApp、Slack、Telegram 或 Discord 使用",
   "generic": "下載",
   "more": "其它平台",
   "items": {

@@ -1,0 +1,304 @@
+{
+  "sample": true,
+  "selectedProjectId": "sample-osmanthus",
+  "workbench": {
+    "name": "茶鋪視覺工作台",
+    "about": "替自家茶鋪做新品海報、社群貼文封面和開箱短片",
+    "start": "home",
+    "home": [
+      "todo",
+      "recipes",
+      "projects",
+      "assets",
+      "rules"
+    ],
+    "defaults": {
+      "imageRatio": "3:4",
+      "videoRatio": "9:16",
+      "takes": 1
+    },
+    "recipes": [
+      {
+        "id": "launch-posters",
+        "name": "新品海報",
+        "kind": "image",
+        "count": 4,
+        "ratio": "3:4",
+        "spec": "3:4 · 2K",
+        "style": "暖色自然光，木桌和陶器，畫面乾淨留白，不要攝影棚感。",
+        "note": "每季上新用，一套 4 張",
+        "assetIds": [
+          "tea-tin",
+          "brand-look"
+        ]
+      },
+      {
+        "id": "social-cover",
+        "name": "社群貼文封面",
+        "kind": "image",
+        "count": 3,
+        "ratio": "3:4",
+        "spec": "3:4 · 2K",
+        "style": "以俯拍為主，上方留白放標題。",
+        "note": "發社群貼文用",
+        "assetIds": [
+          "tea-tin"
+        ]
+      },
+      {
+        "id": "unboxing-film",
+        "name": "開箱短片",
+        "kind": "video",
+        "count": 1,
+        "ratio": "9:16",
+        "spec": "9:16 · 720p · 5 秒",
+        "style": "鏡頭慢慢推近產品，動作少而穩。",
+        "note": "用定稿的主視覺當首幀",
+        "assetIds": [
+          "tea-tin"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "a1",
+        "label": "光再暖一點",
+        "prompt": "把光線調得更暖、更柔和，其他都不變。",
+        "kind": "any"
+      },
+      {
+        "id": "a2",
+        "label": "背景更乾淨",
+        "prompt": "把背景裡多餘的東西拿掉，保持乾淨留白，主體不變。",
+        "kind": "image"
+      },
+      {
+        "id": "a3",
+        "label": "換個角度",
+        "prompt": "同一個畫面換一個拍攝角度，其他都不變。",
+        "kind": "any"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "sample-osmanthus",
+      "title": "桂花烏龍 · 秋季上新",
+      "kind": "mixed",
+      "path": "",
+      "rev": 1,
+      "works": 5,
+      "finals": 1,
+      "updatedAt": "2026-11-28 16:40",
+      "archived": false,
+      "review": 2,
+      "cover": "./samples/poster-b.svg"
+    }
+  ],
+  "assets": [
+    {
+      "id": "tea-tin",
+      "name": "桂花烏龍茶罐",
+      "kind": "product",
+      "file": "./samples/tin.svg",
+      "note": "100 克鐵罐，深綠罐身配金色腰封；腰封始終朝向鏡頭。",
+      "source": "upload"
+    },
+    {
+      "id": "brand-look",
+      "name": "品牌色與質感",
+      "kind": "style",
+      "file": "./samples/style.svg",
+      "note": "琥珀金、松綠、陶土紅、米白；暖調自然光。",
+      "source": "upload"
+    }
+  ],
+  "preferences": [
+    {
+      "id": "p1",
+      "text": "畫面裡不出現文字和浮水印，文字我後製自己加",
+      "at": "2026-11-20 10:12"
+    },
+    {
+      "id": "p2",
+      "text": "產品的腰封始終朝向鏡頭",
+      "at": "2026-11-28 15:30"
+    },
+    {
+      "id": "p3",
+      "text": "社群貼文的圖一律 3:4",
+      "at": "2026-11-28 15:41"
+    }
+  ],
+  "sampleProject": {
+    "id": "sample-osmanthus",
+    "title": "桂花烏龍 · 秋季上新",
+    "kind": "mixed",
+    "goal": "替秋季新品桂花烏龍做一套上新素材：電商主圖、社群貼文封面和一支開箱短片。給 25–35 歲、喜歡慢生活的茶飲使用者看。",
+    "style": "暖色自然光，午後窗邊。深綠茶罐配金色腰封，木桌、陶器、桂花點綴。畫面乾淨留白，不要攝影棚感。",
+    "styleAssets": [
+      "tea-tin",
+      "brand-look"
+    ],
+    "spentUsd": 0.4,
+    "works": [
+      {
+        "id": "w1",
+        "title": "主視覺海報",
+        "kind": "image",
+        "spec": "3:4 · 2K",
+        "brief": "茶罐立在木桌上，背景是桂花枝和暖色天光，一眼看出是秋天的新品。",
+        "status": "final",
+        "chosen": "t2",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/poster-a.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "深綠色茶罐立在木桌中央，金色腰封朝向鏡頭，背景是淺灰綠的牆和幾點桂花，柔和的漫射光，直式構圖，上方留白，產品攝影，畫面裡沒有文字。",
+            "params": "size 1024x1536 · quality high",
+            "refs": [
+              "asset:tea-tin"
+            ],
+            "taskId": "ct_4f1c20a9",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 15:20",
+            "note": "第一版，光線偏冷",
+            "outputId": "co_4f1c20a9"
+          },
+          {
+            "id": "t2",
+            "file": "./samples/poster-b.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "深綠色茶罐立在木桌上，金色腰封朝向鏡頭，旁邊一杯冒著熱氣的茶；背景是暖色夕照和一枝桂花，午後自然光，直式構圖，上方留白，生活風格產品攝影，畫面裡沒有文字。",
+            "params": "size 1024x1536 · quality high",
+            "refs": [
+              "asset:tea-tin",
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f1c7be2",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 15:34",
+            "note": "按意見改：換成暖色夕照，加上桂花枝和一杯熱茶",
+            "outputId": "co_4f1c7be2",
+            "share": {
+              "id": "cs_7d20e1",
+              "status": "published",
+              "mode": "output_only",
+              "at": "2026-11-28 16:52"
+            }
+          }
+        ]
+      },
+      {
+        "id": "w2",
+        "title": "罐身特寫",
+        "kind": "image",
+        "spec": "4:3 · 2K",
+        "brief": "近看金色腰封和罐蓋的質感，背景虛化。",
+        "status": "review",
+        "chosen": "t1",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/closeup.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "茶罐上半部的微距特寫：金色罐蓋和腰封的金屬質感，深綠罐身，暖色散景光斑背景，淺景深，畫面裡沒有文字。",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:tea-tin"
+            ],
+            "taskId": "ct_4f21d305",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:02",
+            "outputId": "co_4f21d305"
+          }
+        ]
+      },
+      {
+        "id": "w3",
+        "title": "午後茶桌",
+        "kind": "image",
+        "spec": "4:3 · 2K",
+        "brief": "陶壺、茶杯和茶罐在窗邊木桌上的生活場景。",
+        "status": "review",
+        "chosen": "t2",
+        "takes": [
+          {
+            "id": "t1",
+            "file": "./samples/scene-a.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "窗邊木桌上的陶土茶壺和白瓷茶杯，杯裡是琥珀色茶湯，午後陽光斜照進來，暖色調，生活場景，畫面裡沒有文字。",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f2409c1",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:15",
+            "note": "這一版沒放茶罐",
+            "outputId": "co_4f2409c1"
+          },
+          {
+            "id": "t2",
+            "file": "./samples/scene-b.svg",
+            "model": "gpt-image-2.5-flare",
+            "prompt": "窗邊木桌上，深綠茶罐放在陶土茶壺左邊，金色腰封朝向鏡頭，白瓷茶杯裡是冒著熱氣的琥珀色茶湯；午後暖陽，生活場景，畫面裡沒有文字。",
+            "params": "size 1536x1024 · quality high",
+            "refs": [
+              "asset:tea-tin",
+              "asset:brand-look"
+            ],
+            "taskId": "ct_4f29ae77",
+            "via": "castaly",
+            "costUsd": 0.08,
+            "at": "2026-11-28 16:40",
+            "note": "按意見改：把茶罐放到壺旁邊，光再暖一點",
+            "outputId": "co_4f29ae77"
+          }
+        ]
+      },
+      {
+        "id": "w4",
+        "title": "社群貼文封面",
+        "kind": "image",
+        "spec": "3:4 · 2K",
+        "brief": "俯拍一杯剛泡好的桂花烏龍，旁邊露出茶罐一角，上方留白。",
+        "status": "planned",
+        "takes": [],
+        "prompt": "俯拍一杯剛泡好的桂花烏龍，茶湯金黃，杯緣有熱氣；右下角露出深綠茶罐的一角，金色腰封朝向鏡頭；淺色木桌，午後暖色自然光，上方三分之一留白，直式構圖，生活風格產品攝影，畫面裡沒有文字。"
+      },
+      {
+        "id": "w5",
+        "title": "開箱短片",
+        "kind": "video",
+        "spec": "9:16 · 720p · 5 秒",
+        "brief": "手把茶罐放到桌上，鏡頭慢慢推近腰封，熱氣升起。用主視覺當首幀。",
+        "status": "planned",
+        "takes": []
+      }
+    ],
+    "log": [
+      {
+        "at": "2026-11-28 15:05",
+        "text": "建了專案，規劃了 5 個作品"
+      },
+      {
+        "at": "2026-11-28 15:20",
+        "text": "主視覺海報：生成第 1 版"
+      },
+      {
+        "at": "2026-11-28 15:34",
+        "text": "主視覺海報：按意見改出第 2 版，已定稿"
+      },
+      {
+        "at": "2026-11-28 16:40",
+        "text": "罐身特寫、午後茶桌各生成 1 版；午後茶桌改出第 2 版"
+      }
+    ]
+  }
+}

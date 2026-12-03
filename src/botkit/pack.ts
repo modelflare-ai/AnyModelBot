@@ -1,6 +1,6 @@
 /**
  * 打包目录：把 bots/ 下每个 Bot 过一遍静态检查，打成内容寻址的包，产出签名的 index.json。
- * 目录仓库根下有 catalog.json（精选和下架）和 catalog.lock.json（每个 Bot 上次发布的记录，
+ * 目录仓库根下有 catalog.json（精选、置顶和下架）和 catalog.lock.json（每个 Bot 上次发布的记录，
  * 版本不变时上架时间不变；Bot 目录删了之后，下架记录还在 index 里，已经用过的客户端才知道它下架了）。
  */
 import fs from "node:fs";
@@ -14,6 +14,11 @@ import { signCatalog } from "./sign.js";
 export interface CatalogConfig {
   /** 精选：新用户第一屏 */
   featured?: string[];
+  /**
+   * 置顶：还没用过时就出现在侧栏默认分组（「我的」）的最上面，而不是「上新」里；目录和发现页里也排在最前。
+   * 只决定第一次放在哪：放好之后就是普通的一行，用户可以拖走、移除。从这里拿掉 = 不再置顶（已经放好的不动）。
+   */
+  pinned?: string[];
   /** 下架：security = 用过的实例也立刻停用 */
   removed?: Record<string, { reason: string; security?: boolean; at?: number }>;
 }
@@ -91,6 +96,8 @@ function prepareCatalog(o: { root: string; now?: number; lock?: Record<string, C
     else delete b.removed;
     if (cfg.featured?.includes(b.id)) b.featured = true;
     else delete b.featured;
+    if (cfg.pinned?.includes(b.id) && !r) b.pinned = true;
+    else delete b.pinned;
   }
   const index: CatalogIndex = { version: 1, publishedAt: now, bots };
   return { index, failures, blobs };

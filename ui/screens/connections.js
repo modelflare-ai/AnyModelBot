@@ -1,5 +1,5 @@
 // 设置 › 聊天渠道：全局一份，所有机器人共用；同一个渠道可以加多个账号，都能起别名。
-// 聊天渠道（微信、飞书、Telegram、Slack、Discord）是从哪里和机器人聊：账号有一个默认机器人，聊天时发一次 /bot 名字
+// 聊天渠道（微信、飞书、Telegram、WhatsApp、Slack、Discord）是从哪里和机器人聊：账号有一个默认机器人，聊天时发一次 /bot 名字
 // 就换过去，之后这个会话一直和它聊（src/core/routes.ts）。
 // 机器人能读写的应用（Notion、飞书云文档和消息、自定义 MCP…）不在这里，在「连接应用」（screens/apps.js）；
 // 这一页原来放数据账号的位置只留一句说明和入口。这里的「飞书」是聊天渠道，和应用页里的飞书不是一回事。
@@ -8,7 +8,7 @@
 // 添加和管理是两个弹窗。添加只做一件事：照步骤连上，然后告诉你下一步做什么；管理才有别名、默认机器人、谁能用、更换连接方式。
 // 关掉添加弹窗就取消进行中的扫码，不会过一会儿冒出一个账号。
 import { useEffect, useRef, useState } from "preact/hooks";
-import { html, Badge, Button, Icon, MenuButton, MoreButton, Sheet, Skeleton, Spinner } from "../components/ui.js";
+import { html, Badge, Button, Icon, MenuButton, MoreButton, Sheet, Skeleton, Spinner, Switch } from "../components/ui.js";
 import { api } from "../lib/api.js";
 import { accountName, channelName, sourceLabel } from "../lib/access.js";
 import { fmtAgo, fmtTime } from "../lib/format.js";
@@ -19,7 +19,9 @@ import { has, t } from "../lib/i18n.js";
 const POLL_MS = 2000;
 
 /** 聊天渠道，按这个顺序列 */
-const CHANNELS = ["weixin", "feishu", "telegram", "slack", "discord"];
+const CHANNELS = ["weixin", "feishu", "telegram", "whatsapp", "slack", "discord"];
+/** 扫码连上的渠道：账号过期、被取消关联时，行上直接给「重新扫码」 */
+const SCAN_CHANNELS = ["weixin", "whatsapp"];
 /** Telegram、Slack、Discord：填 token 连上。key 和后端 MESSENGER_FIELDS 对应 */
 const MESSENGER_FIELDS = {
   telegram: [{ key: "token", placeholder: "123456789:AA…" }],
@@ -49,6 +51,8 @@ const accountUrl = (key, rest = "") => `/channel-accounts/${encodeURIComponent(k
 function chatLink(channel, st) {
   const name = st?.account?.name;
   if (channel === "telegram" && name?.startsWith("@")) return `https://t.me/${name.slice(1)}`;
+  // wa.me 加自己的号码：打开的就是「给自己发消息」那个对话
+  if (channel === "whatsapp" && /^\+\d+$/.test(name || "")) return `https://wa.me/${name.slice(1)}`;
   if (channel === "feishu" && st?.account?.appId) return `https://${st.account.brand === "lark" ? "applink.larksuite.com" : "applink.feishu.cn"}/client/bot/open?appId=${encodeURIComponent(st.account.appId)}`;
   return "";
 }
@@ -87,7 +91,7 @@ export function useConnections(focusRow = "") {
     return () => (clearInterval(timer), clearTimeout(freshTimer.current));
   }, []);
   useEffect(() => {
-    const add = /^add-channel-(weixin|feishu|telegram|slack|discord)$/.exec(focusRow);
+    const add = /^add-channel-(weixin|feishu|telegram|whatsapp|slack|discord)$/.exec(focusRow);
     if (add) setSheet({ kind: "channel", channel: add[1] });
     const m = /^channel-([a-z]+)-(.+)$/.exec(focusRow);
     if (m) setSheet({ kind: "channel", channel: m[1], accountKey: m[2], fix: true });
@@ -119,7 +123,7 @@ function channelRows({ channelAccounts, setSheet }, bots) {
         sub: parts.filter(Boolean).join(" · "),
         keys: `${channelName(channel)} ${a.label}`,
         ctl: html`${a.status && html`<${Badge} s=${state} />`}
-          ${problem && channel === "weixin" && html`<button type="button" class="btn sm" onClick=${() => setSheet({ kind: "channel", channel, accountKey: a.key, fix: true })}>${t("info.weixin.relogin")}</button>`}
+          ${problem && SCAN_CHANNELS.includes(channel) && html`<button type="button" class="btn sm" onClick=${() => setSheet({ kind: "channel", channel, accountKey: a.key, fix: true })}>${t("info.weixin.relogin")}</button>`}
           <button type="button" class="btn sm" onClick=${() => setSheet({ kind: "channel", channel, accountKey: a.key })}>${t("settings.connections.manage")}</button>`,
       });
     }
@@ -382,6 +386,45 @@ function WeixinScan({ accountKey, onConfirmed }) {
   </div>`;
 }
 
+/**
+ * WhatsApp 扫码：把这台电脑关联成账号的一台设备。二维码每隔几十秒换一张，所以一直轮询；
+ * 扫完后还要重连一次才算成功，这段时间二维码变淡、打勾。卸载时取消：用户关了弹窗，这次关联就作废。
+ * 二维码下面写明这不是官方接口（settings.connections.whatsappRisk）。
+ */
+function WhatsAppScan({ accountKey, onConfirmed }) {
+  const [login, setLogin] = useState({ state: "fetching" });
+  const base = accountUrl(accountKey, "/whatsapp");
+  const start = () => {
+    setLogin({ state: "fetching" });
+    api(`${base}/login`, { method: "POST", body: {} }).then(setLogin).catch((e) => setLogin({ state: "failed", message: e.message }));
+  };
+  useEffect(() => {
+    start();
+    return () => void api(`${base}/cancel`, { method: "POST", body: {} }).catch(() => {});
+  }, []);
+  const ended = LOGIN_ENDED.includes(login.state) || login.state === "confirmed";
+  useEffect(() => {
+    if (ended) return;
+    const timer = setInterval(() => api(`${base}/login`).then((s) => s.state !== "idle" && setLogin(s)).catch(() => {}), 1500);
+    return () => clearInterval(timer);
+  }, [ended]);
+  useEffect(() => {
+    if (login.state === "confirmed") onConfirmed();
+  }, [login.state]);
+  if (LOGIN_ENDED.includes(login.state)) {
+    return html`<div class="qr-flow"><${ErrorLine} text=${login.message} /><button type="button" class="btn primary" onClick=${start}>${t("settings.connections.retry")}</button></div>`;
+  }
+  const scanned = login.state === "scaned";
+  return html`<div class="qr-flow">
+    <${Steps} items=${stepsOf("whatsapp")} current=${scanned ? 2 : 0} />
+    ${login.qrDataUrl
+      ? html`<span class=${`qr-box${scanned ? " scanned" : ""}`}><img class="qr-img" src=${login.qrDataUrl} alt=${t("settings.connections.waQrAlt")} />${scanned && html`<span class="qr-check"><${Icon} name="check" size="md" strong /></span>`}</span>`
+      : html`<${QrPlaceholder} />`}
+    <p class="qr-wait" role="status"><${Spinner} /> ${login.message || t("settings.connections.waitingScan")}</p>
+    <p class="hint">${t("settings.connections.whatsappRisk")}</p>
+  </div>`;
+}
+
 /** 飞书、Telegram、Slack、Discord：先照步骤拿到凭据，再填进来连上。已保存的留空表示不改；凭据不对的错误直接写在表单里 */
 function CredentialForm({ accountKey, channel, st, onSaved }) {
   const [values, setValues] = useState({});
@@ -449,7 +492,7 @@ function ConnectedStep({ conn, bots, account, channel, onDone, onFix }) {
   const link = chatLink(channel, st);
   const limit = `settings.connections.limit.${channel}`;
   return html`<div class="conn-done">
-    <${Steps} items=${[t("settings.connections.tryIt", { channel: name }), ...(list.length > 1 ? [t("settings.connections.switchBot")] : [])]} />
+    <${Steps} items=${[channel === "whatsapp" ? t("settings.connections.tryItWhatsapp") : t("settings.connections.tryIt", { channel: name }), ...(list.length > 1 ? [t("settings.connections.switchBot")] : [])]} />
     ${owner !== undefined && html`<p class="conn-note">
       ${owner ? html`<${Icon} name="check" size="sm" strong />` : html`<${Spinner} />`}
       <span>${!owner ? t("settings.connections.ownerWaiting") : owner.via === "login" ? t("settings.connections.ownerLogin", { channel: name }) : t("settings.connections.ownerBound", { who: owner.name })}</span>
@@ -508,6 +551,8 @@ function AddChannelSheet({ conn, bots, channel, onClose }) {
     ? html`<div class="qr-flow"><${QrPlaceholder} /></div>`
     : channel === "weixin"
       ? html`<${WeixinScan} accountKey=${key} onConfirmed=${onLinked} />`
+      : channel === "whatsapp"
+        ? html`<${WhatsAppScan} accountKey=${key} onConfirmed=${onLinked} />`
       : channel === "feishu" && !manual
         ? html`<${FeishuScan} accountKey=${key} onConfirmed=${onLinked} onManual=${() => setManual(true)} />`
         : html`<${CredentialForm} accountKey=${key} channel=${channel} onSaved=${onLinked} />
@@ -559,6 +604,15 @@ function ManageChannelSheet({ conn, bots, channel, accountKey: key, fix, onClose
     saved();
     reload();
   };
+  /** WhatsApp：别人发来的消息要不要变成使用请求（默认只认「给自己发消息」） */
+  const setOthers = async (others) => {
+    try {
+      setSt((await api(accountUrl(key, "/whatsapp"), { method: "PUT", body: { others } })).whatsapp);
+      saved();
+    } catch (e) {
+      failed(e);
+    }
+  };
   const remove = async () => {
     if (!(await confirmSheet({ title: t("settings.connections.removeTitle", { name: account.label }), body: t("settings.connections.removeChannelBody"), confirmLabel: t("settings.connections.remove"), danger: true }))) return;
     try {
@@ -572,6 +626,8 @@ function ManageChannelSheet({ conn, bots, channel, accountKey: key, fix, onClose
   };
   const via = channel === "weixin"
     ? { name: t("settings.connections.viaScan"), sub: "", action: t("info.weixin.relogin") }
+    : channel === "whatsapp"
+      ? { name: t("settings.connections.viaScanWhatsapp"), sub: st?.account?.name, action: t("info.weixin.relogin") }
     : channel === "feishu"
       ? { name: "App ID", sub: st?.account?.appId, action: t("settings.connections.changeApp") }
       : { name: t("settings.connections.tokenLabel"), sub: Object.values(st?.account?.saved || {}).join(" · "), action: t("settings.connections.changeToken") };
@@ -583,7 +639,9 @@ function ManageChannelSheet({ conn, bots, channel, accountKey: key, fix, onClose
     </div></div>
     ${changing && (channel === "weixin"
       ? html`<${WeixinScan} accountKey=${key} onConfirmed=${changed} />`
-      : html`<${CredentialForm} accountKey=${key} channel=${channel} st=${st} onSaved=${changed} />`)}
+      : channel === "whatsapp"
+        ? html`<${WhatsAppScan} accountKey=${key} onConfirmed=${changed} />`
+        : html`<${CredentialForm} accountKey=${key} channel=${channel} st=${st} onSaved=${changed} />`)}
     ${st?.account?.pausedUntil > Date.now() && html`<p class="hint">${t("info.weixin.pausedUntil", { time: fmtTime(st.account.pausedUntil) })}</p>`}
     ${st?.quota?.length > 0 && html`<p class="hint">${t("info.weixin.quota", { list: st.quota.map((q) => t("info.weixin.quotaItem", { user: q.userId.slice(0, 8), count: q.remaining })).join(t("info.weixin.quotaSep")) })}</p>`}
   </div>`;
@@ -597,6 +655,10 @@ function ManageChannelSheet({ conn, bots, channel, accountKey: key, fix, onClose
       <${MenuButton} label=${t("settings.connections.defaultBot")} value=${account.defaultBot} width=${260} align="left" options=${(bots || []).map((b) => [b.id, b.name])} onChange=${(v) => conn.updateChannel(key, channel, { defaultBot: v })} />
       <p class="hint">${t("settings.connections.defaultBotHint")}</p>
     </div>
+    ${channel === "whatsapp" && st?.account && html`<div class="set-field"><span class="k">${t("settings.connections.whatsappOthers")}</span>
+      <${Switch} label=${t("settings.connections.whatsappOthers")} value=${!!st.account.others} onChange=${setOthers} />
+      <p class="hint">${t("settings.connections.whatsappOthersHint")}</p>
+    </div>`}
     <${AccessPanel} accountKey=${key} channel=${channel} onChanged=${conn.reloadChannels} />
     ${!problem && method}
     <div class="actions">

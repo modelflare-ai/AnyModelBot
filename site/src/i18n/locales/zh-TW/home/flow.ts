@@ -40,7 +40,7 @@ export default {
     },
     "channels": {
       "label": "聊天管道",
-      "sub": "Slack、Telegram、Discord 等",
+      "sub": "WhatsApp、Slack、Telegram、Discord 等",
       "body": "訊息會經過這些平台的伺服器。"
     }
   },

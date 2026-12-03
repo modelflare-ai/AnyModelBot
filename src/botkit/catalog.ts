@@ -24,6 +24,8 @@ export interface CatalogEntry extends BotManifest {
   /** 约束检查的截图（发现页缩略图），按 sha256 读取 */
   thumbs?: { light?: string; dark?: string };
   featured?: boolean;
+  /** 置顶（catalog.json 的 pinned）：没用过时进侧栏默认分组的最上面，目录里排在最前 */
+  pinned?: boolean;
   publishedAt: number;
   /** 已下架：不再出现在目录里；security 时用过的实例也要停用（installer.ts） */
   removed?: { reason: string; security?: boolean; at: number };
@@ -200,10 +202,10 @@ export class BotCatalog extends EventEmitter {
     return !e.removed && versionGte(this.o.appVersion, e.minAppVersion);
   }
 
-  /** 目录里能用的 Bot：开发中的排在前面，其余按上架时间从新到旧 */
+  /** 目录里能用的 Bot：开发中的排在前面，然后是置顶的，其余按上架时间从新到旧 */
   list(): CatalogEntry[] {
     const remote = (this.index?.bots ?? []).filter((e) => this.usable(e) && !this.devEntries.has(e.id));
-    return [...this.devEntries.values(), ...remote.sort((a, b) => b.publishedAt - a.publishedAt)];
+    return [...this.devEntries.values(), ...remote.sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.publishedAt - a.publishedAt)];
   }
 
   /** 包括已下架的（实例要知道自己被下架了） */

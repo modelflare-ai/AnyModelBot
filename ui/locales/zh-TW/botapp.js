@@ -24,6 +24,7 @@ export default {
     "channel-send": "主動傳送訊息到聊天管道",
     "computer-use": "操作電腦",
     accounts: "使用你授權的帳號",
+    castaly: "用你的 Modelflare 帳戶在 Castaly 創作（會花餘額）",
   },
   intro: {
     hello: "你好，我是{name}。",

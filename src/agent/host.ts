@@ -261,6 +261,11 @@ export interface AgentHostOptions {
   apiFallbacks?: ApiFallbacks;
   /** 代理自己醒来开了一轮（后台命令结束）：调用方用 followTurn 跟踪它，把回复发到会话里 */
   onWake?: (conversationId: string, sessionId: string) => void;
+  /**
+   * 一个说过话的代理会话恢复不了了（DSH 读不回它的历史），马上要给这个对话开一段新的：让上层先留一份交接
+   * （manager.onSessionLost），新的一段的首条输入会带上它。
+   */
+  onSessionLost?: (conversationId: string, sessionId: string) => void;
   /** 机器人之间能不能发消息（已登录 Modelflare、机器人协作开着）；缺省不写协作规则 */
   collab?: () => boolean;
   /** 后台任务会话（task-*）和它们子代理的通知：root 是任务会话 id（任务服务据此记步骤、判断这一轮结束） */
@@ -552,6 +557,12 @@ export interface TurnInput {
   /** 可信渠道入站的操作者，供宿主判断跨会话规则权限；不从模型工具参数读取。 */
   senderId?: string;
   text: string;
+  /**
+   * 这条消息落在一段新的代理会话上时改用的文字（一段的首条输入：渠道、记忆快照、交接便条 + 这条消息，见 runtime 的 turnText）。
+   * 调用方在排队之前只能按「当时有没有代理会话」来写 text；真正交出去时会话可能已经换了（上下文管家刚换段、旧会话恢复不了），
+   * 那时用这个，新的一段才不会什么都不知道。只在新会话的第一句上调用一次。
+   */
+  freshText?: () => string;
   model: string;
   observer?: TurnObserver;
   /** 只在模型能看图时传（acceptsImages），否则模型只拿到文字里的工作区路径 */
@@ -758,6 +769,8 @@ export class AgentHost {
   private harness: SdkHarness | undefined;
   private starting: Promise<SdkHarness> | undefined;
   private opened = new Set<string>();
+  /** 这里开出来、还没说过第一句的代理会话：第一句用 TurnInput.freshText（一段的首条输入） */
+  private unprompted = new Set<string>();
   private active = 0;
   private failures = 0;
   private nextStartAt = 0;
@@ -882,9 +895,15 @@ export class AgentHost {
       "  config:",
       `    personaPrefix: ${yamlStr(agentPersona({ computerUse: cuOn }))}`,
       "    includeHarnessIdentity: false",
+      // 对话压缩：换成 amb-compaction（DSH 的 compaction-basic，压缩线按模型算、摘要按个人助手来写，见插件开头）。
+      // 补丁改不了一行的插件名，所以停掉原来那行、另插一行；提供的还是同一个 compaction 服务
+      "- id: compaction-basic",
+      "  disabled: true",
       "- insert:",
       "    - id: amb-bridge",
       `      name: ${yamlStr(plugin)}`,
+      "    - id: amb-compaction",
+      `      name: ${yamlStr(path.join(this.o.runtimeDir, "plugins", "amb-compaction.mjs"))}`,
       // 机器人段（聊天规则、记忆说明、名字与人设）：每次模型请求从 AMB_PROMPT_FILE 现读
       "    - id: amb-prompt",
       `      name: ${yamlStr(path.join(this.o.runtimeDir, "plugins", "amb-prompt.mjs"))}`,
@@ -897,6 +916,9 @@ export class AgentHost {
       // 生图 / 生视频：宿主带着本机器人的 Key 调 Modelflare，文件存进工作区 media/；技能说明在 skills/media
       "    - id: amb-media",
       `      name: ${yamlStr(path.join(this.o.runtimeDir, "plugins", "amb-media.mjs"))}`,
+      // Castaly 创作：只给声明了 castaly 权限的目录 Bot 注册（用户自建的机器人没有这组工具）；宿主带账户令牌调 Castaly，
+      // 作品存进工作区 app/works/（tools/castaly/service.ts）
+      ...(this.castalyBot() ? ["    - id: amb-castaly", `      name: ${yamlStr(path.join(this.o.runtimeDir, "plugins", "amb-castaly.mjs"))}`] : []),
       // 用户随消息发的 ZIP：zip_list / zip_extract 经 bridge 由宿主核对归属后查看、安全解压（attachments/unzip.ts）
       "    - id: amb-zip",
       `      name: ${yamlStr(path.join(this.o.runtimeDir, "plugins", "amb-zip.mjs"))}`,
@@ -978,10 +1000,21 @@ export class AgentHost {
     return [...(this.allows("network") ? [] : ["web_search", "web_fetch"]), ...(this.allows("channel-send") ? [] : ["task_start", "task_message"])];
   }
 
+  /** 这个机器人是不是声明了 castaly 权限的目录 Bot（只有它们有 castaly_* 工具；用户自建的机器人没有） */
+  private castalyBot(): boolean {
+    return !!this.o.store.getBot(this.o.botId)?.app?.permissions.includes("castaly");
+  }
+
   /** 目录 Bot 声明了、但会走出自己文件夹的工具：第一次用时问用户 */
   private askTools(): string[] {
     if (!this.o.store.getBot(this.o.botId)?.app) return [];
-    return [...(this.allows("network") ? ["web_search", "web_fetch"] : []), ...(this.allows("channel-send") ? ["task_start"] : [])];
+    return [
+      ...(this.allows("network") ? ["web_search", "web_fetch"] : []),
+      ...(this.allows("channel-send") ? ["task_start"] : []),
+      // 花用户的余额、读用户在 Castaly 的创作记录：第一次各问一次。取回（castaly_import）要用前两者给出的编号，不另问；
+      // 投稿和删除（castaly_share / castaly_delete）每次都由宿主弹确认（agent/manager.ts castalyOp），不在这里
+      ...(this.castalyBot() ? ["castaly_generate", "castaly_video_tool", "castaly_library"] : []),
+    ];
   }
 
   /** media 技能：怎么挑模型、读文档、写请求体、交付结果。没有连接 Modelflare 时删掉。 */
@@ -1718,7 +1751,10 @@ exec "$REAL" "$@"
     }
   }
 
-  /** 会话 → DSH session（重启后从 sqlite resume；resume 失败则开新 session）。 */
+  /**
+   * 会话 → DSH session（重启后从 sqlite resume；resume 失败则开新 session）。
+   * 新开的记进 unprompted：它的第一句要按一段的首条输入来（runClaimed）。恢复失败的那个如果说过话，先告诉上层留一份交接。
+   */
   private async sessionFor(h: SdkHarness, conversationId: string): Promise<SdkSession> {
     const stored = this.o.store.getAgentSession(conversationId);
     if (stored && this.opened.has(stored)) return h.session(stored);
@@ -1729,16 +1765,40 @@ exec "$REAL" "$@"
         return s;
       } catch (e) {
         log.warn("session resume failed, starting new", { message: (e as Error).message.slice(0, 200) });
+        // 还没说过第一句的（刚开出来进程就重启了）没有可丢的东西
+        if (!this.unprompted.delete(stored)) {
+          try {
+            this.o.onSessionLost?.(conversationId, stored);
+          } catch (err) {
+            log.warn("could not leave a handoff for the lost session", { message: (err as Error).message.slice(0, 200) });
+          }
+        }
       }
     }
     const s = h.session();
     this.o.store.setAgentSession(conversationId, this.o.botId, s.id);
     this.opened.add(s.id);
+    this.unprompted.add(s.id);
     return s;
   }
 
   resetConversation(conversationId: string): void {
     this.o.store.clearAgentSession(conversationId);
+  }
+
+  /**
+   * 把从别的代理迁来的一段对话写成一个会话的历史（agent/session-import.ts）：amb-control 的 import-session 指令用 DSH 的
+   * 种子会话把它存下来，这里当场 resume 一次——读得回来才算数。之后这个对话绑定在这个会话上，和本来就在这边聊的一样
+   * （重启后照常 resume）。任何一步不成都抛错，对话不绑定，由调用方改用文字。
+   */
+  async importSession(conversationId: string, sessionId: string, model: string, entries: unknown[]): Promise<void> {
+    const h = await this.ensure(model);
+    const route = await this.routeFor(model);
+    if (!(await this.control.ready(15_000))) throw new Error(tr("agent.processNotRunning"));
+    await this.control.send("import-session", { sessionId, cwd: this.workspace, provider: route.provider, model: route.model, entries }, 180_000);
+    await h.resumeSession(sessionId);
+    this.opened.add(sessionId);
+    this.o.store.setAgentSession(conversationId, this.o.botId, sessionId);
   }
 
   /**
@@ -1765,7 +1825,7 @@ exec "$REAL" "$@"
       input.observer?.onEvent?.("api/fallback", { from: e.api, to: "openai-completions", reason: e.reason }, Date.now());
       // routeFor() 看到回退记录，这个会话改选 Chat 的路线。用户这条消息（连同图片）在被拒之前已经存进会话，
       // 不再发一遍，只请模型处理它
-      return await this.runOnce({ ...input, text: RETRY_NOTE, images: undefined });
+      return await this.runOnce({ ...input, text: RETRY_NOTE, freshText: undefined, images: undefined });
     }
   }
 
@@ -1921,7 +1981,8 @@ exec "$REAL" "$@"
     this.turns.set(input.conversationId, turn);
     this.claimed.delete(input.conversationId);
     const images = this.imageInput ? (input.images ?? []) : [];
-    let text = input.text;
+    // 新开的会话的第一句：按一段的首条输入来（调用方写 text 时这个对话可能还挂在旧会话上）
+    let text = (this.unprompted.delete(s.id) && input.freshText?.()) || input.text;
     if (input.folder?.unavailable) text = `${tr("folders.promptFolderGone", { name: input.folder.name, reason: tr(input.folder.reason === "system" ? "folders.reasonSystem" : input.folder.reason === "notAllowed" ? "folders.reasonNotAllowed" : "folders.reasonUnavailable") })}\n\n${text}`;
     // 这一轮：用的接口、上游拒绝过本机器人的哪些模型请求
     const api = route.api;

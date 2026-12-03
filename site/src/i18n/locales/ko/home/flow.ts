@@ -40,7 +40,7 @@ export default {
     },
     "channels": {
       "label": "채팅 앱",
-      "sub": "Slack · Telegram · Discord",
+      "sub": "WhatsApp · Slack · Telegram · Discord",
       "body": "이 앱에서 주고받는 메시지는 해당 서비스의 서버를 거칩니다."
     }
   },

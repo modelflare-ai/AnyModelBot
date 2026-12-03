@@ -20,6 +20,7 @@ export default {
     feishu: "Feishu",
     weixin: "WeChat",
     telegram: "Telegram",
+    whatsapp: "WhatsApp",
     slack: "Slack",
     discord: "Discord",
   },

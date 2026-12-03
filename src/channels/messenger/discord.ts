@@ -29,8 +29,10 @@ export function discordMessage(d: any, download: (url: string) => Promise<Buffer
   for (const a of d.attachments ?? []) {
     if (!a.url) continue;
     const mime = String(a.content_type ?? "");
-    const type: MessengerFile["type"] = mime.startsWith("image/") ? "image" : mime.startsWith("video/") ? "video" : "file";
-    files.push({ type, ...(type === "file" ? { name: String(a.filename ?? "file") } : {}), download: () => download(a.url) });
+    // 语音消息：消息带 IS_VOICE_MESSAGE（1 << 13），附件是一段带波形的 OGG
+    const voice = mime.startsWith("audio/") && ((Number(d.flags) & 8192) !== 0 || a.waveform != null);
+    const type: MessengerFile["type"] = voice ? "voice" : mime.startsWith("image/") ? "image" : mime.startsWith("video/") ? "video" : "file";
+    files.push({ type, ...(type === "file" ? { name: String(a.filename ?? "file") } : {}), ...(voice ? { mime } : {}), download: () => download(a.url) });
   }
   const name = d.author.global_name || d.author.username;
   const quote = d.referenced_message?.content;

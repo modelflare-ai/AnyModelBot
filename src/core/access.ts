@@ -1,8 +1,11 @@
 /**
  * 谁能和机器人对话：默认只有主人。代理跑在用户自己的电脑上（甚至可能是完全权限），陌生人找到机器人也不能驱动它。
  *
- * - 主人：微信 = 扫码登录的那个微信；飞书、Telegram、Slack、Discord（以及没拿到扫码者的微信）= 连上之后第一个发单聊消息的人
+ * - 主人：微信 = 扫码登录的那个微信；WhatsApp = 扫码关联的那个号（它「给自己发消息」的对话）；
+ *   飞书、Telegram、Slack、Discord（以及没拿到扫码者的微信）= 连上之后第一个发单聊消息的人
  *   （先到先得；这条消息照常处理）。设置 › 连接 里可以「更换」：清掉主人，下一个发消息的人成为主人。
+ * - WhatsApp 关联的是用户自己的号，别人发来的消息默认到不了这里（渠道入口就放过去了，见 App.whatsappAdmits）；
+ *   账号开了「其他人可以申请使用」时才和别的渠道一样登记成使用请求。
  * - 其他人发消息：登记成使用请求，只回一句"还没被允许"（同一个人每小时最多一次），不进队列、不碰模型、不花钱；
  *   请求出现在信息面板里，也会带配对码发给主人（每个机器人每小时最多 3 条），主人回复「同意 1234」即可。
  * - 允许的人进允许名单，在 设置 › 连接 里能看到、能移除；被拒绝的人不再回复。
@@ -42,7 +45,7 @@ export interface Owner {
 
 /** 平台 id 太长：只留末尾几位，主人对得上就行 */
 export function shortPeer(id: string): string {
-  const s = id.replace(/@im\.wechat$/, "");
+  const s = id.replace(/@im\.wechat$/, "").replace(/@s\.whatsapp\.net$/, "");
   return s.length > 10 ? `…${s.slice(-6)}` : s;
 }
 
@@ -75,6 +78,11 @@ export class AccessControl {
     if (channel === "weixin") {
       const o = this.store.getWeixinAccount(botId)?.ownerUserId;
       if (o) return { peerId: o, via: "login" };
+    }
+    if (channel === "whatsapp") {
+      // 没有"第一个发消息的人成为主人"：关联的是自己的号，第一个发消息的多半是别人
+      const o = this.store.getMessengerAccount(botId, "whatsapp")?.credentials.jid;
+      return o ? { peerId: o, via: "login" } : undefined;
     }
     const e = this.store.listAccess({ botId, channel, status: "owner" })[0];
     return e ? { peerId: e.peerId, via: "first-message", entryId: e.id } : undefined;
@@ -149,7 +157,7 @@ export class AccessControl {
    * 他的这条消息照常处理。拒绝过的人不算。
    */
   private claimOwner(ev: InboundEvent): boolean {
-    if (ev.channel === "web" || ev.conversation.kind === "group" || this.owner(accountOf(ev), ev.channel)) return false;
+    if (ev.channel === "web" || ev.channel === "whatsapp" || ev.conversation.kind === "group" || this.owner(accountOf(ev), ev.channel)) return false;
     const cur = this.store.getAccess(accountOf(ev), ev.channel, ev.conversation.id);
     if (cur?.status === "denied") return false;
     const now = this.now();

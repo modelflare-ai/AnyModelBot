@@ -147,7 +147,8 @@ export class MessengerReply implements ReplySession {
   }
 
   private schedule(): void {
-    if (this.closed || this.timer) return;
+    // 不改消息的平台（WhatsApp）：中间内容不发，等最终回复
+    if (this.closed || this.timer || this.transport.noLiveEdit) return;
     this.timer = setTimeout(() => {
       this.timer = undefined;
       this.inflight = this.inflight.then(() => this.flush());
@@ -196,21 +197,26 @@ export class MessengerReply implements ReplySession {
   }
 }
 
-/** 这条消息 → 运行时的 parts：引用的那句、文字、文件（下载好的带 data，失败的带 error） */
-export function messengerParts(m: MessengerMessage, got?: Map<MessengerMessage["files"][number], Buffer | Error>): Part[] {
+/** 下载（语音还要转写）的结果：文件内容、语音转出的文字，或没成的原因 */
+export type Fetched = Map<MessengerMessage["files"][number], Buffer | Error | { transcript: string }>;
+
+/** 这条消息 → 运行时的 parts：引用的那句、文字、文件（下载好的带 data，失败的带 error）、语音（转好的带 transcript） */
+export function messengerParts(m: MessengerMessage, got?: Fetched): Part[] {
   const parts: Part[] = [];
   if (m.quote) parts.push({ type: "quote", text: m.quote });
   if (m.text) parts.push({ type: "text", text: m.text });
   if (m.unsupported) parts.push({ type: "text", text: t("channel.unsupported_message", { type: m.unsupported }) });
   for (const f of m.files) {
+    const r = got?.get(f);
     if (f.type === "voice") {
-      parts.push({ type: "voice" });
+      if (r instanceof Error) parts.push({ type: "voice", error: r.message.slice(0, 200) });
+      else if (r && !Buffer.isBuffer(r)) parts.push({ type: "voice", transcript: r.transcript });
+      else parts.push({ type: "voice" });
       continue;
     }
     const base = { type: f.type, ...(f.name ? { name: f.name } : {}) };
-    const r = got?.get(f);
     if (r instanceof Error) parts.push({ ...base, error: r.message.slice(0, 120) });
-    else if (r) {
+    else if (Buffer.isBuffer(r)) {
       const mime = f.type === "image" ? sniffImageMime(r) : undefined;
       parts.push({ ...base, data: r, ...(mime ? { mime } : {}) });
     } else parts.push(base);
@@ -229,6 +235,13 @@ export class MessengerChannel {
   delivery: Delivery | undefined;
   /** 凭据失效，重连也没用：App 显示一条提示 */
   onFatal: ((detail: string) => void) | undefined;
+  /** 语音转文字（App 设，channels/voice.ts）；没设时语音只标成 [语音]，不下载 */
+  transcribe: ((botId: string, audio: Buffer, mime?: string) => Promise<string>) | undefined;
+  /**
+   * 进门前先问一句这条消息归不归机器人管（App 设）。WhatsApp 关联的是用户自己的号：别人发来的消息是发给用户本人的，
+   * 返回 false 就当没看见——不回、不登记成使用请求、不碰模型。
+   */
+  admit: ((m: MessengerMessage) => boolean) | undefined;
   private unregister: (() => void) | undefined;
   private running = false;
 
@@ -284,6 +297,7 @@ export class MessengerChannel {
     if (!m.id || !this.dedup.firstSeen(m.id)) return false;
     // 群聊不处理：准入规则还没有定（access.ts 对群是放行的，所以不能往下走）
     if (!m.dm) return true;
+    if (this.admit && !this.admit(m)) return true;
     const ev: InboundEvent = {
       id: m.id,
       channel: this.id,
@@ -309,7 +323,7 @@ export class MessengerChannel {
       this.queue.run(`${this.id}:${this.account}:${m.chatId}`, async () => {
         const reply = this.reply(m.chatId, m.id);
         try {
-          if (m.files.length) ev.parts = messengerParts(m, await this.download(m));
+          if (m.files.length) ev.parts = messengerParts(m, await this.download(m, ev.botId));
           await this.runtime.handle(ev, reply);
         } catch (e) {
           this.log.error("handle failed", { message: (e as Error).message });
@@ -329,15 +343,18 @@ export class MessengerChannel {
     void p.finally(() => this.pending.delete(p));
   }
 
-  /** 逐个下载；失败的记下原因（消息照常处理，文字里会说明没下载成功） */
-  private async download(m: MessengerMessage): Promise<Map<MessengerMessage["files"][number], Buffer | Error>> {
-    const out = new Map<MessengerMessage["files"][number], Buffer | Error>();
+  /** 逐个下载，语音接着转成文字；失败的记下原因（消息照常处理，文字里会说明没下载成功、没转成文字） */
+  private async download(m: MessengerMessage, botId: string): Promise<Fetched> {
+    const out: Fetched = new Map();
     for (const f of m.files) {
-      if (f.type === "voice") continue;
       try {
+        if (f.type === "voice") {
+          if (this.transcribe) out.set(f, { transcript: await this.transcribe(botId, await f.download(), f.mime) });
+          continue;
+        }
         out.set(f, await f.download());
       } catch (e) {
-        this.log.warn("file download failed", { type: f.type, message: (e as Error).message.slice(0, 200) });
+        this.log.warn(f.type === "voice" ? "voice message not transcribed" : "file download failed", { type: f.type, message: (e as Error).message.slice(0, 200) });
         out.set(f, e as Error);
       }
     }

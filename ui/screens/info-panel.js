@@ -28,7 +28,7 @@ export function usePoll(fn, ms, deps = []) {
 }
 
 /** 渠道名（渲染时取，跟着界面语言）；不认识的渠道原样显示 id */
-const channelName = (c) => ({ web: t("info.channel.web"), feishu: t("info.channel.feishu"), weixin: t("info.channel.weixin"), telegram: t("info.channel.telegram"), slack: t("info.channel.slack"), discord: t("info.channel.discord") })[c];
+const channelName = (c) => ({ web: t("info.channel.web"), feishu: t("info.channel.feishu"), weixin: t("info.channel.weixin"), telegram: t("info.channel.telegram"), slack: t("info.channel.slack"), discord: t("info.channel.discord"), whatsapp: t("info.channel.whatsapp") })[c];
 
 function MemorySection({ botId, onOpenAboutMe }) {
   const [d, err, reload] = usePoll(() => api(`/bots/${botId}/memory`), 0, [botId]);

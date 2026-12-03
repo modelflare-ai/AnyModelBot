@@ -55,13 +55,13 @@
 
 # 🤖 AnyModelBot
 
-AnyModelBot, Windows, macOS ve Linux için kendi bilgisayarında çalışan bir yapay zeka bot ekibidir. Her botun kendi kişiliği, varsayılan modeli, çalışma alanı ve belleği vardır. Uygulamada sohbet edebilir veya WeChat, Feishu, Telegram, Slack ya da Discord bağlayabilirsin. İzin verdikten sonra dosya okuyup yazabilir, komut çalıştırabilir ve masaüstünü kullanabilir; çalışma alanının dışına yazmadan önce sorar.
+AnyModelBot, Windows, macOS ve Linux için kendi bilgisayarında çalışan bir yapay zeka bot ekibidir. Her botun kendi kişiliği, varsayılan modeli, çalışma alanı ve belleği vardır. Uygulamada sohbet edebilir veya WeChat, Feishu, Telegram, Slack, Discord ya da WhatsApp bağlayabilirsin. İzin verdikten sonra dosya okuyup yazabilir, komut çalıştırabilir ve masaüstünü kullanabilir; çalışma alanının dışına yazmadan önce sorar.
 
 Sohbetler, bellek, dosyalar ve API anahtarları cihazında kalır. Modeller [Modelflare](https://modelflare.dev/?utm_source=anymodelbot&utm_campaign=amb_readme) üzerinden gelebilir (oturum aç, kullandıkça öde) veya kendi resmi API anahtarlarından, doğrudan sağlayıcıya gider. AnyModelBot'un kendisinin abonelik ücreti yoktur.
 
 Kurulumdan sonra kullanıma hazır: arka plan görevleri, zamanlanmış kurallar ve onayını bekleyen öğeler yerleşiktir.
 
-**0.1.51:** web sohbeti PDF, Word, Excel ve PowerPoint dosyalarını okur, botlar Excel tabloları ve Word belgeleri oluşturabilir; ana model hata verdiğinde yedek model devralır ve yanıtlar yazılırken görünür. [Değişiklik günlüğü](./CHANGELOG_tr.md#0151---2026-12-02)
+**0.1.52:** WhatsApp bağlanabilir ve sohbet uygulamalarındaki sesli mesajlar bota metin olarak ulaşır; yeni görsel ve video botu Castaly; bir Claude Code veya Codex oturumu sürdürülebilir; uzun konuşmalar daha çok şey hatırlar. [Değişiklik günlüğü](./CHANGELOG_tr.md#0152---2026-12-03)
 
 📥 [İndir](#-paketi-indir-ve-çalıştır) · 🌠 [Ekran görüntüleri](#-ekran-görüntüleri) · 🌟 [Özellikler](#-temel-özellikler) · 🆚 [Karşılaştır](#-anymodelbot-vs-grok-bot-openai-dots-ve-claude-duet) · 🔐 [Gizlilik](#-nasıl-çalışır-ve-gizlilik)
 
@@ -223,6 +223,7 @@ Resmi botlar arayüzlerini, örneklerini, kişiliklerini ve becerilerini yükley
 - **PPT Master:** Belgeleri veya konuları düzenlenebilir slaytlara çevir ya da elindeki desteleri düzenle.
 - **Film Studio:** Kısa videolar ve diziler: senaryo, storyboard, ses, kurgu ve son kesim.
 - **US Stock Research:** SEC kayıtlarından ABD'de işlem gören şirketleri araştır; her sayı izlenebilir.
+- **Castaly:** Görsel ve video ortağın: tarzını hatırlar, seti sonuna kadar bitirir. Modelflare ile oturum açmak gerekir.
 
 Film Studio, cihazında AnyModelBot 0.1.23 veya üstünü, Python 3.10+ ve FFmpeg'i (ffprobe dahil) ister. Yapay zeka görüntüleri ve videoları Modelflare kullanır ve kullanıma göre ücretlenir; projeler ve ortam cihazında kalır.
 
@@ -275,10 +276,12 @@ Ayrıntılar için [sitemizdeki botlar sayfasına](https://anymodel.bot/tr/bots)
 
 - **Taşınan bellek.** Seninle ilgili şeyler Hakkımda'da durur ve tüm botların paylaşır: bir kez söyle, her bot bilsin; Ayarlar'da görüntüleyebilir, düzenleyebilir veya geri alabilirsin. Botlar bir adres, telefon numarası veya e-postayı kaydetmeden önce sorar. Her botun ve grubun ayrıca kendi belleği vardır; Markdown olarak tutulur ve ayrı durur. Parola veya anahtar gibi görünen içerik kaydedilmez.
 - **Uzun sohbetler kullanılabilir kalır.** Bir bağlam kâhyası, pencere dolmadan önce sıkıştırır veya bir devir özetiyle yeni bir kesim başlatır.
-- **Tüm botların paylaştığı hesaplar.** WeChat, Feishu, Telegram, Slack ve Discord sohbet hesaplarını Ayarlar › Sohbet kanalları altında bir kez ekle. Her bot onları paylaşır ve her kanalın takma adlı birkaç hesabı olabilir. Başka bir botla konuşmak için bir sohbet uygulamasında bir kez `/bot name` gönder.
+- **Tüm botların paylaştığı hesaplar.** WeChat, Feishu, Telegram, Slack, Discord ve WhatsApp sohbet hesaplarını Ayarlar › Sohbet kanalları altında bir kez ekle. Her bot onları paylaşır ve her kanalın takma adlı birkaç hesabı olabilir. Başka bir botla konuşmak için bir sohbet uygulamasında bir kez `/bot name` gönder.
 - **Uygulamaları bağla.** Avatar menüsündeki Uygulamalar ve beceriler, Feishu, Tencent Docs, DingTalk, Amap, Yuque, Notion, GitHub, Linear, Atlassian ve Canva için bağlayıcılarla gelir ve özel MCP bağlayıcıları ekleyebilirsin (uzak sunucular veya yerel komutlar). Bir kez bağla, her bot varsayılan olarak kullanabilsin; bot başına ve araç başına daralt. Salt okunur araçlar hemen çalışır, yazmalar önce sorar ve silmeler veya başka insanlara giden her şey her zaman sorar.
 - **WeChat ve Feishu.** WeChat bağlamak için bir QR kodu tara veya akışlı yanıt kartlarıyla bir Feishu botu bağla. WeChat görüntü ve dosya da taşır.
 - **Telegram, Slack ve Discord.** Ayarlar › Sohbet kanalları içinde bir belirteç yapıştır. Genel bir adres gerekmez. Yanıtlar yazıldıkça görünür ve görüntü ile dosya iki yönde de çalışır. Şimdilik yalnızca doğrudan mesajlar; onaylar ve sorular metinle yanıtlanır.
+- **WhatsApp.** Bağlamak için telefonundaki WhatsApp ile bir QR kodu tara. Genel bir adres gerekmez. Botla kendinle olan sohbette konuş; görüntü ve dosya da gönderebilirsin. Varsayılan olarak yalnızca sana yanıt verir. Resmî bir bot API'si değildir ve WhatsApp bazı hesapları kısıtlayabilir.
+- **Sesli mesajlar.** WhatsApp, Telegram, Discord veya Slack'te sesli mesaj gönder; bot onu metin olarak alır. WeChat platformun kendi dökümünü kullanır.
 - **Çalıştırmanın dört yolu.** Masaüstü uygulaması, komut satırı, Docker veya `127.0.0.1:3600` adresindeki yerel web konsolu.
 
 <p align="center">
@@ -292,7 +295,7 @@ Ayrıntılar için [sitemizdeki botlar sayfasına](https://anymodel.bot/tr/bots)
 ## 🔒 Önce cihazında, göze de kolay
 
 - **Verin sende kalır.** Sohbetler, bellek, dosyalar ve API anahtarları cihazında tutulur. Yerel konsol yalnızca `127.0.0.1` üzerinde dinler ve yalnızca erişim belirteciyle açılır (masaüstü uygulaması her açılışta yenisini üretir).
-- **Sana hesap verir.** Varsayılan olarak bir bot yalnızca sahibine (QR kodunu tarayan WeChat hesabı; Feishu, Telegram, Slack ve Discord'da bağladıktan sonra ona ilk mesajı atan kişi, yani sen) ve izin verdiklerine yanıt verir. Başkası tek satırlık bir uyarı alır ve model çağrılmaz; onları bilgi panelinden veya sohbette `yes <code>` yanıtlayarak içeri alırsın.
+- **Sana hesap verir.** Varsayılan olarak bir bot yalnızca sahibine (QR kodunu tarayan WeChat veya WhatsApp hesabı; Feishu, Telegram, Slack ve Discord'da bağladıktan sonra ona ilk mesajı atan kişi, yani sen) ve izin verdiklerine yanıt verir. Başkası tek satırlık bir uyarı alır ve model çağrılmaz; onları bilgi panelinden veya sohbette `yes <code>` yanıtlayarak içeri alırsın.
 - **Yanıtlar kaybolmaz.** Bir yanıt gönderilmeden önce yerelde kaydedilir; ağ hataları yeniden denenir, gönderme yeniden başlatmadan sonra sürer ve WeChat'in 24 saatlik penceresi kapanmışsa yanıt bekler ve sonraki mesajınla gelir.
 - **Telemetri kapalı tutulur.** Paketlenmiş bilgisayar kullanımı sürücüsündeki telemetri kapatılır ve yerleşik ağ geçidi otomatik güncelleme kapalı çalışır.
 - **Uygulama içi güncellemeler.** 0.1.29'dan itibaren kurulu masaüstü uygulamaları Ayarlar → Genel → Güncellemeleri otomatik indir seçeneğini varsayılan olarak açar. Yeni sürümler arka planda iner ve hazır olunca Yeniden başlat ve güncelle sunar. Kurulum senin tıklamanı ve çalışan görev olmamasını ister; elle indirmek için ayarı kapat. 0.1.28 veya daha eskisinde olanlar 0.1.29 veya üstünü bir kez elle kurmalıdır. Docker ve kaynak kurulumları hâlâ elle güncellenir. 0.1.30'dan itibaren bir güncellemeden sonraki ilk açılış neyin değiştiğini gösterir, kenar çubuğundaki hesabının yanındaki güncelleme düğmesi güncellemeyi indirir ve hazır olunca kurmak için yeniden başlar ve değişiklik günlüğü her zaman Ayarlar → Hakkında içindedir.
@@ -316,7 +319,7 @@ Ayrıntılar için [sitemizdeki botlar sayfasına](https://anymodel.bot/tr/bots)
 | Nerede çalışır | Kendi bilgisayarın veya sunucun | xAI'nin bulut bilgisayarı | OpenAI'nin bulut bilgisayarı | Anthropic'in bulutu |
 | Modeller | GPT, Claude, Gemini, Grok ve daha fazlası (Modelflare veya resmi API üzerinden) | Ağırlıkla xAI'nin Grok modelleri | OpenAI'nin modelleri | Claude (Opus 5.5) |
 | Maliyet | Ücretsiz uygulama, modeller belirteç başına ücretlenir | Abonelik | ChatGPT Pro / Business Premium aboneliği | Claude Pro / Max aboneliği |
-| Nereden ulaşırsın | Masaüstü uygulaması (Windows, macOS, Linux), Docker, WeChat, Feishu, Telegram, Slack, Discord | Masaüstü uygulaması, iPhone | ChatGPT, Slack, Teams | iOS, Android, claude.ai |
+| Nereden ulaşırsın | Masaüstü uygulaması (Windows, macOS, Linux), Docker, WeChat, Feishu, Telegram, Slack, Discord, WhatsApp | Masaüstü uygulaması, iPhone | ChatGPT, Slack, Teams | iOS, Android, claude.ai |
 | Kullanılabilirlik | Şimdi indir | Beta | Seçili pazarlar | Araştırma önizlemesi, ABD bekleme listesi |
 
 AnyModelBot da arka planda çalışır: devrettiğin bir görev arka planda bitebilir ve sonucunu sohbet uygulamana gönderebilir; onayını veya yanıtını isteyen her şey kenar çubuğunda “Seni bekliyor” altında görünür. Bir botun attığı her adım görünür ve çalışma alanının dışındaki her şey önce sana sorar.
@@ -354,7 +357,7 @@ Modelflare istek günlüklerini tutar; [Güven Merkezi](https://modelflare.dev/t
 | Model ağ geçidi | [magpie](https://github.com/yetone/magpie) (Go, MIT), paketlenir ve uygulamaca başlatılır |
 | Ajan çalışma zamanı | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (MIT), ayrı bir süreç olarak çalışır |
 | Bilgisayar kullanımı | [Cua Driver](https://github.com/trycua/cua), paketlenmiş |
-| Kanallar | Feishu (uzun bağlantı + akışlı kartlar), WeChat (iLink), Telegram (uzun yoklama), Slack (Socket Mode), Discord (Gateway) |
+| Kanallar | Feishu (uzun bağlantı + akışlı kartlar), WeChat (iLink), Telegram (uzun yoklama), Slack (Socket Mode), Discord (Gateway), WhatsApp (bağlı cihaz, Baileys) |
 | Uygulamaları bağla | Yerleşik bağlayıcılar: Feishu, Tencent Docs, DingTalk, Amap, Yuque, Notion, GitHub, Linear, Atlassian, Canva; özel MCP: Streamable HTTP (SSE uyumlu), yerel komutlar |
 | Testler ve CI | Vitest, GitHub Actions |
 
@@ -371,8 +374,8 @@ Modelflare istek günlüklerini tutar; [Güven Merkezi](https://modelflare.dev/t
 - [ ] **Her zaman açık barındırma, yedekleme ve taşıma**: bilgisayarın kapalıyken kurallar çalışmaz. Herkesin kendi sunucusuna tek tıklamayla kurmasını, sohbetlerini, belleğini ve hesaplarını taşımasını ve yedekleyip geri yüklemesini olanaklı kıl.
 - [ ] **Kendi MCP sunucularını ekle**: bugün yalnızca yerleşik araçları ve hesapları kullanabilirsin. Bunu açmak GitHub ve Linear gibi hizmetleri kendin bağlamanı sağlar.
 - [ ] **Birlikte çalışan botlar**: bir botun işi bir başkasına vermesini sağla; örneğin farklı modellerle taslak ve gözden geçirme, maliyetler ayrı izlensin.
-- [ ] **Sesli mesaj dökümü**: botlar bugün Telegram sesli mesajlarını duyamaz ve WeChat platformun kendi dökümüne dayanır.
-- [ ] **Bağımsız bir mobil uygulama**: bugün botlarına WeChat, Feishu, Telegram, Slack veya Discord'dan ulaşırsın.
+- [x] **Sesli mesaj dökümü**: WhatsApp, Telegram, Discord ve Slack sesli mesajları bota metin olarak ulaşır; WeChat platformun kendi dökümüne dayanır.
+- [ ] **Bağımsız bir mobil uygulama**: bugün botlarına WeChat, Feishu, Telegram, Slack, Discord veya WhatsApp'tan ulaşırsın.
 
 Başka bir fikrin mi var? Bir [issue](https://github.com/modelflare-ai/AnyModelBot/issues) aç veya bir [tartışma](https://github.com/modelflare-ai/AnyModelBot/discussions) başlat. Ele aldığımız maddeler [`roadmap`](https://github.com/modelflare-ai/AnyModelBot/labels/roadmap) etiketiyle izlenir.
 

@@ -9,6 +9,7 @@ export default {
   },
   "discover": "查看現成的官方 Bot →",
   "orDiscover": "或者查看現成的官方 Bot →",
+  "fromSession": "這台電腦上有 {source} 的工作階段，在這裡接著聊 →",
   "normalBody": "直接告訴機器人你想做什麼。你也可以在「聊天管道」連接 Telegram、Slack 或 Discord。",
   "collapse": "收起到左下角",
   "hiddenToast": "已隱藏入門清單，可以在「設定 › 一般」裡重新開啟。",

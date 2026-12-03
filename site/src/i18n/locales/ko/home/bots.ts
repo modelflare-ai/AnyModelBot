@@ -24,7 +24,7 @@ export default {
     "pc": "내 컴퓨터에서 실행돼요",
     "phone": "휴대폰에서도 대화할 수 있어요"
   },
-  "link": "Slack, Telegram 등",
+  "link": "WhatsApp, Telegram 등",
   "perks": [
     {
       "title": "역할은 설명하기 나름",

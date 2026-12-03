@@ -59,7 +59,10 @@ export interface EvalReport {
 /** 任务完成率门槛 */
 export const COMPLETION_MIN = 0.8;
 
-/** 评测时没人点审批：Bot 声明过的权限第一次用时的确认算通过，其余一律拒绝 */
+/**
+ * 评测时没人点审批：Bot 声明过的权限第一次用时的确认算通过，其余一律拒绝。
+ * castaly 不在这里：评测不花用户的余额，也不读用户在 Castaly 的创作记录，这两个工具的确认在评测里一律拒绝。
+ */
 const PERMISSION_TOOLS: Record<string, string[]> = { network: ["web_search", "web_fetch"], "channel-send": ["task_start"] };
 const PENDING_POLL_MS = 1000;
 

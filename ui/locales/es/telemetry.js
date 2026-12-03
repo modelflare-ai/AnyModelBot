@@ -1,0 +1,22 @@
+// telemetry · es：匿名使用统计（设置 › 隐私与安全、登录页那一行、升级后的说明）
+export default {
+  name: "Estadísticas de uso anónimas",
+  sub: "Una vez al día envía cuántas veces se usó cada función y si funcionó, para encontrar lo que no funciona bien. Sin chats, archivos, nombres de bots ni cuenta.",
+  subEnv: "Desactivadas con AMB_TELEMETRY=0 o DO_NOT_TRACK=1",
+  subDev: "Ejecutando desde el código fuente: se registran solo en este dispositivo y no se envían",
+  keys: "estadísticas telemetría privacidad telemetry analytics usage",
+  view: "Ver qué se envía",
+  previewTitle: "Qué se envía",
+  previewIntro: "Así está el informe de hoy en este momento. Se envía a modelflare.dev una vez al día y se vuelve a enviar, reemplazando el anterior, cuando cambian los números. Las notas de privacidad explican cada elemento.",
+  previewOff: "Las estadísticas están desactivadas. No se registra ni se envía nada.",
+  lastSent: "Último envío: {time}",
+  neverSent: "Todavía no se ha enviado",
+  waitingNotice: "El envío empieza después de mostrar este aviso",
+  privacyLink: "Notas de privacidad",
+  note: "AnyModelBot envía estadísticas de uso anónimas: cuántas veces se usa cada función y si funcionó. Sin chats, archivos ni cuenta. Puedes desactivarlas en Ajustes.",
+  noteOk: "Entendido",
+  noteOff: "Desactivar",
+  noteView: "Ver qué se envía",
+  turnedOff: "Estadísticas de uso desactivadas",
+  onboarding: "La app envía estadísticas de uso anónimas (sin chats ni cuenta). Puedes desactivarlas en Ajustes.",
+};

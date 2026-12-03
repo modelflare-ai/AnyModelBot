@@ -59,7 +59,7 @@ export default {
     },
     {
       "q": "¿Recopilan telemetría?",
-      "a": "Lo que podemos confirmar: la telemetría del controlador de uso de la computadora (Cua) está desactivada y la actualización automática de magpie está deshabilitada. Consulta el diagrama de flujo de datos para ver cómo viajan las solicitudes a los modelos. El código tiene licencia MIT: léelo tú mismo."
+      "a": "Sí. De forma predeterminada, la app envía estadísticas de uso anónimas: un informe al día con cuántas veces se usa cada función, si funcionó y algunos datos de la configuración (como qué apps de mensajería están conectadas), sin chats, archivos, nombres de bots ni cuenta. Todo lo que puede enviar está fijado en un único archivo de lista del código; en la app, Ajustes › Privacidad y seguridad muestra el contenido exacto y permite desactivarlo, y lo mismo hacen las variables de entorno AMB_TELEMETRY=0 y DO_NOT_TRACK=1. La telemetría del controlador de uso de la computadora (Cua) está desactivada y la actualización automática de magpie está deshabilitada. El código tiene licencia MIT: léelo tú mismo."
     }
   ]
 };

@@ -358,6 +358,38 @@ export async function mockModelflare() {
      * store-then-hang 先入库再不回（建单后断网）· badurl 回执里的工单地址不是官方地址
      */
     feedbackNext: [] as Array<"429" | "html200" | "500" | "202" | "hang" | "store-then-hang" | "badurl">,
+    /** 充值与订阅（/api/connected-app/billing/*）：false = 旧版服务端，这组接口 404 */
+    billingServer: true,
+    billingInfo: {
+      enable_stripe_topup: true,
+      pay_methods: [{ name: "Stripe", type: "stripe", min_topup: 5 }],
+      stripe_min_topup: 5,
+      max_topup: 10000,
+      amount_options: [10, 50, 100],
+      bonus_amounts: { "50": 2.5, "100": 10 },
+      recovery_bonus_percent: 0,
+      stripe_payment_methods: [{ type: "card", name: "Card" }, { type: "alipay", name: "Alipay" }, { type: "wechat_pay", name: "WeChat Pay" }, { type: "more", name: "More methods" }, { type: "crypto", name: "Crypto" }],
+      stripe_local_payment_methods: [{ type: "pix", name: "Pix" }],
+      stripe_subscription_payment_methods: [{ type: "card", name: "Card" }, { type: "cashapp", name: "Cash App Pay" }],
+      stripe_fixed_term_subscription_payment_methods: [{ type: "wechat_pay", name: "WeChat Pay" }],
+      crypto_payment_provider: "nowpayments",
+      stripe_invoice_enabled: true,
+      enable_payment_coupon: true,
+      enable_redemption: true,
+      billing_denomination_version: 3,
+      quota_per_unit: 500000,
+    } as Record<string, unknown>,
+    billingPlans: [
+      { plan: { id: 7, title: "Pro", price_amount: 20, currency: "USD", duration_unit: "month", duration_value: 1, quota_reset_period: "never", max_purchase_per_user: 0, stripe_price_id: "price_pro" }, quota_per_period: 12500000, entitlement_amount: 12500000, entitlement_fixed: true, bot_balance_bonus: 2500000 },
+    ] as unknown[],
+    /** 本人的订阅（subscriptions 是生效中的） */
+    billingSelf: { subscriptions: [] as unknown[], all_subscriptions: [] as unknown[] },
+    /** 订单：订单号 → 状态和下单时的请求体 */
+    billingOrders: new Map<string, { status: string; body: Record<string, unknown>; key: string }>(),
+    /** 下单接口返回的结账链接（测试不安全的链接时改它） */
+    billingPayLink: "https://checkout.stripe.com/c/pay/cs_test_1",
+    /** 收到的充值请求：方法、路径、请求体、X-Interface-Language */
+    billingRequests: [] as Array<{ method: string; path: string; body: Record<string, unknown>; lang: string }>,
   };
   let base = "";
   let n = 0;
@@ -456,6 +488,66 @@ export async function mockModelflare() {
         s.feedback.push(b);
         if (mode === "store-then-hang") return void setTimeout(() => res.destroy(), 400);
         return json({ success: true, data: receipt(b, false, mode === "badurl" ? "https://modelflare.dev.example.com/support-tickets?ticket_id=1" : "") }, 201);
+      }
+      if (p.startsWith("/billing/")) {
+        if (!s.billingServer) return res.writeHead(404).end("Invalid URL");
+        const b = req.method === "POST" ? await readJson(req) : {};
+        const bp = p.slice("/billing".length);
+        s.billingRequests.push({ method: req.method ?? "GET", path: bp + u.search, body: b, lang: String(req.headers["x-interface-language"] ?? "") });
+        const fail = (message: string, code = "") => json({ success: false, message, ...(code ? { code } : {}) });
+        if (bp === "/topup/info") return json({ success: true, data: s.billingInfo });
+        if (bp === "/subscription/plans") return json({ success: true, data: s.billingPlans });
+        if (bp === "/subscription/self") return json({ success: true, data: s.billingSelf });
+        if (bp === "/payments/amount" || bp === "/payments/pay") {
+          if (b.billing_denomination_version !== s.billingInfo.billing_denomination_version) return fail("充值规则已更新，请刷新后重试", "billing_denomination_changed");
+          if (bp === "/payments/amount") {
+            const base = Number(b.amount);
+            const discount = b.coupon_code === "SAVE5" ? 5 : 0;
+            const fee = b.need_invoice ? 3 : 0;
+            if (b.coupon_code && !discount) return fail("优惠券无效");
+            return json({ success: true, data: { amount: (base - discount + fee).toFixed(2), base_amount: base.toFixed(2), invoice_fee: fee.toFixed(2), currency: "usd", coupon_applied: discount > 0, coupon_discount_amount: discount.toFixed(2) } });
+          }
+          // 同一个幂等键：同一笔订单
+          const existing = [...s.billingOrders].find(([, o]) => o.key === b.idempotency_key);
+          const id = existing?.[0] ?? `T${s.billingOrders.size + 1}`;
+          if (!existing) s.billingOrders.set(id, { status: "pending", body: b, key: String(b.idempotency_key) });
+          // 微信支付走旧信封、返回二维码内容
+          if (b.stripe_payment_method === "wechat_pay") return json({ message: "success", data: { order_id: id, payment_flow: "wechat_qr", qr_code_data: "weixin://wxpay/bizpayurl?pr=abc" } });
+          return json({ success: true, data: { order_id: id, provider: "stripe", pay_link: s.billingPayLink, payment_flow: "checkout", status: "pending", purpose: "wallet_topup" } });
+        }
+        if (bp === "/payments/resume") {
+          const pending = [...s.billingOrders].find(([, o]) => o.status === "pending");
+          return json({ success: true, data: pending ? { order_id: pending[0], provider: "stripe", pay_link: s.billingPayLink, payment_flow: "checkout", purpose: "wallet_topup" } : null });
+        }
+        const st = bp.match(/^\/topup\/status\/([^/]+)$/);
+        if (st) {
+          const o = s.billingOrders.get(decodeURIComponent(st[1]));
+          return o ? json({ success: true, data: { trade_no: st[1], status: o.status } }) : fail("订单不存在");
+        }
+        const cancel = bp.match(/^\/payments\/([^/]+)\/cancel$/);
+        if (cancel) {
+          const o = s.billingOrders.get(decodeURIComponent(cancel[1]));
+          if (!o) return fail("订单不存在");
+          if (o.status === "pending") o.status = "expired";
+          return json({ success: true, data: { order_id: cancel[1], status: o.status } });
+        }
+        if (bp === "/redeem") {
+          if (b.key !== "GOOD-CODE") return fail("兑换码无效");
+          s.balance += 10;
+          return json({ success: true, message: "", data: 5000000 });
+        }
+        if (bp.startsWith("/subscription/quote")) {
+          const active = s.billingSelf.subscriptions.length > 0;
+          return json({ success: true, data: { mode: active ? "upgrade" : "purchase", target_price: "20.00", upgrade_credit: "0.00", amount_due: u.searchParams.get("coupon_code") === "SAVE5" ? "15.00" : "20.00", currency: "USD", auto_renew: true, can_pay_with_stripe: true, can_pay_with_fixed_term: true, coupon_applied: u.searchParams.get("coupon_code") === "SAVE5", coupon_discount: "5.00" } });
+        }
+        if (bp === "/subscription/pay") {
+          // 已有订阅：connected-app 只能买新的
+          if (s.billingSelf.subscriptions.length > 0) return fail("已有生效中的订阅", "subscription_change_on_web");
+          const id = `S${s.billingOrders.size + 1}`;
+          s.billingOrders.set(id, { status: "pending", body: b, key: "" });
+          return json({ message: "success", data: { pay_link: "https://checkout.stripe.com/c/pay/cs_sub_1", order_id: id, payment_flow: "checkout" } });
+        }
+        return res.writeHead(404).end();
       }
       if (p === "/account" && s.accountFail) return json({ success: false, message: "account unavailable" }, 500);
       if (p === "/account") return json({ success: true, data: { display_name: "Ada", username: "ada", group: "default", balance_usd: s.balance, used_usd: 3, billed_to_enterprise: false, quota_per_unit: 500000, ...(s.bot !== undefined ? { bot: s.bot } : {}) } });

@@ -14,6 +14,7 @@ import { findAppRoot } from "../magpie/supervisor.js";
 import { adaptSkill, mcpPatchLines, resolveComputerUse, type CuResolved } from "../tools/computer-use/index.js";
 import { cuaConfig, cuaMcpEnv, discoverAppsCached, type CuaApp } from "../tools/computer-use/cua-driver.js";
 import { pwshPatchLines, pwshProbe } from "../tools/pwsh/index.js";
+import { countTool } from "../telemetry/index.js";
 import { hasEnvProxy, networkEnv, systemProxyEnv } from "./proxy-env.js";
 import { DEFAULT_SETTINGS, permissionMode, type BotSettings } from "./settings.js";
 import type { BotPermission } from "../domain/app-ref.js";
@@ -2063,6 +2064,8 @@ exec "$REAL" "$@"
         const msg = data?.message ?? {};
         const call = this.calls.get(String(msg.toolCallId ?? ""));
         if (call && /^(pwsh|powershell)$/i.test(call.name)) pwshProbe.observeToolResult(this.pwshPath, contentText(msg.content));
+        // 统计：哪个工具、成没成（只有工具名和结果，不带参数和输出）
+        if (call) countTool(call.name, !!msg.isError);
       }
       if (ev?.type === "request/context" && Number(data?.contextWindow) > 0) st.usage.window = Number(data.contextWindow);
       if (ev?.type === "assistant/message") {

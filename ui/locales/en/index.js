@@ -1,3 +1,4 @@
+import billing from "./billing.js";
 import templates from "./templates.json" with { type: "json" };
 import scheduled from "./scheduled.js";
 import routines from "./routines.js";
@@ -48,4 +49,6 @@ import skillLib from "./skillLib.js";
 import skillDetail from "./skillDetail.js";
 import dataImport from "./dataImport.js";
 
-export default { dataImport, skillDetail, skillLib, folder, attach, routines, routineLibrary, aboutMe, collab, feedback, skills, mySkills, skillItems, templates, scheduled, welcome, apps, firstUse, updates, search, official, botapp, group, common, app, time, settings, account, pwsh, chat, info, markdown, notify, troubleshoot, onboarding, newBot, botSettings, sidebar, avatar, models, ui, guide, activity, perms, access, tasks, needs, rules };
+import telemetry from "./telemetry.js";
+
+export default { billing, telemetry, dataImport, skillDetail, skillLib, folder, attach, routines, routineLibrary, aboutMe, collab, feedback, skills, mySkills, skillItems, templates, scheduled, welcome, apps, firstUse, updates, search, official, botapp, group, common, app, time, settings, account, pwsh, chat, info, markdown, notify, troubleshoot, onboarding, newBot, botSettings, sidebar, avatar, models, ui, guide, activity, perms, access, tasks, needs, rules };

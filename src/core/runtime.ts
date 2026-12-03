@@ -30,6 +30,7 @@ import type { SkillDrafts } from "../skills/drafts.js";
 import type { Attachments } from "../attachments/service.js";
 import { LIMITS } from "../attachments/limits.js";
 import type { FolderBinding, FolderService } from "../folders/service.js";
+import { failureKind, telemetry } from "../telemetry/index.js";
 
 const log = logger("runtime");
 /** 只发了附件、没有文字的消息在重启提醒里怎么称呼 */
@@ -571,7 +572,10 @@ export class BotRuntime {
         if ("refuse" in plan) {
           store.addMessage(conv.id, "assistant", plan.refuse);
           await out.apply({ type: "text", text: plan.refuse });
-        } else await this.opts.imageGen.run(plan, out, signal);
+        } else {
+          telemetry.count("turn_mode", "image");
+          await this.opts.imageGen.run(plan, out, signal);
+        }
         this.answered(conv.id, run);
         return;
       }
@@ -590,6 +594,9 @@ export class BotRuntime {
     }
 
     let note = "";
+    // 统计：这条由纯对话回答；代理可用却没接手时是「退回纯对话」。答完已经计过的，之后投递出错不再计成失败
+    let mode: "plain" | "fallback" = "plain";
+    let counted = false;
     if (agent?.available) {
       const place: ChatPlace = { channel: ev.channel, kind: ev.conversation.kind === "group" ? "group" : "dm" };
       const handled = await this.handleAgent(agent, bot.id, conv.id, text, routed, place, out, seen, run, ev.sender.id, !!pre?.images.length, this.turnFolder(ev.folder), replaced);
@@ -599,6 +606,7 @@ export class BotRuntime {
         run.interrupted = true;
         return;
       }
+      mode = "fallback";
       // 代理进程还在启动（第一次可能要几分钟）：这条消息先由模型直接回答，不让用户干等
       if (handled === "starting") note = t("runtime.startingNote");
     }
@@ -632,11 +640,16 @@ export class BotRuntime {
       });
       const finalText = full || acc || t("runtime.emptyReply");
       store.addMessage(conv.id, "assistant", finalText);
+      telemetry.count("turn", ev.channel, "done");
+      telemetry.count("turn_mode", mode);
+      counted = true;
       const notes = [replaced.text, note].filter(Boolean).join("\n\n");
       await out.apply({ type: "stream.finish", text: notes ? `${notes}\n\n${finalText}` : finalText });
     } catch (e) {
       const err = e as Error & { status?: number };
+      if (!counted) telemetry.count("turn_mode", mode);
       if (signal.aborted) {
+        if (!counted) telemetry.count("turn", ev.channel, "stopped");
         // 停止：已生成的部分保留，末尾注明；还没出字就只说已中止
         const msg = acc ? `${acc}\n\n${t("runtime.stoppedMark")}` : stoppedText(Date.now() - run.since);
         store.addMessage(conv.id, "assistant", msg);
@@ -644,6 +657,10 @@ export class BotRuntime {
         return;
       }
       log.warn("model call failed", { model, status: err.status, message: err.message });
+      if (!counted) {
+        telemetry.count("turn", ev.channel, "failed");
+        telemetry.count("turn_fail", failureKind(err.message, err.status));
+      }
       // 带着图片的请求被上游拒绝：按真实原因说，不自动去掉图片或换接口重发
       const imageRejected = !acc && !!pre?.images.length && imageRejection(err);
       const msg = acc ? `${acc}\n\n${t("runtime.interrupted", { error: err.message })}` : imageRejected ? `⚠️ ${t("attachments.upstreamImage")}\n${err.message.slice(0, 300)}` : t("runtime.modelFailed", { model, error: err.message });
@@ -912,8 +929,12 @@ export class BotRuntime {
       startup = setInterval(show, 5000);
     }
     // 交给代理之前就被停止：不用动代理进程（启动在后台继续），直接收尾
+    // 统计：答完已经计过的，之后投递出错不再计成失败
+    let counted = false;
     const stoppedEarly = async () => {
       clearInterval(startup);
+      telemetry.count("turn", place.channel, "stopped");
+      telemetry.count("turn_mode", "agent");
       log.info("message stopped before the agent took it", { bot: botId, conversationId: convId });
       const msg = stoppedText(Date.now() - inflight.since);
       if (!inflight.userStored) store.addMessage(convId, "user", text);
@@ -1007,6 +1028,9 @@ export class BotRuntime {
         if (lines) reply.text += `\n\n${lines}`;
       }
       const replyId = store.addMessage(convId, "assistant", reply.text, [...steps.values()], { interim: reply.interim, files: r.files });
+      telemetry.count("turn", place.channel, "done");
+      telemetry.count("turn_mode", "agent");
+      counted = true;
       agent.tasks?.finishRuleActions(convId, replyId);
       await out.apply({ type: "stream.finish", text: reply.text });
       if (replyChannel === "feishu") for (const change of ruleChanges) {
@@ -1036,6 +1060,14 @@ export class BotRuntime {
       }
       if (!inflight.userStored) store.addMessage(convId, "user", text);
       inflight.userStored = true;
+      if (!counted) {
+        telemetry.count("turn_mode", "agent");
+        if (err instanceof TurnStopped) telemetry.count("turn", place.channel, err.reason === "user" ? "stopped" : err.reason);
+        else {
+          telemetry.count("turn", place.channel, "failed");
+          telemetry.count("turn_fail", failureKind(err.message));
+        }
+      }
       let msg: string;
       if (err instanceof TurnStopped && err.reason === "permission") {
         const paused = this.pauseForPermission(botId, convId, err, [...steps.values()], said, { senderId, text });

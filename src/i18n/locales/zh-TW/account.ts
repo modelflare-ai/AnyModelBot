@@ -16,6 +16,10 @@ export default {
   bot_key_reissued: "機器人「{name}」的預算 Key 已被刪除，已按 ${limit} 的預算重新簽發（用量從零算起）",
   routing_invalid: "不認識的性價比選項",
   routing_unsupported: "Modelflare 暫不支援為應用程式簽發的 Key 設定性價比",
+  billing_failed: "付款請求沒有成功，請稍後再試",
+  billing_bad_reply: "Modelflare 回傳的付款資訊不完整，請稍後再試",
+  billing_amount_invalid: "儲值金額要是正整數（美元）",
+  billing_code_empty: "請輸入兌換碼",
   // oauth.ts
   host_unreachable: "連不上 {host}（{reason}）。請檢查網路；如果在用Proxy 或 VPN，請開啟系統 Proxy 或 TUN 模式後重試",
   discovery_failed: "讀取登入設定失敗（HTTP {status}）",

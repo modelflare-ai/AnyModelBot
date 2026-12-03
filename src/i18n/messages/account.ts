@@ -17,6 +17,11 @@ export const zh = {
   bot_key_reissued: "机器人「{name}」的预算 Key 已被删除，已按 ${limit} 的预算重新签发（用量从零算起）",
   routing_invalid: "不认识的性价比选项",
   routing_unsupported: "Modelflare 暂不支持为应用签发的 Key 设置性价比",
+  // web/routes/billing.ts
+  billing_failed: "支付请求没有成功，请稍后再试",
+  billing_bad_reply: "Modelflare 返回的支付信息不完整，请稍后再试",
+  billing_amount_invalid: "充值金额要是正整数（美元）",
+  billing_code_empty: "请输入兑换码",
   // oauth.ts
   host_unreachable: "连不上 {host}（{reason}）。请检查网络；如果在用代理或 VPN，请开启系统代理或 TUN 模式后重试",
   discovery_failed: "读取登录配置失败（HTTP {status}）",
@@ -65,6 +70,10 @@ export const en: Catalog<typeof zh> = {
   bot_key_reissued: "The budget key for bot \"{name}\" was deleted, so a new one was issued with the ${limit} budget (spending starts from zero)",
   routing_invalid: "Unknown value option",
   routing_unsupported: "Modelflare doesn't support this setting for app keys yet",
+  billing_failed: "The payment request didn't go through. Please try again later",
+  billing_bad_reply: "Modelflare sent back incomplete payment details. Please try again later",
+  billing_amount_invalid: "The top-up amount must be a whole number of US dollars",
+  billing_code_empty: "Enter a redemption code",
   host_unreachable: "Can't reach {host} ({reason}). Check your network. If you use a proxy or VPN, turn on its system proxy or TUN mode and try again",
   discovery_failed: "Couldn't read the sign-in configuration (HTTP {status})",
   discovery_bad_endpoint: "Invalid {key} in the sign-in configuration",

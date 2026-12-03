@@ -175,8 +175,9 @@ export class AccountSession {
   /**
    * 调用 connected-app 接口，原样返回状态码和 JSON（不按 success 信封判成功）。401 时和 request 一样换一次令牌重试；
    * 网络错误、超时（包括读响应体时超时）抛 ApiError(status 0)：调用方据此判断"结果未知"。
+   * headers：这一次请求额外带的请求头（充值接口用 X-Interface-Language 指定返回文字的语言）。
    */
-  async raw(method: string, path: string, body: unknown, timeoutMs: number): Promise<RawApiResponse> {
+  async raw(method: string, path: string, body: unknown, timeoutMs: number, headers?: Record<string, string>): Promise<RawApiResponse> {
     for (let attempt = 0; ; attempt++) {
       const token = await this.accessToken(attempt > 0);
       let res: Response;
@@ -188,6 +189,7 @@ export class AccountSession {
             Authorization: `Bearer ${token}`,
             Accept: "application/json",
             "Accept-Language": lang(),
+            ...headers,
             ...(body !== undefined ? { "content-type": "application/json" } : {}),
           },
           body: body !== undefined ? JSON.stringify(body) : undefined,

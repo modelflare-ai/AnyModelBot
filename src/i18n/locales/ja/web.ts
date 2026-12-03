@@ -8,6 +8,7 @@ export default {
   "externalNoAccount": "外部エンドポイントモードでは、Modelflare アカウントは管理しません",
   "lowBalanceRange": "通知の基準額は $0～$1,000 の範囲にしてください",
   "badZoom": "このズーム倍率には対応していません",
+  "telemetryEnvOff": "使用状況の統計は環境変数 AMB_TELEMETRY=0 または DO_NOT_TRACK=1 でオフになっています。ここでオンにするには、その変数を外してください",
   "badReasoningEffort": "不明な推論の強さです",
   "badLang": "この言語には対応していません",
   "badSearchProvider": "この検索プロバイダーには対応していません",

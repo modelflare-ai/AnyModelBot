@@ -95,7 +95,10 @@ function headings(text) {
   return out;
 }
 
-/** GitHub 的标题锚点：先去掉 Markdown / HTML 标记，再按 github-slugger 的规则生成，重名加 -1、-2。 */
+/**
+ * GitHub 的标题锚点：先去掉 Markdown / HTML 标记，再按 github-slugger 的规则生成，重名加 -1、-2。
+ * 另认显式锚点 <a id="…"></a>：各语言标题不同、要共用一个锚点时用（应用里的链接按它跳到那一节）。
+ */
 function anchorsOf(text) {
   const seen = new Map();
   const set = new Set();
@@ -115,6 +118,7 @@ function anchorsOf(text) {
     if (n > 0) slug = `${slug}-${n}`;
     set.add(slug);
   }
+  for (const m of text.matchAll(/<a\s+(?:id|name)="([^"]+)"\s*><\/a>/g)) set.add(m[1].toLowerCase());
   return set;
 }
 

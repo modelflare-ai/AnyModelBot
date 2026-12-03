@@ -14,6 +14,7 @@ import { AccountRevokedError, ApiError, type RawApiResponse } from "../account/c
 import { diagnosticsReportParts } from "../diagnostics.js";
 import { lang } from "../i18n/index.js";
 import { logger } from "../log.js";
+import { telemetry } from "../telemetry/index.js";
 import { ComposeError, composeFeedback, environmentLine, externalCopy, feedbackEnvironment } from "./compose.js";
 import { DraftStore, sanitizeTabDraft, type DraftSet } from "./drafts.js";
 import {
@@ -408,6 +409,7 @@ export class FeedbackService {
     snap.payload = {};
     // 只清这次快照对应版本的那个分类；之后又改过（版本前进了）就不清
     const draftCleared = this.drafts.clear(snap.owner, snap.tab, snap.revision);
+    telemetry.count("feedback_sent", snap.tab);
     return { status: "created", receipt, tab: snap.tab, draftCleared };
   }
 

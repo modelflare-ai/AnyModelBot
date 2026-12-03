@@ -6,7 +6,8 @@
 import os from "node:os";
 import crypto from "node:crypto";
 import { logger } from "../log.js";
-import { t } from "../i18n/index.js";
+import { telemetry } from "../telemetry/index.js";
+import { lang, t } from "../i18n/index.js";
 import type { Store } from "../store/db.js";
 import { MODELFLARE_CLIENT_ID, MODELFLARE_SCOPES, MODELFLARE_WEB, UTM, webUrl } from "../providers/modelflare.js";
 import { discover, OAuthError, revokeToken, startLogin, type LoginAttempt, type OidcEndpoints } from "./oauth.js";
@@ -264,6 +265,7 @@ export class AccountManager {
     this.login = attempt;
     this.state = "signing_in";
     this.snapshot.error = "";
+    telemetry.count("login", "start");
     void attempt.result.then(
       () => {
         this.finishedLogin = attempt;
@@ -340,6 +342,7 @@ export class AccountManager {
       this.state = "signed_in";
       this.applyAccount(account);
       log.info("signed in to Modelflare", { name: account.display_name || account.username });
+      telemetry.count("login", "ok");
       this.checkLowBalance();
       // 给开着预算、还没有 Key 的机器人补签（换设备或重新登录后）。走核对，和刷新余额时的核对合并，不会重复签发
       void this.repairKeys();
@@ -348,6 +351,7 @@ export class AccountManager {
       // 取消或超时时原因已经记下（取消不算出错），不再改写成"登录没有完成"
       if (!signal?.aborted) this.snapshot.error = t("account.login_incomplete", { reason: (e as Error).message });
       log.warn("login failed", { message: (e as Error).message });
+      if (!signal?.aborted) telemetry.count("login", "err");
       // 交给登录页：浏览器里的回调页显示同一个原因，不把失败说成成功
       throw new Error(this.snapshot.error);
     } finally {
@@ -499,6 +503,27 @@ export class AccountManager {
     if ([404, 405, 501].includes(r.status)) return { ok: false, reason: "unsupported" };
     if (r.status < 200 || r.status >= 300 || !r.isJson) return { ok: false, reason: "failed" };
     return { ok: true, json: r.json };
+  }
+
+  // ---------- 充值与订阅（account/billing.ts）----------
+
+  /**
+   * 调用 /api/connected-app/billing/*，原样返回状态码和 JSON：这组接口就是 Modelflare 充值页自己的那一套，
+   * 信封有两种写法，由 billing.ts 规整。X-Interface-Language 让报错、支付方式和套餐的名字跟着应用语言
+   * （不带时服务端用账户里存的语言）。只有登录账户才能用：没登录时抛 ApiError(409)。
+   */
+  billingCall(method: "GET" | "POST", path: string, body?: unknown): Promise<RawApiResponse> {
+    return this.call((s) => s.raw(method, `/billing${path}`, body, 30_000, { "X-Interface-Language": lang() }));
+  }
+
+  /** 浏览器里的充值页（带账号提示）：应用里做不了的事（换套餐、发票、订单记录）去那里 */
+  get billingWebUrl(): string {
+    return this.topupUrl();
+  }
+
+  /** 登录地址（Modelflare）：校验结账链接时，和它同源的页面也放行 */
+  get issuer(): string {
+    return this.o.issuer;
   }
 
   // ---------- Castaly 创作（src/tools/castaly/）----------

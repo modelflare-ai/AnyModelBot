@@ -60,6 +60,23 @@ export interface AppConfig {
    * 命令直接被拒绝。官方 Docker 镜像里打开（默认的容器建不了 bubblewrap 要的命名空间，见 Dockerfile）。
    */
   agent: { mode: "dsh" | "off"; turnTimeoutMs: number; idleTimeoutMs: number; approvalTtlMs: number; pwsh: "auto" | "system"; maxBackground: number; allowLandlock: boolean };
+  /**
+   * 匿名使用统计（src/telemetry）。enabled：设置 › 隐私与安全里的开关，默认开。
+   * env：环境变量的意思，off = AMB_TELEMETRY=0 或 DO_NOT_TRACK=1（不记录也不发送，界面上的开关不能改），
+   * on = AMB_TELEMETRY=1（从源码检出运行时也发送）。endpoint：上报地址，空 = 不发送（测试里默认是空）。
+   */
+  telemetry: { enabled: boolean; env: "" | "on" | "off"; endpoint: string };
+}
+
+/** 上报地址：AMB_TELEMETRY_URL 可以改（自己部署接收端、测试）；测试进程里没指定就是空，绝不发到线上 */
+const TELEMETRY_ENDPOINT = "https://modelflare.dev/api/anymodelbot/usage";
+
+function telemetryEnv(env: NodeJS.ProcessEnv): "" | "on" | "off" {
+  const v = String(env.AMB_TELEMETRY ?? "").trim().toLowerCase();
+  if (["0", "off", "false", "no"].includes(v)) return "off";
+  // https://consoledonottrack.com 的约定
+  if (["1", "true"].includes(String(env.DO_NOT_TRACK ?? "").trim().toLowerCase())) return "off";
+  return ["1", "on", "true", "yes"].includes(v) ? "on" : "";
 }
 
 export function defaultDataDir(): string {
@@ -132,6 +149,11 @@ export function loadConfig(overrides: { dataDir?: string; env?: NodeJS.ProcessEn
       pwsh: file.agent?.pwsh === "system" ? "system" : "auto",
       maxBackground: num(env.AMB_MAX_BACKGROUND, file.agent?.maxBackground ?? 4),
       allowLandlock: env.AMB_ALLOW_LANDLOCK === "1",
+    },
+    telemetry: {
+      enabled: file.telemetry?.enabled !== false,
+      env: telemetryEnv(env),
+      endpoint: env.AMB_TELEMETRY_URL !== undefined ? env.AMB_TELEMETRY_URL.trim() : env.VITEST || process.env.VITEST ? "" : TELEMETRY_ENDPOINT,
     },
   };
 }

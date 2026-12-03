@@ -32,7 +32,9 @@ const load = async (lang = "zh-CN") => {
   const balance = await import("../ui/components/account-balance.js");
   // @ts-expect-error 同上
   const links = await import("../ui/lib/links.js");
-  return { ...balance, ...links };
+  // @ts-expect-error 同上
+  const billing = await import("../ui/lib/billing.js");
+  return { ...balance, ...links, billing };
 };
 
 const account = (over: Record<string, unknown> = {}) => ({
@@ -48,13 +50,23 @@ const account = (over: Record<string, unknown> = {}) => ({
 
 describe("设置中的余额概览", () => {
   const cls = (v: any, c: string) => find(v, (n) => n.props?.class === c);
-  it("直接展示余额和 Bot 额度，充值链接带当前账户标识", async () => {
-    const { AccountBalance } = await load();
+  it("直接展示余额和 Bot 额度；登录后点充值在应用里打开充值弹窗", async () => {
+    const { AccountBalance, billing } = await load();
     const v = AccountBalance({ account: account() });
     expect(text(cls(v, "account-balance-value")[0])).toBe("余额$12.35");
     expect(text(cls(v, "account-credit-heading")[0])).toBe("Bot 额度$0.83剩余 83%");
     expect(text(v)).toContain("Bot 额度只能在 AnyModelBot 里使用");
     expect(find(v, (n) => n.props?.role === "meter")[0].props["aria-valuenow"]).toBe(83);
+    expect(find(v, (n) => n.type === "a")).toHaveLength(0);
+    const topUp = find(v, (n) => n.props?.variant === "primary" && typeof n.props.onClick === "function")[0];
+    expect(text(topUp)).toBe("充值");
+    topUp.props.onClick();
+    expect(billing.billingDialog.get()).toEqual({ tab: "credits" });
+    billing.closeBilling();
+  });
+  it("企业托管成员的充值仍去网页，链接带当前账户标识", async () => {
+    const { AccountBalance } = await load();
+    const v = AccountBalance({ account: account({ billedToEnterprise: true }) });
     expect(find(v, (n) => n.type === "a")[0].props).toMatchObject({ href: account().topupUrl, target: "_blank" });
   });
   it("真实的零额度正常显示，很小的余额保留精度", async () => {
@@ -92,9 +104,9 @@ describe("设置中的余额概览", () => {
     expect(button.props.loading).toBe(true);
     expect(button.props.onClick).toBe(refresh);
   });
-  it("没有账户充值链接时使用默认充值页", async () => {
+  it("去网页充值时，没有账户充值链接就用默认充值页", async () => {
     const { AccountBalance, MF_TOPUP } = await load();
-    const v = AccountBalance({ account: account({ topupUrl: "" }) });
+    const v = AccountBalance({ account: account({ topupUrl: "", billedToEnterprise: true }) });
     expect(find(v, (n) => n.type === "a")[0].props.href).toBe(MF_TOPUP);
   });
   it("英文界面展示同样的信息", async () => {

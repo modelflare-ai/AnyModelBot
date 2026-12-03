@@ -59,7 +59,7 @@ export default {
     },
     {
       "q": "Vocês coletam telemetria?",
-      "a": "O que podemos confirmar: a telemetria do driver de uso do computador (Cua) está desligada e a atualização automática do magpie está desativada. Veja o diagrama de fluxo de dados para entender o caminho das solicitações aos modelos. O código tem licença MIT — leia você mesmo."
+      "a": "Sim. Por padrão, o app envia estatísticas de uso anônimas: um relatório por dia com quantas vezes cada recurso foi usado, se funcionou e alguns dados da configuração (como quais apps de mensagens estão conectados), sem conversas, arquivos, nomes de bots nem conta. Tudo o que ele pode enviar está fixo em um único arquivo de lista no código; no app, Configurações › Privacidade e segurança mostra o conteúdo exato e permite desativar, e as variáveis de ambiente AMB_TELEMETRY=0 e DO_NOT_TRACK=1 também desativam. A telemetria do driver de uso do computador (Cua) está desligada e a atualização automática do magpie está desativada. O código tem licença MIT — leia você mesmo."
     }
   ]
 };

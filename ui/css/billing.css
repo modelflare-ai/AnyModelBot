@@ -1,0 +1,111 @@
+/* 应用里的充值与订阅（components/billing.js）。结构照 Modelflare 充值页：额度 / 订阅两个标签页，
+   额度是「① 金额 ② 支付方式 → 订单摘要」，订阅是「适用范围 → 当前套餐 → 套餐卡片」，付款在叠着的确认框里。
+   成组只用一层 --well：金额档位、支付方式、套餐卡、订单摘要、当前套餐各是一块，块里不再套块。
+   选中的档位和支付方式：底色深一级 + 一道墨色细边（和反馈里选角色同一种写法），能点的都悬停深一级。 */
+@layer app {
+.bill-sheet { --sheet-w: 720px; }
+.bill-stack, .bill-credits, .bill-plans { display: grid; gap: var(--space-5); min-width: 0; }
+.bill-skel { display: grid; gap: var(--space-3); }
+.bill-tabs { justify-self: start; }
+.bill-label { font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--muted); line-height: var(--lh-snug); }
+
+/* —— 步骤：标题前一个圆形序号 —— */
+.bill-step { display: grid; gap: var(--space-3); min-width: 0; }
+.bill-step-head { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
+.bill-step-n { display: inline-grid; place-items: center; width: var(--ctl-xs); height: var(--ctl-xs); border-radius: 50%; background: var(--primary); color: var(--on-primary); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+
+/* —— 可选的一块：档位、支付方式、订阅的支付方式 —— */
+.bill-opt {
+  display: flex; align-items: center; gap: var(--space-2-5); min-width: 0; text-align: start;
+  padding: var(--space-3) var(--space-3-5); border-radius: var(--r-item); background: var(--well); color: var(--fg);
+  cursor: pointer; transition: background var(--t-fast);
+}
+.bill-opt:hover:not(:disabled) { background: var(--well-hover); }
+.bill-opt:active:not(:disabled) { background: var(--well-press); }
+.bill-opt.on, .bill-opt.on:hover { background: var(--well-press); box-shadow: inset 0 0 0 1px var(--accent); } /* 描边：选中的档位和支付方式用墨色细边标出 */
+.bill-opt:disabled { cursor: not-allowed; opacity: var(--o-disabled); }
+.bill-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: var(--space-0-5); }
+
+.bill-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: var(--space-2); }
+.bill-preset { flex-direction: column; align-items: flex-start; gap: var(--space-0-5); }
+.bill-preset-amount { font-size: var(--fs-xl); font-weight: var(--fw-semibold); line-height: var(--lh-tight); }
+.bill-preset-sub { font-size: var(--fs-xs); color: var(--fg-2); line-height: var(--lh-snug); }
+.bill-preset-rate { font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--green); line-height: var(--lh-snug); }
+.bill-more { justify-self: start; }
+.bill-custom { display: grid; gap: var(--space-1-5); max-width: 320px; }
+
+.bill-methods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: var(--space-2); }
+.bill-method { min-height: var(--ctl-2xl); }
+.bill-method.wide { grid-column: span 2; }
+.bill-method-mark { flex: none; display: grid; place-items: center; width: var(--ctl-sm); height: var(--ctl-sm); border-radius: var(--r-tile-sm); background: var(--pill); color: var(--fg-2); }
+.bill-method-name { min-width: 0; font-size: var(--fs-md); font-weight: var(--fw-medium); line-height: var(--lh-snug); overflow-wrap: anywhere; }
+.bill-trust { display: flex; align-items: flex-start; gap: var(--space-1-5); margin: 0; font-size: var(--fs-xs); color: var(--muted); line-height: var(--lh-normal); }
+.bill-trust .ic { flex: none; margin-top: var(--space-0-5); color: var(--green); }
+
+/* —— 订单摘要 —— */
+.bill-summary, .bill-current { display: grid; gap: var(--space-3); padding: var(--group-pad); border-radius: var(--r-card-lg); background: var(--well); min-width: 0; }
+.bill-summary-head { margin: 0; font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
+.bill-rows { display: grid; gap: var(--space-1-5); margin: 0; }
+.bill-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); font-size: var(--fs-md); line-height: var(--lh-snug); }
+.bill-row dt { color: var(--fg-2); min-width: 0; }
+.bill-row dd { margin: 0; text-align: end; color: var(--fg); }
+.bill-row.sub { font-size: var(--fs-sm); padding-inline-start: var(--space-3); }
+.bill-row.sub dt { color: var(--muted); }
+.bill-row.strong { font-size: var(--fs-lg); font-weight: var(--fw-semibold); }
+.bill-row.strong dt { color: var(--fg); }
+.bill-row .spinner { vertical-align: middle; }
+.bill-check { margin: 0; }
+.bill-check-sub { display: block; margin-top: var(--space-0-5); }
+.bill-coupon { display: grid; gap: var(--space-1-5); }
+.bill-inline { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.bill-inline .field { flex: 1; min-width: 0; }
+
+/* —— 兑换码、网页入口 —— */
+.bill-other { display: grid; gap: var(--space-2); min-width: 0; }
+.bill-other .bill-inline { max-width: 420px; }
+.bill-web { margin: 0; }
+
+/* —— 底栏：说明在左，操作在右 —— */
+.bill-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--ctl-gap); width: 100%; }
+.bill-foot-note { flex: 1 1 220px; min-width: 0; margin: 0; font-size: var(--fs-xs); color: var(--muted); line-height: var(--lh-snug); }
+.bill-foot-gap { flex: 1; }
+
+/* —— 订阅 —— */
+.bill-current-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.bill-current-name { font-weight: var(--fw-medium); }
+.bill-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: var(--space-3); margin: 0; }
+.bill-facts dt { font-size: var(--fs-xs); color: var(--muted); line-height: var(--lh-snug); }
+.bill-facts dd { margin: var(--space-1) 0 0; font-size: var(--fs-md); font-weight: var(--fw-medium); line-height: var(--lh-snug); overflow-wrap: anywhere; }
+.bill-empty { min-height: 0; padding: var(--space-8) 0; }
+.bill-plan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--space-3); }
+.bill-plan { display: grid; grid-template-rows: auto auto auto 1fr auto; gap: var(--space-3); min-width: 0; padding: var(--group-pad); border-radius: var(--r-card-lg); background: var(--well); }
+.bill-plan.on { background: var(--well-press); }
+.bill-plan-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-2); min-width: 0; }
+.bill-plan-title { min-width: 0; font-size: var(--fs-lg); font-weight: var(--fw-semibold); line-height: var(--lh-snug); overflow-wrap: anywhere; }
+.bill-plan-extra { font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--green); line-height: var(--lh-snug); }
+.bill-plan-subtitle { margin: 0; font-size: var(--fs-sm); color: var(--muted); line-height: var(--lh-snug); }
+.bill-plan-block { display: grid; gap: var(--space-0-5); align-content: start; min-width: 0; }
+.bill-plan-price { font-size: var(--fs-2xl); font-weight: var(--fw-semibold); line-height: var(--lh-tight); }
+.bill-plan-credits { font-size: var(--fs-lg); font-weight: var(--fw-medium); line-height: var(--lh-snug); }
+.bill-plan-block .hint { margin: 0; }
+.bill-plan-action { display: grid; gap: var(--space-1-5); align-self: end; }
+.bill-plan-note { margin: 0; text-align: center; }
+
+.bill-pay-methods { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.bill-pay-methods legend { margin-bottom: var(--space-2); padding: 0; }
+.bill-pay-method { align-items: flex-start; }
+.bill-pay-method input { margin-top: var(--space-0-5); accent-color: var(--accent); }
+.bill-pay-method .hint { display: block; margin-top: var(--space-0-5); }
+
+/* —— 付款 —— */
+.bill-pay .body { margin: 0; }
+.bill-pay .qr-wait { justify-content: flex-start; margin: 0; }
+.bill-pay-done { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--fs-lg); line-height: var(--lh-snug); }
+.bill-done-mark { flex: none; display: grid; place-items: center; width: var(--space-5); height: var(--space-5); border-radius: 50%; background: var(--green); color: var(--on-primary); }
+.bill-order { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1-5); margin: 0; }
+.bill-order code { font-family: var(--code); font-size: var(--fs-xs); overflow-wrap: anywhere; }
+
+@media (max-width: 560px) {
+  .bill-method.wide { grid-column: auto; }
+}
+}

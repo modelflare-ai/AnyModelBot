@@ -1,0 +1,22 @@
+// telemetry · zh-TW：匿名使用统计（设置 › 隐私与安全、登录页那一行、升级后的说明）
+export default {
+  name: "匿名使用統計",
+  sub: "每天把各功能用了幾次、成功還是失敗傳給我們一次，用來找出哪裡不好用。不含對話、檔案、機器人名稱和帳號。",
+  subEnv: "已用環境變數 AMB_TELEMETRY=0 或 DO_NOT_TRACK=1 關閉",
+  subDev: "從原始碼執行：只在本機記錄，不傳送",
+  keys: "統計 遙測 隱私 telemetry analytics usage",
+  view: "查看會傳送的內容",
+  previewTitle: "會傳送的內容",
+  previewIntro: "這是今天這一份目前的樣子：每天傳到 modelflare.dev，數字變了會再傳一次取代。每一項的意思見隱私說明。",
+  previewOff: "統計已關閉，不記錄也不傳送。",
+  lastSent: "上次傳送：{time}",
+  neverSent: "還沒有傳送過",
+  waitingNotice: "看到這則說明之後才開始傳送",
+  privacyLink: "隱私說明",
+  note: "AnyModelBot 會傳送匿名使用統計：各功能用了幾次、成功還是失敗，不含對話、檔案和帳號。可以在設定裡關閉。",
+  noteOk: "知道了",
+  noteOff: "關閉統計",
+  noteView: "查看內容",
+  turnedOff: "已關閉使用統計",
+  onboarding: "應用程式會傳送匿名使用統計（不含對話和帳號），可以在設定裡關閉。",
+};

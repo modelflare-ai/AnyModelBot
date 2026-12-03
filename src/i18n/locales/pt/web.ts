@@ -8,6 +8,7 @@ export default {
   officialBadKey: "A chave não pode ficar vazia nem conter espaços",
   lowBalanceRange: "O limite de alerta deve estar entre $0 e $1.000",
   badZoom: "Nível de zoom não suportado",
+  telemetryEnvOff: "As estatísticas de uso foram desativadas por AMB_TELEMETRY=0 ou DO_NOT_TRACK=1. Remova essa variável para ativá-las aqui.",
   badReasoningEffort: "Esforço de raciocínio desconhecido",
   badLang: "Idioma não suportado",
   badSearchProvider: "Provedor de busca não suportado",

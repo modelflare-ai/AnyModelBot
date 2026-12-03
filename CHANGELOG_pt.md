@@ -4,6 +4,13 @@
 
 Aqui estão as mudanças que você vai notar no app. Para versões mais antigas, veja as [versões no GitHub](https://github.com/modelflare-ai/AnyModelBot/releases).
 
+## 0.1.53 - 2026-12-03
+
+### Novidades
+
+- **Recarga e assinatura dentro do app:** com o Modelflare conectado, Recarregar abre dentro do app e funciona como a página de recarga do Modelflare: primeiro o valor, depois a forma de pagamento. Cada valor mostra quanto você recebe e o bônus, e o resumo do pedido lista o que você paga, os créditos recebidos, os bônus, os cupons e a taxa de nota fiscal. Você paga na página de pagamento que abre no navegador (o WeChat Pay é um QR code no app), e o saldo se atualiza sozinho quando o pagamento chega. Um pedido que você ainda não pagou aparece primeiro. Também dá para comprar um plano de assinatura novo e resgatar códigos. Trocar de plano, gerenciar a renovação automática, notas fiscais e o histórico de pedidos continuam no site, e membros de uma conta gerenciada por empresa continuam recarregando lá.
+- **Estatísticas de uso anônimas:** por padrão, o app envia um relatório anônimo por dia com quantas vezes cada recurso foi usado e se deu certo, mais alguns dados da configuração (como quais apps de chat estão conectados). Sem conversas, arquivos, nomes de bots ou dados da conta. Isso mostra o que funciona e o que falha com frequência. Antes do primeiro envio aparece um aviso; em Configurações → Privacidade e segurança você vê o relatório exatamente como é enviado e pode desativá-lo, e na linha de comando ou no Docker dá para desativar com `AMB_TELEMETRY=0` ou `DO_NOT_TRACK=1`.
+
 ## 0.1.52 - 2026-12-03
 
 ### Novidades

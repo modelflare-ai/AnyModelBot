@@ -8,6 +8,7 @@ export default {
   "externalNoAccount": "외부 엔드포인트 모드에서는 Modelflare 계정을 관리하지 않습니다",
   "lowBalanceRange": "알림 기준은 $0~$1,000 사이여야 합니다",
   "badZoom": "지원하지 않는 배율입니다",
+  "telemetryEnvOff": "환경 변수 AMB_TELEMETRY=0 또는 DO_NOT_TRACK=1로 사용 통계가 꺼져 있습니다. 여기서 켜려면 먼저 그 변수를 지우세요",
   "badReasoningEffort": "알 수 없는 추론 강도입니다",
   "badLang": "지원하지 않는 언어입니다",
   "badSearchProvider": "지원하지 않는 검색 제공업체입니다",

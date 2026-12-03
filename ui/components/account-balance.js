@@ -1,5 +1,6 @@
 import { html, Button } from "./ui.js";
-import { MF_TOPUP, usd } from "../lib/links.js";
+import { usd } from "../lib/links.js";
+import { topUpControl } from "./billing.js";
 import { fmtTimeOfDay } from "../lib/format.js";
 import { t } from "../lib/i18n.js";
 
@@ -20,7 +21,7 @@ export function AccountBalance({ account, refreshing = false, onRefresh, flash =
     <div class="account-balance-main">
       <dl class="account-balance-value"><dt>${t("settings.rows.balance.name")}</dt>
         <dd class=${`num${pending ? " pending" : ""}`}>${balanceText(account)}</dd></dl>
-      <a class="btn primary" href=${account.topupUrl || MF_TOPUP} target="_blank" rel="noopener noreferrer">${t("settings.rows.balance.topUp")}</a>
+      ${topUpControl(account, { variant: "primary", children: t("settings.rows.balance.topUp") })}
     </div>
     ${!pending && account.lowBalance && html`<p class="account-balance-warning"><span class="dot warn" aria-hidden="true"></span>${t("sidebar.belowLine", { amount: usd(account.alerts?.lowBalanceUsd) })}</p>`}
     ${bot && html`<div class="account-credit">

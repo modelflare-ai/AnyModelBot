@@ -9,6 +9,7 @@ export default {
   externalNoAccount: "В режиме внешнего API аккаунт Modelflare не управляется",
   lowBalanceRange: "Порог уведомления должен быть от $0 до $1,000",
   badZoom: "Неподдерживаемый масштаб",
+  telemetryEnvOff: "Статистика использования отключена переменной AMB_TELEMETRY=0 или DO_NOT_TRACK=1. Чтобы включить её здесь, уберите эту переменную.",
   badReasoningEffort: "Неизвестная глубина рассуждений",
   badLang: "Неподдерживаемый язык",
   badSearchProvider: "Неподдерживаемый поисковый сервис",

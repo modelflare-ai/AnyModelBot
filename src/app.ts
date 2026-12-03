@@ -33,6 +33,7 @@ import { normalizeSettings } from "./agent/settings.js";
 import { locateDshRuntime } from "./agent/host.js";
 import { pwshProbe } from "./tools/pwsh/index.js";
 import { findAppRoot } from "./magpie/supervisor.js";
+import { modelFamily, telemetry, type StateInput, type TelemetryBlock, type TelemetryStatus, type UsageReport } from "./telemetry/index.js";
 import { appVersion } from "./version.js";
 import { BotCatalog } from "./botkit/catalog.js";
 import { catalogConfig } from "./botkit/config.js";
@@ -88,7 +89,7 @@ import { CollabService } from "./collab/service.js";
 import { TaskService } from "./tasks/service.js";
 import { RuleEvents } from "./tasks/rule-events.js";
 import { lockDataDir, type DataDirLock } from "./store/lock.js";
-import { detached, setLangPref, t, t as tr } from "./i18n/index.js";
+import { detached, lang, setLangPref, t, t as tr } from "./i18n/index.js";
 import { Attention, approvalItems, deliveryItem, type AttentionItem } from "./tasks/attention.js";
 
 const log = logger("app");
@@ -340,6 +341,20 @@ export class App {
     if (freshData && !this.store.getKV(WHATS_NEW_SEEN) && appVersion()) this.store.setKV(WHATS_NEW_SEEN, appVersion());
     // 旧版仅有默认会话的库仍需补齐默认机器人；用户删光机器人时会话也已删除，不重新创建。
     if (!freshData && (this.store.listBots().length || !this.store.listConversations("default").length)) this.store.setKV("bots.initialized", "1");
+    // 匿名使用统计（src/telemetry）：绑定到这个库，现状在发送前现读
+    telemetry.bind({
+      usage: this.store.usage,
+      kv: this.store,
+      version: appVersion(),
+      freshData,
+      enabled: () => this.config.telemetry.enabled,
+      blocked: this.telemetryBlock(),
+      endpoint: config.telemetry.endpoint,
+      shape: () => (this.desktop ? "desktop" : process.env.AMB_DOCKER === "1" || fs.existsSync("/.dockerenv") ? "docker" : "cli"),
+      locale: () => lang(),
+      state: () => this.telemetryState(),
+      fetch: () => this.desktop?.fetch,
+    });
     this.userSkills = new UserSkills(config.dataDir, this.store);
     this.localImports = new LocalImports({
       store: this.store,
@@ -1149,6 +1164,12 @@ export class App {
   async start(): Promise<void> {
     // 同一个数据目录只能有一个宿主（两个调度器会把规则跑两遍、两个渠道连接抢同一个微信）：桌面版另有单实例锁
     this.lock ??= lockDataDir(this.config.dataDir);
+    if (telemetry.owns(this.store.usage)) {
+      telemetry.count("app_start");
+      telemetry.start();
+      const st = telemetry.status();
+      if (st.enabled) log.info(st.sending ? "anonymous usage statistics are on (Settings › Privacy & security, or AMB_TELEMETRY=0, turns them off)" : "anonymous usage statistics are on but not sent yet", { blocked: st.blocked || undefined, noticeSeen: st.noticeSeen });
+    }
     if (this.magpie) {
       try {
         await this.magpie.start();
@@ -1276,6 +1297,8 @@ export class App {
     for (const id of [...this.channels.keys()]) await this.stopBot(id);
     await this.agent.stop();
     await this.apps.stop();
+    // 统计：没写进库的写进去，能发就把今天的发一次（最多等几秒）；库关掉之前
+    if (telemetry.owns(this.store.usage)) await telemetry.stop();
     await this.magpie?.stop();
     this.store.close();
     this.lock?.release();
@@ -1334,6 +1357,7 @@ export class App {
     const p = this.requireOfficial(id);
     const key = apiKey.trim();
     const listed = await this.magpie.listOfficialModels(p, key);
+    telemetry.count("official_key", listed.ok ? "ok" : "err");
     if (!listed.ok) return { ok: false, ...officialFailure(p, listed.error, key) };
     const picks = officialPicks(listed.models);
     await this.magpie.connectOfficial(p, key, picks);
@@ -1470,6 +1494,65 @@ export class App {
     if (!this.magpie) throw new Error(t("app.external_mode"));
     await this.magpie.disconnectModelflare();
     await this.runtime.listModels(true).catch(() => []);
+  }
+
+  // ---------- 匿名使用统计（src/telemetry） ----------
+
+  /** 开关之外不让发送的原因（见 telemetry/index.ts） */
+  private telemetryBlock(): TelemetryBlock {
+    const c = this.config.telemetry;
+    if (c.env === "off") return "env";
+    if (!c.endpoint) return "endpoint";
+    if (c.env !== "on" && fs.existsSync(path.join(findAppRoot(), ".git"))) return "dev";
+    return "";
+  }
+
+  telemetryStatus(): TelemetryStatus {
+    return telemetry.status();
+  }
+
+  /** 设置里的开关。环境变量关掉的不能在界面上打开 */
+  setTelemetry(on: boolean): void {
+    if (this.config.telemetry.env === "off") throw new Error(t("web.telemetryEnvOff"));
+    this.config.telemetry.enabled = on;
+    saveConfigFile(this.config.dataDir, (f) => (f.telemetry = { ...(f.telemetry ?? {}), enabled: on }));
+    telemetry.enabledChanged();
+  }
+
+  /** 今天这一份发出去是什么样（设置里「查看会发送的内容」）；关着时没有 */
+  telemetryPreview(): UsageReport | null {
+    return telemetry.status().enabled && telemetry.owns(this.store.usage) ? telemetry.report() : null;
+  }
+
+  /** 现状：只数个数、看连没连，不读任何名字和内容（清单见 telemetry/schema.ts 的 STATE） */
+  private telemetryState(): StateInput {
+    const bots = this.store.listBots();
+    const mf = this.modelflareStatus();
+    const officialOn = mf.official;
+    const modelflareOn = mf.mode === "managed" && mf.connected;
+    const apps = this.apps.view();
+    const counts = this.store.usage.totals();
+    return {
+      gateway: mf.mode === "external" ? "external" : modelflareOn && officialOn ? "both" : modelflareOn ? "modelflare" : officialOn ? "official" : "none",
+      signed_in: !!this.account?.signedIn,
+      agent: this.config.agent.mode === "off" ? "off" : this.agent.available ? "dsh" : "unavailable",
+      model_family: modelFamily(this.config.llm.defaultModel),
+      bots: bots.length,
+      catalog_bots: bots.flatMap((b) => (b.origin === "catalog" && b.app ? [b.app.catalogId] : [])),
+      groups: this.store.listGroups().length,
+      channels: this.store.listChannelAccounts().filter((a) => a.enabled).map((a) => a.channel),
+      channel_accounts: this.store.listChannelAccounts().length,
+      apps: apps.apps.filter((a) => a.connected).map((a) => (a.custom ? "custom" : a.app)),
+      custom_apps: apps.customCount,
+      my_skills: this.userSkills.mine.list().length,
+      rules: counts.rules,
+      rules_on: counts.rulesOn,
+      tasks_open: counts.tasksOpen,
+      conversations: counts.conversations,
+      guide_done: this.config.ui.guide.done,
+      guide_hidden: this.config.ui.guide.hidden,
+      auto_update: this.config.ui.autoDownloadUpdates,
+    };
   }
 
   setDefaultModel(model: string): void {
@@ -1656,7 +1739,14 @@ export class App {
     const channel = new MessengerChannel(key, transport, this.runtime, this.queue, this.outbox);
     channel.delivery = this.delivery;
     channel.route = (peer) => botForPeer(this.store, key, id, peer);
-    channel.transcribe = (botId, audio, mime) => this.voice.transcribe(botId, audio, mime);
+    channel.transcribe = (botId, audio, mime) =>
+      this.voice.transcribe(botId, audio, mime).then(
+        (text) => (telemetry.count("voice", "ok"), text),
+        (e) => {
+          telemetry.count("voice", "err");
+          throw e;
+        },
+      );
     if (id === "whatsapp") channel.admit = (m) => this.whatsappAdmits(key, m.chatId);
     channel.onFatal = (detail) => {
       (ch.messengerErrors ??= {})[id] = detail;
@@ -1686,6 +1776,7 @@ export class App {
   async connectMessenger(key: string, id: MessengerId, input: Record<string, unknown>): Promise<void> {
     // WhatsApp 没有凭据可填：扫码关联（startWhatsAppLogin）
     if (id === "whatsapp") throw new PlatformError(t("channel.wa_not_linked"), true);
+    telemetry.count("channel_connect", id, "start");
     const old = this.store.getMessengerAccount(key, id);
     const credentials: Record<string, string> = {};
     for (const field of MESSENGER_FIELDS[id]) {
@@ -1697,7 +1788,10 @@ export class App {
     try {
       name = (await transport.verify?.())?.name ?? name;
     } catch (e) {
-      if ((e as PlatformError).rejected) throw e;
+      if ((e as PlatformError).rejected) {
+        telemetry.count("channel_connect", id, "err");
+        throw e;
+      }
       log.warn("couldn't verify the credentials now, saving anyway", { channel: id, message: (e as Error).message.slice(0, 200) });
     }
     const changed = MESSENGER_FIELDS[id].some((f) => f !== "appToken" && credentials[f] !== old?.credentials[f]);
@@ -1708,6 +1802,7 @@ export class App {
     }
     this.store.saveMessengerAccount({ botId: key, channel: id, credentials, name });
     this.ensureChannelAccount(key, id, name || MESSENGER_LABEL[id]);
+    telemetry.count("channel_connect", id, "ok");
     await this.startBot(key);
   }
 
@@ -1739,8 +1834,10 @@ export class App {
     const pending = `${dir}.login`;
     const login = new WhatsAppLogin({ authDir: pending, open: this.opts.whatsappOpen, printTerminal: this.opts.printQrToTerminal ?? true, ...(this.opts.whatsappOpen ? { settleMs: 0 } : {}) });
     ch.whatsappLogin = login;
+    telemetry.count("channel_connect", "whatsapp", "start");
     void login.run().then(async (me) => {
       if (!me) return;
+      telemetry.count("channel_connect", "whatsapp", "ok");
       try {
         // 原来那台设备先解除关联（手机上不会留下一台用不了的），再换上新的登录态
         await ch.whatsapp?.logout();
@@ -1816,6 +1913,7 @@ export class App {
     const base = this.ensureChannelAccount(key, "feishu", t("app.feishu_account_name"));
     const lark = (brand ?? (same ? cur?.credentials.brand : undefined)) === "lark";
     this.store.saveChannelAccount({ ...base, credentials: { appId, appSecret: appSecret || cur?.credentials.appSecret || "", ...(lark ? { brand: "lark" } : {}) } });
+    telemetry.count("channel_connect", "feishu", "ok");
     await this.stopFeishu(key);
     await this.startBot(key);
   }
@@ -1929,8 +2027,10 @@ export class App {
       pollDelayMs: this.opts.weixinFetch ? 50 : 1000,
     });
     ch.weixinLogin = login;
+    telemetry.count("channel_connect", "weixin", "start");
     void login.run().then(async (res) => {
       if (!res) return;
+      telemetry.count("channel_connect", "weixin", "ok");
       // 换了一个微信扫码：原来的主人留在允许名单里（可以移除），不会被拦在外面
       const prevOwner = this.store.getWeixinAccount(key)?.ownerUserId;
       this.store.saveWeixinAccount({ botId: key, botToken: res.botToken, ilinkBotId: res.ilinkBotId, baseUrl: res.baseUrl, ownerUserId: res.userId });

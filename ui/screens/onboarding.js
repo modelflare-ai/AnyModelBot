@@ -11,6 +11,7 @@ import { accountLogin, startAccountLogin, cancelAccountLogin, resumeAccountLogin
 import { useStore, failed } from "../lib/store.js";
 import { LANGS, LANG_NAMES, changeLang, getLangPref, t, useLang } from "../lib/i18n.js";
 import { MF_CONSOLE, MF_DOCS } from "../lib/links.js";
+import { OnboardingTelemetryLine } from "../components/telemetry.js";
 
 export { MF_CONSOLE, MF_DOCS };
 
@@ -210,5 +211,6 @@ export function Onboarding({ gateway, defaultModel, onDone, skipModelStep, exist
           ${!existingConnection && html`<div class=${`onboard-divider${wait ? " waiting" : ""}`}><span>${t("welcome.or")}</span></div>`}
           <div class=${`onboard-alternative${wait ? " waiting" : ""}`}><button type="button" class="btn outline lg block" disabled=${wait} onClick=${() => setOwnKey(true)}>${t(existingConnection ? "welcome.addKey" : "official.useOwn")}</button>
             <p class="hint">${t(existingConnection ? "welcome.addKeyHint" : "welcome.ownKeyHint")}</p></div>`}
+      ${models === null && !ownKey && html`<${OnboardingTelemetryLine} />`}
     </div></main>`;
 }

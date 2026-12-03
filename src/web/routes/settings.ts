@@ -4,6 +4,7 @@ import { SEARCH_PROVIDERS, normalizeSearxUrl, type SearchProvider } from "../../
 import { normalizeLang, setLangPref, t, type LangPref } from "../../i18n/index.js";
 import { SIDEBAR_LAYOUT_KEY, sanitizeSidebarLayout, withoutRemovedCatalog } from "../../domain/sidebar-layout.js";
 import { HttpError, readJson, send, type Route, type WebContext } from "../http.js";
+import { UI_COUNTERS, telemetry, type CounterName } from "../../telemetry/index.js";
 
 export function settingsRoutes(ctx: WebContext): Route {
   const { app, host, token } = ctx;
@@ -52,6 +53,14 @@ export function settingsRoutes(ctx: WebContext): Route {
           saveConfigFile(cfg.dataDir, (f) => (f.ui = { ...(f.ui ?? {}), lang: l }));
           setLangPref(cfg.ui.lang);
         }
+        if (b.telemetry !== undefined) {
+          if (typeof b.telemetry !== "boolean") throw new HttpError(400, "telemetry must be boolean");
+          try {
+            app.setTelemetry(b.telemetry);
+          } catch (e) {
+            throw new HttpError(409, (e as Error).message);
+          }
+        }
         if (b.autostart !== undefined) {
           if (!app.desktop?.autostart().supported) throw new HttpError(400, t("web.noAutostart"));
           app.desktop.setAutostart(!!b.autostart);
@@ -84,7 +93,22 @@ export function settingsRoutes(ctx: WebContext): Route {
         listen: { host, port: ctx.boundPort, tokenRequired: !!token },
         dataDir: cfg.dataDir,
         webSearch: app.webSearchView(),
+        telemetry: app.telemetryStatus(),
       });
+    }
+    // 匿名使用统计：现在会发送的那一份（设置 › 隐私与安全「查看会发送的内容」）；关着时 report 是 null
+    if (p === "/telemetry" && m === "GET") return send(res, 200, { status: app.telemetryStatus(), report: app.telemetryPreview() });
+    // 界面显示了统计的说明（登录页那一行、升级后的说明）：之后才开始发送
+    if (p === "/telemetry/notice" && m === "POST") {
+      telemetry.markNotice();
+      return send(res, 200, { status: app.telemetryStatus() });
+    }
+    // 界面打开了哪个页面：只收 schema.ts 里 UI_COUNTERS 的两项，取值不在清单里的丢弃
+    if (p === "/telemetry/ui" && m === "POST") {
+      const b = await readJson(req);
+      const name = String(b.name ?? "") as CounterName;
+      if (UI_COUNTERS.has(name)) telemetry.count(name, String(b.value ?? ""));
+      return send(res, 200, { ok: true });
     }
     // 侧栏分组（domain/sidebar-layout.ts）：还没存过时 layout 为 null，界面用默认的两个分组
     if (p === "/sidebar-layout") {

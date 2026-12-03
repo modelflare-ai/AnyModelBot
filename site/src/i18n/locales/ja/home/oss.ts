@@ -20,5 +20,9 @@ export default {
       text: "コンピューター操作ドライバー Cua のテレメトリー環境変数を 0 に設定し、magpie の自動更新を無効にしています。",
       path: "src/agent/cua-driver.ts · src/magpie/supervisor.ts",
     },
+    {
+      text: "匿名の使用状況統計は一覧に固定された回数と設定状況だけを送り、会話、ファイル、アカウントは含みません。設定、または AMB_TELEMETRY=0 / DO_NOT_TRACK=1 でオフにできます。",
+      path: "src/telemetry/schema.ts",
+    },
   ],
 };

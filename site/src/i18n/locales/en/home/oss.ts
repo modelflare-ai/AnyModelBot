@@ -19,6 +19,10 @@ export default {
     {
       "text": "Telemetry environment variables of the computer-use driver (Cua) are set to 0; magpie's auto-update is disabled.",
       "path": "src/agent/cua-driver.ts · src/magpie/supervisor.ts"
+    },
+    {
+      "text": "Anonymous usage statistics send only the counts and setup facts fixed in one list, with no chats, files or account; they turn off in Settings or with AMB_TELEMETRY=0 / DO_NOT_TRACK=1.",
+      "path": "src/telemetry/schema.ts"
     }
   ]
 };

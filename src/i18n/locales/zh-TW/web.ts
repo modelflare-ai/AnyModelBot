@@ -9,6 +9,7 @@ export default {
   officialBadKey: "Key 不能為空，也不能有空格",
   lowBalanceRange: "提醒線要在 0 到 1000 美元之間",
   badZoom: "不支援的縮放比例",
+  telemetryEnvOff: "環境變數 AMB_TELEMETRY=0 或 DO_NOT_TRACK=1 關閉了使用統計，要在介面裡開啟，請先移除這個變數",
   badReasoningEffort: "不認識的推理強度",
   badLang: "不支援的語言",
   badSearchProvider: "不支援的搜尋介面",

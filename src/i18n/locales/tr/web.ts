@@ -8,6 +8,7 @@ export default {
   officialBadKey: "Anahtar boş olamaz veya boşluk içeremez",
   lowBalanceRange: "Uyarı eşiği $0 ile $1.000 arasında olmalı",
   badZoom: "Desteklenmeyen yakınlaştırma düzeyi",
+  telemetryEnvOff: "Kullanım istatistikleri AMB_TELEMETRY=0 veya DO_NOT_TRACK=1 ile kapatılmış. Buradan açmak için önce bu değişkeni kaldırın.",
   badReasoningEffort: "Bilinmeyen akıl yürütme çabası",
   badLang: "Desteklenmeyen dil",
   badSearchProvider: "Desteklenmeyen arama sağlayıcısı",

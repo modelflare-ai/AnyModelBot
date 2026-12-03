@@ -1,0 +1,22 @@
+// telemetry · tr：匿名使用统计（设置 › 隐私与安全、登录页那一行、升级后的说明）
+export default {
+  name: "Anonim kullanım istatistikleri",
+  sub: "Her özelliğin kaç kez kullanıldığını ve işe yarayıp yaramadığını günde bir kez gönderir; böylece neyin iyi çalışmadığını görürüz. Sohbetler, dosyalar, bot adları ve hesap gönderilmez.",
+  subEnv: "AMB_TELEMETRY=0 veya DO_NOT_TRACK=1 ile kapatılmış",
+  subDev: "Kaynak koddan çalışıyor: yalnızca bu cihazda kaydedilir, gönderilmez",
+  keys: "istatistik telemetri gizlilik telemetry analytics usage",
+  view: "Gönderilenleri gör",
+  previewTitle: "Gönderilenler",
+  previewIntro: "Bugünkü raporun şu anki hâli bu. Günde bir kez modelflare.dev'e gider; sayılar değişince yeniden gönderilip öncekinin yerini alır. Her maddenin anlamı gizlilik notlarında açıklanır.",
+  previewOff: "İstatistikler kapalı. Hiçbir şey kaydedilmez veya gönderilmez.",
+  lastSent: "Son gönderim: {time}",
+  neverSent: "Henüz gönderilmedi",
+  waitingNotice: "Gönderim bu bildirim gösterildikten sonra başlar",
+  privacyLink: "Gizlilik notları",
+  note: "AnyModelBot anonim kullanım istatistikleri gönderir: her özelliğin kaç kez kullanıldığı ve işe yarayıp yaramadığı. Sohbetler, dosyalar ve hesap gönderilmez. Ayarlar'dan kapatabilirsiniz.",
+  noteOk: "Anladım",
+  noteOff: "Kapat",
+  noteView: "Gönderilenleri gör",
+  turnedOff: "Kullanım istatistikleri kapatıldı",
+  onboarding: "Uygulama anonim kullanım istatistikleri gönderir (sohbetler ve hesap yok). Ayarlar'dan kapatabilirsiniz.",
+};

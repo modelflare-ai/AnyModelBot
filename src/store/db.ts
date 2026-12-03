@@ -8,6 +8,7 @@ import type { Schedule } from "../domain/schedule.js";
 import { usedSummary, type ActivityStep, type UsedItem } from "../domain/activity.js";
 import { ChatSearch } from "./chat-search.js";
 import { CollabStore } from "./collab.js";
+import { UsageStore } from "./usage.js";
 import type { MessageAttachment } from "../domain/attachments.js";
 
 /**
@@ -757,6 +758,8 @@ export class Store {
   readonly chatSearch: ChatSearch;
   /** 机器人之间发消息：件和两人对话（collab.ts） */
   readonly collab: CollabStore;
+  /** 匿名使用统计的计数（usage.ts） */
+  readonly usage: UsageStore;
 
   constructor(file: string) {
     if (file !== ":memory:") {
@@ -778,6 +781,7 @@ export class Store {
     }
     this.chatSearch = new ChatSearch(this.db, (row) => this.toMessage(row));
     this.collab = new CollabStore(this.db);
+    this.usage = new UsageStore(this.db);
     this.migrateComputerUseAuto();
     this.migrateAccess();
   }

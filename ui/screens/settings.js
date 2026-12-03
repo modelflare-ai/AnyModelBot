@@ -8,12 +8,13 @@ import { html, Button, GoRow, Icon, IconButton, Seg, Switch, Sheet, CopyButton, 
 import { AccountButton, SideActions } from "./sidebar.js";
 import { accountIdentity } from "../components/user-avatar.js";
 import { AccountBalance, balanceText } from "../components/account-balance.js";
+import { topUpControl } from "../components/billing.js";
 import { PickModel, effortOptions, setEffort, shortModel, showsStrategy, strategyOptions, useEffort } from "../components/model-picker.js";
 import { DomainConnection } from "../components/domain-connection.js";
 import { NotificationsSheet, UsageSheet } from "./account.js";
 import { api } from "../lib/api.js";
 import { UpdateActions, updateDescription } from "../components/app-update.js";
-import { MF_CONSOLE, MF_DOCS_LINK, MF_TOPUP, usd } from "../lib/links.js";
+import { MF_CONSOLE, MF_DOCS_LINK, usd } from "../lib/links.js";
 import { useStore, confirmSheet, failed, saved, toast } from "../lib/store.js";
 import { guide, resetGuide, showGuide, progress, visibleSteps } from "../lib/guide.js";
 import { themeMode, setThemeMode } from "../lib/theme.js";
@@ -33,6 +34,7 @@ import { AccountLogin } from "./onboarding.js";
 import { t, has, useLang, getLangPref, onLangChange, changeLang, LANGS, LANG_NAMES } from "../lib/i18n.js";
 import { fold } from "../lib/text-fold.js";
 import { fmtTimeOfDay } from "../lib/format.js";
+import { openTelemetryPreview } from "../components/telemetry.js";
 
 /** [id, 标题的文案键, 图标]；标题渲染时再 t()（tabLabel） */
 export const TABS = [
@@ -466,7 +468,7 @@ export function SettingsScreen({ tab, query: q, onQuery: setQ, onTab, focusRow, 
         sub: acct.error ? t("settings.rows.balance.error", { error: acct.error }) : acct.updatedAt ? t("settings.rows.balance.updated", { time: fmtTimeOfDay(acct.updatedAt) }) : t("common.reading"), keys: t("settings.rows.balance.keys"),
         ctl: html`${acct.lowBalance && !acct.error && html`<span class="dot warn"></span>`}<span class="balance">${balanceText(acct)}</span>
           <${Button} variant="ghost" size="sm" icon="refresh" aria-label=${t("settings.rows.balance.refresh")} loading=${balanceRefreshing} onClick=${refreshBalance}>${t("common.refresh")}<//>
-          <a class="btn" href=${acct.topupUrl || MF_TOPUP} target="_blank" rel="noopener noreferrer">${t("settings.rows.balance.topUp")}</a>` },
+          ${topUpControl(acct, { children: t("settings.rows.balance.topUp") })}` },
       managed && acct && mf.connected && { tab: "modelflare", group: "account", id: "low-balance", name: t("settings.rows.lowBalance.name"), sub: t("settings.rows.lowBalance.sub"), keys: t("settings.rows.lowBalance.keys"),
         ctl: html`<${Seg} label=${t("settings.rows.lowBalance.name")} value=${acct.alerts.lowBalanceUsd} onChange=${(v) => putAlerts({ lowBalanceUsd: v })}
           options=${alertLines.some(([v]) => v === acct.alerts.lowBalanceUsd) ? alertLines : [...alertLines, [acct.alerts.lowBalanceUsd, usd(acct.alerts.lowBalanceUsd)]]} />` },
@@ -527,6 +529,11 @@ export function SettingsScreen({ tab, query: q, onQuery: setQ, onTab, focusRow, 
         ctl: html`<span class=${`badge ${s.listen.tokenRequired ? "ok" : "off"}`}>${t(s.listen.tokenRequired ? "common.on" : "common.off")}</span>` },
       { tab: "privacy", id: "sandbox", name: t("settings.rows.sandbox.name"), sub: t("settings.rows.sandbox.sub"), ctl: null, keys: t("settings.rows.sandbox.keys") },
       { tab: "privacy", id: "screens", name: t("settings.rows.screens.name"), sub: t("settings.rows.screens.sub"), ctl: null, keys: t("settings.rows.screens.keys") },
+      s.telemetry && { tab: "privacy", id: "telemetry", name: t("telemetry.name"), keys: t("telemetry.keys"),
+        sub: s.telemetry.blocked === "env" ? t("telemetry.subEnv") : s.telemetry.blocked === "dev" && s.telemetry.enabled ? `${t("telemetry.sub")} ${t("telemetry.subDev")}` : t("telemetry.sub"),
+        ctl: html`<button type="button" class="btn sm" onClick=${openTelemetryPreview}>${t("telemetry.view")}</button>
+          <${Switch} label=${t("telemetry.name")} value=${!!s.telemetry.enabled} disabled=${s.telemetry.blocked === "env"}
+            onChange=${(v) => put({ telemetry: v }, { telemetry: { ...s.telemetry, enabled: v } })} />` },
 
       ...connectionRows(conn, bots, onOpenApps),
       { tab: "network", id: "web-search", name: t("settings.rows.webSearch.name"), sub: t("settings.rows.webSearch.sub"), keys: t("settings.rows.webSearch.keys"),

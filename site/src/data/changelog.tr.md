@@ -4,6 +4,13 @@
 
 Uygulamada fark edeceğin değişiklikler burada. Daha eski sürümler için [GitHub sürümlerine](https://github.com/modelflare-ai/AnyModelBot/releases) bak.
 
+## 0.1.53 - 2026-12-03
+
+### Yenilikler
+
+- **Uygulama içinde bakiye yükleme ve abonelik:** Modelflare'de oturum açtıysan "Bakiye yükle" doğrudan uygulamada açılır ve Modelflare yükleme sayfası gibi çalışır: önce tutarı, sonra ödeme yöntemini seçersin. Her tutarda ne kadar yükleneceği ve bonus yazar; sipariş özetinde ödeyeceğin tutar, yüklenecek kredi, bonuslar, kuponlar ve fatura ücreti listelenir. Ödemeyi tarayıcında açılan ödeme sayfasında yaparsın (WeChat Pay uygulamada QR kodudur) ve ödeme ulaşınca bakiyen kendiliğinden güncellenir. Ödenmemiş bir siparişin varsa önce o gösterilir. Yeni bir abonelik planı satın almak ve kod kullanmak da burada. Plan değiştirme, otomatik yenileme yönetimi, faturalar ve sipariş geçmişi web sitesinde kalır; kurumsal yönetilen hesap üyeleri yine orada yükler.
+- **Anonim kullanım istatistikleri:** uygulama varsayılan olarak günde bir anonim rapor gönderir: her özelliğin kaç kez kullanıldığı ve işe yarayıp yaramadığı, ayrıca kurulumla ilgili birkaç bilgi (örneğin hangi sohbet uygulamalarının bağlı olduğu). Sohbetler, dosyalar, bot adları ve hesap bilgileri yoktur. Neyin işe yaradığını ve neyin sık bozulduğunu görmemizi sağlar. İlk gönderimden önce bir bildirim görürsün; Ayarlar → Gizlilik ve güvenlik içinde gönderilen raporu olduğu gibi görüp kapatabilirsin, komut satırında veya Docker'da `AMB_TELEMETRY=0` ya da `DO_NOT_TRACK=1` ile kapatılır.
+
 ## 0.1.52 - 2026-12-03
 
 ### Yenilikler

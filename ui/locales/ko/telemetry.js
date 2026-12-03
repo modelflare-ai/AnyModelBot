@@ -1,0 +1,22 @@
+// telemetry · ko：匿名使用统计（设置 › 隐私与安全、登录页那一行、升级后的说明）
+export default {
+  name: "익명 사용 통계",
+  sub: "각 기능을 몇 번 썼고 잘 됐는지를 하루에 한 번 보내, 불편한 부분을 찾는 데 씁니다. 대화, 파일, 봇 이름, 계정은 포함하지 않습니다.",
+  subEnv: "환경 변수 AMB_TELEMETRY=0 또는 DO_NOT_TRACK=1로 꺼져 있습니다",
+  subDev: "소스에서 실행 중: 이 기기에만 기록하고 보내지 않습니다",
+  keys: "통계 텔레메트리 개인정보 telemetry analytics usage",
+  view: "보내는 내용 보기",
+  previewTitle: "보내는 내용",
+  previewIntro: "오늘 보낼 내용의 지금 모습입니다. 하루에 한 번 modelflare.dev로 보내고, 숫자가 바뀌면 다시 보내 이전 것을 대신합니다. 각 항목의 뜻은 개인정보 안내를 보세요.",
+  previewOff: "통계가 꺼져 있습니다. 기록하지도 보내지도 않습니다.",
+  lastSent: "마지막 전송: {time}",
+  neverSent: "아직 보내지 않았습니다",
+  waitingNotice: "이 안내가 표시된 뒤에 보내기 시작합니다",
+  privacyLink: "개인정보 안내",
+  note: "AnyModelBot은 익명 사용 통계를 보냅니다. 각 기능의 사용 횟수와 성공 여부만 보내며 대화, 파일, 계정은 포함하지 않습니다. 설정에서 끌 수 있습니다.",
+  noteOk: "확인",
+  noteOff: "끄기",
+  noteView: "내용 보기",
+  turnedOff: "사용 통계를 껐습니다",
+  onboarding: "앱은 익명 사용 통계를 보냅니다(대화와 계정은 포함하지 않음). 설정에서 끌 수 있습니다.",
+};

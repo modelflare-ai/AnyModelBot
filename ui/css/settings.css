@@ -360,6 +360,8 @@ button.need-head:hover, button.need-head:hover .need-who b { color: var(--fg); }
 .onboard .login-gift { justify-content: center; font-size: var(--fs-2xs); font-weight: var(--fw-regular); color: var(--muted); }
 .onboard-alternative { display: grid; gap: var(--space-2); }
 .onboard-alternative .hint { margin: 0; font-size: var(--fs-2xs); text-align: center; }
+/* 匿名使用统计：登录页底下那一行（components/telemetry.js） */
+.onboard .onboard-telemetry { margin: var(--space-2) 0 0; font-size: var(--fs-2xs); text-align: center; }
 .onboard-setup { display: grid; gap: var(--space-3); padding: var(--group-pad); border-radius: var(--r-card-lg); background: var(--well); text-align: left; }
 .onboard-configs { display: grid; gap: var(--space-1); font-size: var(--fs-xs); overflow-wrap: anywhere; }
 .onboard-col.returning { gap: var(--space-2); }
@@ -483,6 +485,18 @@ button.need-head:hover, button.need-head:hover .need-who b { color: var(--fg); }
 .fb-diag-body { display: grid; gap: var(--space-2-5); padding: 0 var(--space-1); }
 .fb-diag-body small, .fb-sheet .sheet-check small { display: block; margin-top: var(--space-0-5); }
 .fb-pre { margin: 0; max-height: calc(var(--fs-xs) * 10); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; font-family: var(--code); font-size: var(--fs-2xs); color: var(--fg-2); background: var(--well); border-radius: var(--r-item-sm); padding: var(--space-2) var(--space-2-5); }
+/* 匿名使用统计：主界面顶部的说明、设置里「查看会发送的内容」（components/telemetry.js） */
+.telemetry-note { container-type: inline-size; }
+.telemetry-note-actions { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+/* 窄的时候按钮换到文字下面，不把文字挤成一列 */
+@container (max-width: 640px) {
+  .telemetry-note .notice { flex-wrap: wrap; align-items: flex-start; row-gap: var(--space-2); }
+  .telemetry-note .notice-text { flex: 1 1 calc(100% - var(--ctl-lg)); }
+  .telemetry-note-actions { flex: 1 1 100%; justify-content: flex-end; }
+}
+.telemetry-preview { display: grid; gap: var(--space-3); }
+.telemetry-preview .hint, .telemetry-preview .t-meta { margin: 0; }
+.telemetry-preview .telemetry-json { max-height: calc(var(--fs-xs) * 28); }
 .fb-review-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
 .fb-other { display: grid; gap: var(--space-2); }
 .fb-other-body { display: grid; gap: var(--space-2); }

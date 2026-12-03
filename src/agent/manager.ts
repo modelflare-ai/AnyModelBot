@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import { resolveComputerUse } from "../tools/computer-use/index.js";
 import type { Store } from "../store/db.js";
 import { logger } from "../log.js";
+import { countAppCall } from "../telemetry/index.js";
 import type { CuPermissions } from "../tools/computer-use/permissions.js";
 import { AgentBridge } from "./bridge.js";
 import path from "node:path";
@@ -1264,7 +1265,14 @@ export class AgentManager {
             const p = apps.prepare(botId, input, args);
             const denied = await this.passGate(botId, sessionId, input, p, callArgs, signal);
             if (denied) throw new AppError(denied);
-            return apps.call(p.conn, p.tool.name, callArgs, signal);
+            // 统计：哪个应用（自己添加的只记成 custom）、成没成
+            return apps.call(p.conn, p.tool.name, callArgs, signal).then(
+              (text) => (countAppCall(p.key, false), text),
+              (e) => {
+                countAppCall(p.key, true);
+                throw e;
+              },
+            );
           };
           return { text: await this.withRepair(botId, sessionId, run, signal) };
         }

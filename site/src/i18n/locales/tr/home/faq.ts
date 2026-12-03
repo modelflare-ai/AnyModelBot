@@ -59,7 +59,7 @@ export default {
     },
     {
       "q": "Telemetri topluyor musun?",
-      "a": "Kesin söyleyebildiğimiz: bilgisayar kullanımı sürücüsündeki (Cua) telemetri kapalı ve magpie’nin otomatik güncellemesi devre dışı. Model isteklerinin nasıl gittiği için veri akışı şemasına bak. Kod MIT lisanslı — kendin oku."
+      "a": "Evet. Varsayılan olarak uygulama anonim kullanım istatistikleri gönderir: günde bir rapor; her özelliğin kaç kez kullanıldığı, işe yarayıp yaramadığı ve kurulumla ilgili birkaç bilgi (örneğin hangi mesajlaşma uygulamalarının bağlı olduğu). Sohbetler, dosyalar, bot adları ve hesap gönderilmez. Gönderilebilecek her şey kaynak koddaki tek bir liste dosyasında sabittir; uygulamada Ayarlar › Gizlilik ve güvenlik bölümü gönderilen içeriği olduğu gibi gösterir ve kapatmanı sağlar, AMB_TELEMETRY=0 ve DO_NOT_TRACK=1 ortam değişkenleri de kapatır. Bilgisayar kullanımı sürücüsündeki (Cua) telemetri kapalı ve magpie’nin otomatik güncellemesi devre dışı. Kod MIT lisanslı — kendin oku."
     }
   ]
 };

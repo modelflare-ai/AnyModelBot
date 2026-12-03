@@ -19,6 +19,10 @@ export default {
     {
       "text": "電腦操作驅動（Cua）的遙測環境變數被置 0；magpie 的自動更新被關閉。",
       "path": "src/agent/cua-driver.ts · src/magpie/supervisor.ts"
+    },
+    {
+      "text": "匿名使用統計只傳清單裡寫死的計數和現況，不含對話、檔案和帳號；設定裡或 AMB_TELEMETRY=0 / DO_NOT_TRACK=1 可以關閉。",
+      "path": "src/telemetry/schema.ts"
     }
   ]
 };

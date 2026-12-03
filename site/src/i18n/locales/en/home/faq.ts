@@ -59,7 +59,7 @@ export default {
     },
     {
       "q": "Do you collect telemetry?",
-      "a": "What we can confirm: telemetry in the computer-use driver (Cua) is turned off and magpie's auto-update is disabled. See the data-flow diagram for how model requests travel. The code is MIT-licensed — read it yourself."
+      "a": "Yes. By default the app sends anonymous usage statistics: one report a day with how often each feature is used, whether it worked and a few facts about the setup (such as which messaging apps are connected), with no chats, files, bot names or account. Everything it can send is fixed in one list file in the source; Settings › Privacy & security in the app shows the exact content and turns it off, and so do the environment variables AMB_TELEMETRY=0 and DO_NOT_TRACK=1. Telemetry in the computer-use driver (Cua) is turned off and magpie's auto-update is disabled. The code is MIT-licensed — read it yourself."
     }
   ]
 };

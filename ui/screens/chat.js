@@ -8,7 +8,7 @@ import { Composer, setConvModel, useConvModel } from "../components/composer.js"
 import { officialSource } from "../lib/models.js";
 import { classifyError, redact, uiActionOf } from "../lib/errors.js";
 import { openFeedback } from "../lib/feedback.js";
-import { MF_TOPUP } from "../lib/links.js";
+import { TopUpButton } from "../components/billing.js";
 import { PwshHint } from "../components/pwsh-hint.js";
 import { ActivityLine, currentStep, upsertStep } from "../components/activity.js";
 import { TaskChip } from "../components/tasks.js";
@@ -386,7 +386,7 @@ export function ErrorNotice({ text, onRetry, onFixKey, onSwitchModel, source = "
       <span class="err-detail-actions"><${CopyButton} text=${detailText} label=${t("firstUse.errors.copy")} />${reportButton}</span>
     </details>`;
   return html`<${Notice} tone="red" action=${html`<div class="err-actions">
-      ${kind === "balance" && !source && html`<a class="btn primary" href=${topupUrl || MF_TOPUP} target="_blank" rel="noopener noreferrer">${t("sidebar.topUp")}</a>`}
+      ${kind === "balance" && !source && html`<${TopUpButton} variant="primary" href=${topupUrl}>${t("sidebar.topUp")}<//>`}
       ${auth && onFixKey && html`<button type="button" class="btn" onClick=${onFixKey}>${source ? t("chat.error.fixOfficialKey") : t("chat.error.fixKey")}</button>`}
       ${(kind === "balance" || kind === "model") && onSwitchModel && html`<button type="button" class="btn" disabled=${disabled || retrying} onClick=${onSwitchModel}>${t("chat.menu.switchModel")}</button>`}
       ${onRetry && kind !== "auth" && html`<button type="button" class="btn" disabled=${disabled || retrying} title=${t("firstUse.errors.retryHint")} onClick=${retry}>${t("firstUse.errors.retry")}</button>`}

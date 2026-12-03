@@ -24,6 +24,7 @@ import { AttachmentError, Attachments, publicAttachment, validClientId, type Att
 import { FolderError, type FolderBinding } from "../../folders/service.js";
 import { t, type MessageKey } from "../../i18n/index.js";
 import { logger } from "../../log.js";
+import { telemetry } from "../../telemetry/index.js";
 import { HttpError, consoleConvId, readJson, send, webEvent, type Route, type WebContext } from "../http.js";
 import { pureImageModel } from "../../tools/media/capabilities.js";
 import { referenceVerdict, type RefItem, type RefVerdict } from "../../imagegen/reference.js";
@@ -255,6 +256,8 @@ export function attachmentsRoutes(ctx: WebContext): Route {
         app.store.ensureConversation(botId, "web", "console", "控制台");
         const r = svc.reserve(botId, conv, { segment: String(b.segment ?? ""), batch: String(b.batch ?? ""), items: Array.isArray(b.items) ? b.items : [] }, { zipOk: zipOk() });
         if (r.items.length) setNotice(conv, null);
+        for (const it of r.items) telemetry.count("attachment", it.kind);
+        telemetry.add(r.rejected.length, "attachment_rejected");
         // 逐项：加进去的照常返回，不合格的各带原因（界面汇总成一句「部分文件未添加」）
         return send(res, 200, { items: r.items.map(publicAttachment), rejected: r.rejected, revision: svc.revision(botId, conv) });
       }

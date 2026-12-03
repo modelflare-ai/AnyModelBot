@@ -19,6 +19,10 @@ export default {
     {
       "text": "Las variables de entorno de telemetría del controlador de uso de la computadora (Cua) se establecen en 0; la actualización automática de magpie está desactivada.",
       "path": "src/agent/cua-driver.ts · src/magpie/supervisor.ts"
+    },
+    {
+      "text": "Las estadísticas de uso anónimas solo envían los recuentos y datos de configuración fijados en una lista, sin chats, archivos ni cuenta; se desactivan en Ajustes o con AMB_TELEMETRY=0 / DO_NOT_TRACK=1.",
+      "path": "src/telemetry/schema.ts"
     }
   ]
 };

@@ -4,6 +4,13 @@
 
 This covers changes you'll notice in the app. For older versions, see the [GitHub releases](https://github.com/modelflare-ai/AnyModelBot/releases).
 
+## 0.1.53 - 2026-12-03
+
+### New
+
+- **Top up and subscribe in the app:** once you're signed in to Modelflare, Top up opens right in the app and works like the Modelflare top-up page: pick an amount, then a payment method. Each amount shows what you'll get and the bonus, and the order summary lists what you pay, the credits added, bonuses, coupons and the invoice fee. You pay on the payment page that opens in your browser (WeChat Pay is a QR code in the app), and your balance updates once the payment arrives. An order you haven't finished paying comes up first. You can also buy a new subscription plan and redeem codes here. Changing plans, managing auto-renewal, invoices and order history stay on the website, and members of an enterprise-managed account still top up there.
+- **Anonymous usage statistics:** by default the app sends one anonymous report a day with how often each feature is used and whether it worked, plus a few facts about the setup (such as which chat apps are connected). No conversations, files, bot names or account details. It shows us what works and what often fails. You see a notice before the first report; Settings → Privacy & security shows the exact report and turns it off, and on the command line or in Docker you can turn it off with `AMB_TELEMETRY=0` or `DO_NOT_TRACK=1`.
+
 ## 0.1.52 - 2026-12-03
 
 ### New

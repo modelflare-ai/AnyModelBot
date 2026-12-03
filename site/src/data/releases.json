@@ -1,25 +1,25 @@
 {
-  "version": "0.1.52",
-  "publishedAt": "2026-12-03",
+  "version": "0.1.53",
+  "publishedAt": "2026-12-04",
   "platforms": {
     "win-x64": {
-      "url": "https://github.com/modelflare-ai/AnyModelBot/releases/download/v0.1.52/anymodel-bot-0.1.52-win-x64.exe",
-      "sha256": "c17b5080d0c4fd786ded59ec06b5f46f912196a5ebad66c42b0ff6002f247f79",
+      "url": "https://github.com/modelflare-ai/AnyModelBot/releases/download/v0.1.53/anymodel-bot-0.1.53-win-x64.exe",
+      "sha256": "cff6740c43069b209e68036dbe17177fcb8ff1e47965464c369a23523c3b0022",
       "sizeMB": 192.8
     },
     "mac-arm64": {
-      "url": "https://github.com/modelflare-ai/AnyModelBot/releases/download/v0.1.52/anymodel-bot-0.1.52-mac-arm64.dmg",
-      "sha256": "b202ad5f62b59dff730c462ac45f19afbfcd65d694d72c30376d2a3b9c269e3e",
-      "sizeMB": 223.9
+      "url": "https://github.com/modelflare-ai/AnyModelBot/releases/download/v0.1.53/anymodel-bot-0.1.53-mac-arm64.dmg",
+      "sha256": "9577ee325873e0c731ab1961e43ff47458c93f9ea58f2ad37f18a977e0977b0a",
+      "sizeMB": 224
     },
     "mac-x64": {
-      "url": "https://github.com/modelflare-ai/AnyModelBot/releases/download/v0.1.52/anymodel-bot-0.1.52-mac-x64.dmg",
-      "sha256": "6e7a640c40de0af3a94b37ba63f136c82ae027283cf1300ad418a337e99b26d7",
+      "url": "https://github.com/modelflare-ai/AnyModelBot/releases/download/v0.1.53/anymodel-bot-0.1.53-mac-x64.dmg",
+      "sha256": "983f02d70853f95fbad80c673dfc9985a0ce24723f98178e1d8ffaff59aec900",
       "sizeMB": 232
     },
     "linux-x64": {
-      "url": "https://github.com/modelflare-ai/AnyModelBot/releases/download/v0.1.52/anymodel-bot-0.1.52-linux-x86_64.AppImage",
-      "sha256": "d93429a3ed6c4bc6f50d1bf875617c21363f33149213351157ed0ba1d4cf3292",
+      "url": "https://github.com/modelflare-ai/AnyModelBot/releases/download/v0.1.53/anymodel-bot-0.1.53-linux-x86_64.AppImage",
+      "sha256": "eb6fa8decf93df391274ca0b2a7e89de1374befd5e5ace1ed4cc0841ae01d520",
       "sizeMB": 209.6
     },
     "docker": {

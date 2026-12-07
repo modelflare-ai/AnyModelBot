@@ -151,7 +151,9 @@ export function serveBotAppStatic(req: http.IncomingMessage, res: http.ServerRes
     d.catalog.thumb(a).then((f) => {
       if (!f) return void res.writeHead(404).end();
       res.writeHead(200, headers(f, origin, "public, max-age=31536000, immutable"));
-      fs.createReadStream(f).pipe(res);
+      const stream = fs.createReadStream(f);
+      stream.once("error", () => res.destroy());
+      stream.pipe(res);
     }).catch(() => res.writeHead(404).end());
     return true;
   }

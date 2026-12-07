@@ -776,13 +776,15 @@ describe("界面的静态路由", () => {
   let dir: string;
   let server: http.Server;
   let base: string;
+  let thumbPath: string | undefined;
   beforeEach(async () => {
+    thumbPath = undefined;
     dir = makeBot(path.join(tmp, "bot"));
     const uiDir = path.join(import.meta.dirname, "..", "ui");
     const preact = path.dirname(import.meta.resolve("preact").replace("file://", ""));
     const root = path.dirname(preact);
     const vendor = { "preact.mjs": path.join(root, "dist", "preact.mjs"), "hooks.mjs": path.join(root, "hooks", "dist", "hooks.mjs") };
-    const catalog = { get: (id: string) => (id === "fixture-bot" ? { dev: dir } : undefined), uiDirIfPresent: () => undefined, thumb: async () => undefined } as any;
+    const catalog = { get: (id: string) => (id === "fixture-bot" ? { dev: dir } : undefined), uiDirIfPresent: () => undefined, thumb: async () => thumbPath } as any;
     server = http.createServer((req, res) => {
       if (!serveBotAppStatic(req, res, new URL(req.url!, "http://x"), { uiDir, vendor, catalog })) res.writeHead(418).end();
     });
@@ -811,6 +813,13 @@ describe("界面的静态路由", () => {
     const text = await (await fetch(`${base}/kit/vendor/hooks.mjs`)).text();
     expect(text).toContain('"./preact.mjs"');
     expect(text).not.toMatch(/from\s*["']preact["']/);
+  });
+  it("缩略图读流出错：丢掉连接，进程不崩", async () => {
+    thumbPath = path.join(tmp, "thumb.png");
+    fs.mkdirSync(thumbPath);
+    await expect(fetch(`${base}/thumb/${"0".repeat(64)}`).then((r) => r.arrayBuffer())).rejects.toThrow();
+    thumbPath = undefined;
+    expect((await fetch(`${base}/kit/kit.js`)).status).toBe(200);
   });
   it("设计系统能读，别的文件不给；不能走出目录", async () => {
     expect((await fetch(`${base}/kit/design/index.css`)).status).toBe(200);

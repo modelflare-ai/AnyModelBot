@@ -46,9 +46,9 @@ describe("支付方式（和 Modelflare 充值页同一套规则）", () => {
     billing_denomination_version: 2,
   };
 
-  it("本地支付方式排在「更多方式」和加密货币之前；加密货币由 NOWPayments 收款，不能开发票、用优惠码", async () => {
+  it("加密货币排第一；本地支付方式排在「更多方式」之前；加密货币由 NOWPayments 收款，不能开发票、用优惠码", async () => {
     const o = await billingOverview(fixed(base));
-    expect(o.topup!.methods.map((m) => m.type)).toEqual(["card", "alipay", "pix", "upi", "more", "crypto"]);
+    expect(o.topup!.methods.map((m) => m.type)).toEqual(["crypto", "card", "alipay", "pix", "upi", "more"]);
     const crypto = o.topup!.methods.find((m) => m.type === "crypto")!;
     expect(crypto).toMatchObject({ provider: "nowpayments", options: false });
     expect(o.topup!.methods.find((m) => m.type === "pix")).toMatchObject({ provider: "stripe", options: true, min: 5 });
@@ -56,10 +56,10 @@ describe("支付方式（和 Modelflare 充值页同一套规则）", () => {
     expect(o).toMatchObject({ available: true, plans: [], subscription: null });
   });
 
-  it("服务端指定银行卡走 Paddle 时：银行卡换成那一项、排第一，价格不含税，也不能开发票", async () => {
+  it("服务端指定银行卡走 Paddle 时：银行卡换成那一项、排在加密货币之后，价格不含税，也不能开发票", async () => {
     const o = await billingOverview(fixed({ ...base, card_payment_providers: ["paddle"] }));
-    expect(o.topup!.methods.map((m) => m.id)).toEqual(["wallet-card", "stripe-alipay", "stripe-pix", "stripe-upi", "stripe-more", "stripe-crypto"]);
-    expect(o.topup!.methods[0]).toMatchObject({ type: "card", provider: "paddle", taxExclusive: true, options: false });
+    expect(o.topup!.methods.map((m) => m.id)).toEqual(["stripe-crypto", "wallet-card", "stripe-alipay", "stripe-pix", "stripe-upi", "stripe-more"]);
+    expect(o.topup!.methods[1]).toMatchObject({ type: "card", provider: "paddle", taxExclusive: true, options: false });
     // 列了支付商清单但为空：不提供银行卡
     const none = await billingOverview(fixed({ ...base, card_payment_providers: [] }));
     expect(none.topup!.methods.some((m) => m.type === "card")).toBe(false);
@@ -163,7 +163,7 @@ describe("本机接口：应用里的充值与订阅", () => {
     expect(r.status).toBe(200);
     expect(r.body.available).toBe(true);
     expect(r.body.topup).toMatchObject({ version: 3, min: 5, max: 10000, presets: [10, 50, 100], invoice: true, coupon: true, redeem: true });
-    expect(r.body.topup.methods.map((m: { type: string }) => m.type)).toEqual(["card", "alipay", "wechat_pay", "pix", "more", "crypto"]);
+    expect(r.body.topup.methods.map((m: { type: string }) => m.type)).toEqual(["crypto", "card", "alipay", "wechat_pay", "pix", "more"]);
     expect(r.body.plans).toEqual([expect.objectContaining({ id: 7, title: "Pro", price: 20, credits: 25, botBonus: 5, checkout: true, bought: 0 })]);
     expect(r.body.subscription).toBeNull();
     expect(r.body.webUrl).toContain("utm_campaign=amb_topup");

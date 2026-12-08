@@ -134,7 +134,7 @@ function isMethod(m: BillingMethod | undefined): m is BillingMethod {
   return !!m;
 }
 
-/** 钱包充值能选的支付方式：银行卡在最前，本地支付方式排在「更多方式」和加密货币之前 */
+/** 钱包充值能选的支付方式：加密货币在最前（它多送额度），其次银行卡，本地支付方式排在「更多方式」之前 */
 function walletMethods(info: Record<string, unknown>): BillingMethod[] {
   const stripeOn = info.enable_stripe_topup === true;
   const cryptoOn = info.crypto_payment_provider === "nowpayments";
@@ -157,9 +157,12 @@ function walletMethods(info: Record<string, unknown>): BillingMethod[] {
   }
   const local = stripeOn ? list(info.stripe_local_payment_methods).map((m) => methodOf(m, min, cryptoOn)).filter(isMethod) : [];
   if (local.length) {
-    const at = out.findIndex((m) => m.type === "more" || m.type === "crypto");
+    const at = out.findIndex((m) => m.type === "more");
     out.splice(at >= 0 ? at : out.length, 0, ...local);
   }
+  // 和 Modelflare 充值页一样，加密货币排第一（多送充值金额的 3%），没选过时默认选中它
+  const crypto = out.findIndex((m) => m.type === "crypto");
+  if (crypto > 0) out.unshift(...out.splice(crypto, 1));
   return out;
 }
 

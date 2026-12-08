@@ -150,10 +150,17 @@ export function serveBotAppStatic(req: http.IncomingMessage, res: http.ServerRes
   if (kind === "thumb") {
     d.catalog.thumb(a).then((f) => {
       if (!f) return void res.writeHead(404).end();
-      res.writeHead(200, headers(f, origin, "public, max-age=31536000, immutable"));
+      // 打开了才回 200；打不开回 404，读到一半出错只能断开连接
       const stream = fs.createReadStream(f);
-      stream.once("error", () => res.destroy());
-      stream.pipe(res);
+      stream.once("open", () => {
+        res.writeHead(200, headers(f, origin, "public, max-age=31536000, immutable"));
+        stream.pipe(res);
+      });
+      stream.once("error", () => {
+        if (!res.headersSent) res.writeHead(404).end();
+        else res.destroy();
+      });
+      res.once("close", () => stream.destroy());
     }).catch(() => res.writeHead(404).end());
     return true;
   }

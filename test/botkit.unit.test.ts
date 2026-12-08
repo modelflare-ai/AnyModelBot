@@ -821,6 +821,20 @@ describe("界面的静态路由", () => {
     thumbPath = undefined;
     expect((await fetch(`${base}/kit/kit.js`)).status).toBe(200);
   });
+  it("缩略图正常返回：200 带内容和长期缓存", async () => {
+    thumbPath = path.join(tmp, "ok-thumb.png");
+    fs.writeFileSync(thumbPath, Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]));
+    const res = await fetch(`${base}/thumb/${"0".repeat(64)}`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toContain("immutable");
+    expect(Buffer.from(await res.arrayBuffer())).toEqual(fs.readFileSync(thumbPath));
+  });
+  it("缩略图文件打不开：回 404，不先给 200", async () => {
+    thumbPath = path.join(tmp, "missing-thumb.png");
+    expect((await fetch(`${base}/thumb/${"0".repeat(64)}`)).status).toBe(404);
+    thumbPath = undefined;
+    expect((await fetch(`${base}/kit/kit.js`)).status).toBe(200);
+  });
   it("设计系统能读，别的文件不给；不能走出目录", async () => {
     expect((await fetch(`${base}/kit/design/index.css`)).status).toBe(200);
     expect((await fetch(`${base}/kit/design/gallery.js`)).status).toBe(404);

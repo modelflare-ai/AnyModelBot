@@ -33,6 +33,7 @@ export default {
     "method": "支付方式",
     "noMethods": "暂时没有可用的支付方式，请在网页上充值。",
     "minimum": "部分支付方式的最低充值金额是 {amount}",
+    "cryptoBonus": "用 USDT、USDC 等加密货币付款，额外多送充值金额的 {rate}。",
     "secure": "安全收银台：付款信息在支付服务商的安全页面上填写，AnyModelBot 和 Modelflare 都看不到你的完整卡号。"
   },
   "summary": {
@@ -42,6 +43,7 @@ export default {
     "base": "基础额度",
     "packageBonus": "档位赠送（{rate}）",
     "recoveryBonus": "补偿加赠（{rate}）",
+    "cryptoBonus": "加密货币加赠（{rate}）",
     "coupon": "支付优惠券",
     "invoiceFee": "发票处理费",
     "method": "支付方式",

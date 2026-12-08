@@ -33,6 +33,7 @@ export default {
     "method": "Método de pago",
     "noMethods": "Ahora mismo no hay métodos de pago disponibles. Recarga en la web.",
     "minimum": "Algunos métodos de pago requieren al menos {amount}",
+    "cryptoBonus": "Paga con USDT, USDC u otras criptomonedas y recibe un {rate} más en créditos.",
     "secure": "Pago seguro: introduces los datos de pago en la página segura del proveedor de pagos. Ni AnyModelBot ni Modelflare ven el número completo de tu tarjeta."
   },
   "summary": {
@@ -42,6 +43,7 @@ export default {
     "base": "Créditos base",
     "packageBonus": "Bonificación por importe ({rate})",
     "recoveryBonus": "Bonificación de regreso ({rate})",
+    "cryptoBonus": "Bonificación por criptomonedas ({rate})",
     "coupon": "Cupón de pago",
     "invoiceFee": "Cargo por factura",
     "method": "Método de pago",

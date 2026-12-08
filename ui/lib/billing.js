@@ -39,17 +39,20 @@ export const percent = (p) => new Intl.NumberFormat(locale(), { style: "percent"
  * 一笔充值的赠送：按金额落在哪一档（不超过金额的最高一档），整笔按这一档的比例送（舍到分）；回归赠送另按百分比算。
  * tiers 是 [[满多少, 送多少], …]，从小到大。
  */
-export function bonusOf(amount, tiers = [], recoveryPercent = 0) {
+export function bonusOf(amount, tiers = [], recoveryPercent = 0, cryptoPercent = 0) {
   const a = Number.isFinite(amount) && amount > 0 ? amount : 0;
   const tier = [...tiers].reverse().find(([base]) => base <= a);
   const pkg = tier ? Math.floor((a * tier[1] * 100) / tier[0]) / 100 : 0;
   const recovery = recoveryPercent > 0 ? Number(((a * recoveryPercent) / 100).toFixed(2)) : 0;
-  const bonus = Number((pkg + recovery).toFixed(2));
+  // 加密货币加赠：只在用加密货币付款时传进来，按充值金额算，和 Modelflare 充值页一样
+  const crypto = cryptoPercent > 0 ? Number(((a * cryptoPercent) / 100).toFixed(2)) : 0;
+  const bonus = Number((pkg + recovery + crypto).toFixed(2));
   return {
     /** 这一档的比例（百分数，两位小数），没有档位时 0 */
     rate: tier ? Math.round((tier[1] * 10000) / tier[0]) / 100 : 0,
     pkg,
     recovery,
+    crypto,
     bonus,
     credited: Number((a + bonus).toFixed(2)),
   };

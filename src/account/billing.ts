@@ -110,6 +110,8 @@ export interface BillingTopup {
   tiers: Array<[number, number]>;
   /** 回归赠送的百分比（0 = 没有） */
   recoveryPercent: number;
+  /** 用加密货币付款时额外多送的百分比（0 = 没有）：按充值金额算，和档位赠送叠加，由服务端入账 */
+  cryptoPercent: number;
   methods: BillingMethod[];
   invoice: boolean;
   coupon: boolean;
@@ -213,6 +215,7 @@ function topupOf(info: Record<string, unknown>): BillingTopup {
     presets: configured.length ? configured : eligible.length ? eligible : [min, min * 2, min * 5, min * 10],
     tiers: tiersOf(info.bonus_amounts),
     recoveryPercent: Math.max(0, num(info.recovery_bonus_percent)),
+    cryptoPercent: info.crypto_payment_provider === "nowpayments" ? Math.max(0, num(info.crypto_bonus_percent)) : 0,
     methods: walletMethods(info),
     invoice: info.stripe_invoice_enabled === true,
     coupon: info.enable_payment_coupon === true,

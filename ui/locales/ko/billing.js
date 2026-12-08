@@ -33,6 +33,7 @@ export default {
     "method": "결제 수단",
     "noMethods": "지금 사용할 수 있는 결제 수단이 없습니다. 웹에서 충전하세요.",
     "minimum": "일부 결제 수단은 {amount} 이상부터 사용할 수 있습니다",
+    "cryptoBonus": "USDT, USDC 등 암호화폐로 결제하면 충전 금액의 {rate}를 크레딧으로 더 드립니다.",
     "secure": "안전한 결제: 결제 정보는 결제 대행사의 안전한 페이지에서 입력합니다. AnyModelBot과 Modelflare는 전체 카드 번호를 볼 수 없습니다."
   },
   "summary": {
@@ -42,6 +43,7 @@ export default {
     "base": "기본 크레딧",
     "packageBonus": "금액 보너스({rate})",
     "recoveryBonus": "복귀 보너스({rate})",
+    "cryptoBonus": "암호화폐 보너스({rate})",
     "coupon": "결제 쿠폰",
     "invoiceFee": "인보이스 발행 수수료",
     "method": "결제 수단",

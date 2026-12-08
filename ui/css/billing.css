@@ -39,6 +39,7 @@
 .bill-method.wide { grid-column: span 2; }
 .bill-method-mark { flex: none; display: grid; place-items: center; width: var(--ctl-sm); height: var(--ctl-sm); border-radius: var(--r-tile-sm); background: var(--pill); color: var(--fg-2); }
 .bill-method-name { min-width: 0; font-size: var(--fs-md); font-weight: var(--fw-medium); line-height: var(--lh-snug); overflow-wrap: anywhere; }
+.bill-method-rate { flex: none; margin-inline-start: auto; font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--green); line-height: var(--lh-snug); } /* 加密货币多送的比例，和档位的赠送比例同色 */
 .bill-trust { display: flex; align-items: flex-start; gap: var(--space-1-5); margin: 0; font-size: var(--fs-xs); color: var(--muted); line-height: var(--lh-normal); }
 .bill-trust .ic { flex: none; margin-top: var(--space-0-5); color: var(--green); }
 

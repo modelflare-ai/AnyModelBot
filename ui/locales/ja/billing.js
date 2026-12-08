@@ -33,6 +33,7 @@ export default {
     "method": "支払い方法",
     "noMethods": "現在利用できる支払い方法がありません。Web でチャージしてください。",
     "minimum": "一部の支払い方法は {amount} 以上から利用できます",
+    "cryptoBonus": "USDT・USDC などの暗号資産で支払うと、チャージ額の {rate} 分のクレジットが追加で付与されます。",
     "secure": "安全な決済：支払い情報は決済事業者の安全なページで入力します。AnyModelBot と Modelflare にカード番号全体が伝わることはありません。"
   },
   "summary": {
@@ -42,6 +43,7 @@ export default {
     "base": "基本クレジット",
     "packageBonus": "金額ボーナス（{rate}）",
     "recoveryBonus": "復帰ボーナス（{rate}）",
+    "cryptoBonus": "暗号資産ボーナス（{rate}）",
     "coupon": "支払いクーポン",
     "invoiceFee": "請求書発行手数料",
     "method": "支払い方法",

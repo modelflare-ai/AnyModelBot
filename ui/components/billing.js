@@ -183,6 +183,8 @@ function useTopup(topup, reload) {
   };
   return {
     topup, presets, amount, custom, method, methods, invoice, couponInput, coupon, quote, quoting, quoteError, paying, customBad, ready: !!sig && !!quote && !quoting,
+    /** 选的是加密货币时多送的百分比，否则 0 */
+    cryptoPercent: method?.provider === "nowpayments" ? topup?.cryptoPercent || 0 : 0,
     pick(n) {
       setCustom("");
       setAmount(n);
@@ -210,7 +212,7 @@ function CreditsPanel({ f, webUrl }) {
       <h3 class="bill-step-head" id="bill-step-amount"><span class="bill-step-n num" aria-hidden="true">1</span>${t("billing.credits.amount")}</h3>
       <div class="bill-presets" role="radiogroup" aria-labelledby="bill-step-amount">
         ${shown.map((n) => {
-          const b = bonusOf(n, topup.tiers, topup.recoveryPercent);
+          const b = bonusOf(n, topup.tiers, topup.recoveryPercent, f.cryptoPercent);
           const on = f.custom === "" && f.amount === n;
           return html`<button type="button" key=${n} role="radio" aria-checked=${on} class=${cls("bill-opt bill-preset", on && "on")} onClick=${() => f.pick(n)}>
             <span class="bill-preset-amount num">${money(n)}</span>
@@ -234,12 +236,14 @@ function CreditsPanel({ f, webUrl }) {
         ${f.methods.map((m) => {
           const on = f.method?.id === m.id;
           const off = m.min > f.amount;
-          return html`<button type="button" key=${m.id} role="radio" aria-checked=${on} disabled=${off} class=${cls("bill-opt bill-method", m.type === "card" && "wide", on && "on")} onClick=${() => f.setMethod(m)}>
+          return html`<button type="button" key=${m.id} role="radio" aria-checked=${on} disabled=${off} class=${cls("bill-opt bill-method", (m.type === "card" || m.type === "crypto") && "wide", on && "on")} onClick=${() => f.setMethod(m)}>
             <span class="bill-method-mark" aria-hidden="true"><${Icon} name=${m.type === "card" ? "card" : m.type === "crypto" ? "banknotes" : "wallet"} size="sm" /></span>
             <span class="bill-method-name">${methodName(m)}</span>
+            ${m.provider === "nowpayments" && topup.cryptoPercent > 0 && html`<span class="bill-method-rate num">+${percent(topup.cryptoPercent)}</span>`}
           </button>`;
         })}
       </div>`}
+      ${topup.cryptoPercent > 0 && f.methods.some((m) => m.provider === "nowpayments") && html`<p class="hint">${t("billing.credits.cryptoBonus", { rate: percent(topup.cryptoPercent) })}</p>`}
       ${below.length > 0 && html`<p class="hint">${t("billing.credits.minimum", { amount: money(Math.min(...below.map((m) => m.min))) })}</p>`}
       <p class="bill-trust"><${Icon} name="lock" size="sm" /><span>${t("billing.credits.secure")}</span></p>
     </section>
@@ -258,7 +262,7 @@ function SummaryRow({ label, value, sub, strong }) {
 function OrderSummary({ f }) {
   const topup = f.topup;
   const m = f.method;
-  const b = bonusOf(f.amount, topup.tiers, topup.recoveryPercent);
+  const b = bonusOf(f.amount, topup.tiers, topup.recoveryPercent, f.cryptoPercent);
   const q = f.quote;
   const options = !!m?.options;
   const pay = q ? money(q.pay, q.currency || "USD") : f.quoting ? null : "—";
@@ -270,6 +274,7 @@ function OrderSummary({ f }) {
       ${b.bonus > 0 && html`<${SummaryRow} sub label=${t("billing.summary.base")} value=${money(f.amount)} />`}
       ${b.pkg > 0 && html`<${SummaryRow} sub label=${t("billing.summary.packageBonus", { rate: percent(b.rate) })} value=${`+${money(b.pkg)}`} />`}
       ${b.recovery > 0 && html`<${SummaryRow} sub label=${t("billing.summary.recoveryBonus", { rate: percent(topup.recoveryPercent) })} value=${`+${money(b.recovery)}`} />`}
+      ${b.crypto > 0 && html`<${SummaryRow} sub label=${t("billing.summary.cryptoBonus", { rate: percent(f.cryptoPercent) })} value=${`+${money(b.crypto)}`} />`}
       ${q?.couponApplied && q.couponDiscount > 0 && html`<${SummaryRow} sub label=${t("billing.summary.coupon")} value=${`-${money(q.couponDiscount, q.currency || "USD")}`} />`}
       ${q?.invoiceFee > 0 && html`<${SummaryRow} sub label=${t("billing.summary.invoiceFee")} value=${`+${money(q.invoiceFee, q.currency || "USD")}`} />`}
       <${SummaryRow} label=${t("billing.summary.method")} value=${m ? methodName(m) : t("billing.summary.pickMethod")} />

@@ -128,6 +128,19 @@ describe("usd()", () => {
   });
 });
 
+describe("充值赠送 bonusOf()", () => {
+  it("用加密货币付款时按充值金额另加百分比，和档位赠送、回归赠送叠加，和 Modelflare 充值页同一算法", async () => {
+    const { billing } = await load();
+    // 满 100 送 10；补偿 2%；加密货币 3%
+    const b = billing.bonusOf(150, [[100, 10]], 2, 3);
+    expect(b).toMatchObject({ pkg: 15, recovery: 3, crypto: 4.5, bonus: 22.5, credited: 172.5 });
+    // 不是加密货币：不加
+    expect(billing.bonusOf(150, [[100, 10]], 2)).toMatchObject({ crypto: 0, bonus: 18, credited: 168 });
+    // 舍入到分
+    expect(billing.bonusOf(33, [], 0, 3)).toMatchObject({ crypto: 0.99, credited: 33.99 });
+  });
+});
+
 describe("处理完一件事后刷新额度的节流", () => {
   afterEach(() => vi.useRealTimers());
 

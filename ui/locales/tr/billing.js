@@ -33,6 +33,7 @@ export default {
     "method": "Ödeme yöntemi",
     "noMethods": "Şu anda kullanılabilir ödeme yöntemi yok. Web sitesinden yükle.",
     "minimum": "Bazı ödeme yöntemleri en az {amount} gerektirir",
+    "cryptoBonus": "USDT, USDC veya başka bir kripto parayla ödeyin, tutarın {rate} kadarını ek kredi olarak alın.",
     "secure": "Güvenli ödeme: ödeme bilgilerini ödeme sağlayıcısının güvenli sayfasında girersin. Ne AnyModelBot ne de Modelflare kart numaranın tamamını görür."
   },
   "summary": {
@@ -42,6 +43,7 @@ export default {
     "base": "Temel kredi",
     "packageBonus": "Tutar bonusu ({rate})",
     "recoveryBonus": "Geri dönüş bonusu ({rate})",
+    "cryptoBonus": "Kripto para bonusu ({rate})",
     "coupon": "Ödeme kuponu",
     "invoiceFee": "Fatura işlem ücreti",
     "method": "Ödeme yöntemi",

@@ -33,6 +33,7 @@ export default {
     "method": "Payment method",
     "noMethods": "No payment methods are available right now. Top up on the website.",
     "minimum": "Some payment methods need at least {amount}",
+    "cryptoBonus": "Pay with USDT, USDC or other crypto and get {rate} extra credits.",
     "secure": "Secure checkout: you enter payment details on the payment provider's secure page. Neither AnyModelBot nor Modelflare sees your full card number."
   },
   "summary": {
@@ -42,6 +43,7 @@ export default {
     "base": "Base credits",
     "packageBonus": "Package bonus ({rate})",
     "recoveryBonus": "Recovery bonus ({rate})",
+    "cryptoBonus": "Crypto bonus ({rate})",
     "coupon": "Payment coupon",
     "invoiceFee": "Invoice processing fee",
     "method": "Payment method",

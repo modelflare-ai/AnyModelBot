@@ -43,6 +43,7 @@ describe("支付方式（和 Modelflare 充值页同一套规则）", () => {
     stripe_payment_methods: [{ type: "card", name: "Card" }, { type: "alipay", name: "Alipay" }, { type: "more", name: "More methods" }, { type: "crypto", name: "Crypto" }],
     stripe_local_payment_methods: [{ type: "pix", name: "Pix" }, { type: "upi", name: "UPI" }],
     crypto_payment_provider: "nowpayments",
+    crypto_bonus_percent: 3,
     billing_denomination_version: 2,
   };
 
@@ -51,6 +52,10 @@ describe("支付方式（和 Modelflare 充值页同一套规则）", () => {
     expect(o.topup!.methods.map((m) => m.type)).toEqual(["crypto", "card", "alipay", "pix", "upi", "more"]);
     const crypto = o.topup!.methods.find((m) => m.type === "crypto")!;
     expect(crypto).toMatchObject({ provider: "nowpayments", options: false });
+    // 加密货币多送的百分比照服务端给的；不是 NOWPayments 收款时不送
+    expect(o.topup!.cryptoPercent).toBe(3);
+    const stripeCrypto = await billingOverview(fixed({ ...base, crypto_payment_provider: "" }));
+    expect(stripeCrypto.topup!.cryptoPercent).toBe(0);
     expect(o.topup!.methods.find((m) => m.type === "pix")).toMatchObject({ provider: "stripe", options: true, min: 5 });
     // 套餐、订阅读不到不影响充值
     expect(o).toMatchObject({ available: true, plans: [], subscription: null });

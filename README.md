@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/modelflare-ai/AnyModelBot/releases">
+  <a href="https://anymodel.bot/">
     <img src="docs/assets/brand/logo-eyes.webp" width="120" height="120" alt="AnyModelBot 的 Eyes 标志：两只竖向胶囊形的眼睛，会左右张望">
   </a>
 </p>
@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://anymodel.bot/">官网</a> |
-  <a href="https://github.com/modelflare-ai/AnyModelBot/releases">下载</a> |
+  <a href="https://anymodel.bot/download">下载</a> |
   简体中文 |
   <a href="./README_zh-TW.md">繁體中文（台灣）</a> |
   <a href="./README_en.md">English</a> |

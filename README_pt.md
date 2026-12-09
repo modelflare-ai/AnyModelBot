@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/modelflare-ai/AnyModelBot/releases">
+  <a href="https://anymodel.bot/pt/">
     <img src="docs/assets/brand/logo-eyes.webp" width="120" height="120" alt="Símbolo AnyModelBot Eyes: dois olhos verticais em forma de pílula que olham para a esquerda e para a direita">
   </a>
 </p>
@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://anymodel.bot/pt/">Site</a> |
-  <a href="https://github.com/modelflare-ai/AnyModelBot/releases">Baixar</a> |
+  <a href="https://anymodel.bot/pt/download">Baixar</a> |
   <a href="./README.md">简体中文</a> |
   <a href="./README_zh-TW.md">繁體中文（台灣）</a> |
   <a href="./README_en.md">English</a> |

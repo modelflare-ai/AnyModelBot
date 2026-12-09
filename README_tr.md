@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/modelflare-ai/AnyModelBot/releases">
+  <a href="https://anymodel.bot/tr/">
     <img src="docs/assets/brand/logo-eyes.webp" width="120" height="120" alt="AnyModelBot Eyes simgesi: sola ve sağa bakan iki dikey hap biçimli göz">
   </a>
 </p>
@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://anymodel.bot/tr/">Site</a> |
-  <a href="https://github.com/modelflare-ai/AnyModelBot/releases">İndir</a> |
+  <a href="https://anymodel.bot/tr/download">İndir</a> |
   <a href="./README.md">简体中文</a> |
   <a href="./README_zh-TW.md">繁體中文（台灣）</a> |
   <a href="./README_en.md">English</a> |

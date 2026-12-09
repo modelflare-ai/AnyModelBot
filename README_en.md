@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/modelflare-ai/AnyModelBot/releases">
+  <a href="https://anymodel.bot/en/">
     <img src="docs/assets/brand/logo-eyes.webp" width="120" height="120" alt="AnyModelBot Eyes mark: two vertical pill-shaped eyes that glance left and right">
   </a>
 </p>
@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://anymodel.bot/en/">Website</a> |
-  <a href="https://github.com/modelflare-ai/AnyModelBot/releases">Download</a> |
+  <a href="https://anymodel.bot/en/download">Download</a> |
   <a href="./README.md">简体中文</a> |
   <a href="./README_zh-TW.md">繁體中文（台灣）</a> |
   English |

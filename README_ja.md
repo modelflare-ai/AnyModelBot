@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/modelflare-ai/AnyModelBot/releases">
+  <a href="https://anymodel.bot/ja/">
     <img src="docs/assets/brand/logo-eyes.webp" width="120" height="120" alt="AnyModelBot の目のマーク：左右を見渡す、縦長のカプセル形をした二つの目">
   </a>
 </p>
@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://anymodel.bot/ja/">公式サイト</a> |
-  <a href="https://github.com/modelflare-ai/AnyModelBot/releases">ダウンロード</a> |
+  <a href="https://anymodel.bot/ja/download">ダウンロード</a> |
   <a href="./README.md">简体中文</a> |
   <a href="./README_zh-TW.md">繁體中文（台灣）</a> |
   <a href="./README_en.md">English</a> |

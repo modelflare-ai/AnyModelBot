@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/modelflare-ai/AnyModelBot/releases">
+  <a href="https://anymodel.bot/ko/">
     <img src="docs/assets/brand/logo-eyes.webp" width="120" height="120" alt="AnyModelBot 눈 로고: 좌우를 바라보는 세로 캡슐 모양의 두 눈">
   </a>
 </p>
@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://anymodel.bot/ko/">웹사이트</a> |
-  <a href="https://github.com/modelflare-ai/AnyModelBot/releases">다운로드</a> |
+  <a href="https://anymodel.bot/ko/download">다운로드</a> |
   <a href="./README.md">简体中文</a> |
   <a href="./README_zh-TW.md">繁體中文（台灣）</a> |
   <a href="./README_en.md">English</a> |

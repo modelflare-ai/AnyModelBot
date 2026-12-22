@@ -58,21 +58,51 @@ export function localParts(ts: number, tz: string): { y: number; mo: number; d: 
   };
 }
 
+/** tz 在时刻 t 的 UTC 偏移（毫秒）：本地钟面时间 - UTC 时间 */
+function offsetAt(t: number, tz: string): number {
+  const sec = Math.floor(t / 1000) * 1000;
+  const p: Record<string, string> = {};
+  for (const x of fmt(tz).formatToParts(sec)) p[x.type] = x.value;
+  return Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute), Number(p.second)) - sec;
+}
+
+/** 本地日历日 (y, mo, d) 的 minute 分对应的 UTC 时刻（有序；回拨日有两个，跳过时段顺延到切换后） */
+function wallTimes(y: number, mo: number, d: number, minute: number, tz: string): number[] {
+  const wall = Date.UTC(y, mo - 1, d) + minute * MIN;
+  const approx = wall - offsetAt(wall, tz);
+  const oBefore = offsetAt(approx - 4 * 3600_000, tz);
+  const oAfter = offsetAt(approx + 4 * 3600_000, tz);
+  const offsets = oBefore === oAfter ? [oBefore] : [oBefore, oAfter];
+  const exact: number[] = [];
+  for (const off of offsets) {
+    const t = wall - off;
+    if (offsetAt(t, tz) === off) exact.push(t);
+  }
+  if (exact.length) return exact.sort((a, b) => a - b);
+  // 春季夏令时被跳过的钟面时间（如纽约 02:30）：按切换前偏移顺延到切换后
+  return [wall - oBefore];
+}
+
+function dayCandidates(ts: number, minute: number, tz: string, deltas: readonly number[]): number[] {
+  const { y, mo, d } = localParts(ts, tz);
+  const out: number[] = [];
+  for (const delta of deltas) out.push(...wallTimes(y, mo, d + delta, minute, tz));
+  return out.sort((a, b) => a - b);
+}
+
 /** ts 之后（不含）第一次到本地 minute 分的时刻 */
 export function nextAt(ts: number, minute: number, tz: string): number {
-  let delta = minute - localParts(ts, tz).minute;
-  if (delta <= 0) delta += DAY;
-  let t = ts + Math.round(delta * MIN);
-  // 夏令时那天差一小时：按钟面时间再对一次
-  const off = minute - Math.round(localParts(t, tz).minute);
-  if (off && Math.abs(off) <= 120) t += off * MIN;
-  return t;
+  const found = dayCandidates(ts, minute, tz, [-1, 0, 1, 2]).find((t) => t > ts);
+  return found ?? ts + DAY * MIN;
 }
 
 /** ts 及之前最后一次到本地 minute 分的时刻 */
 export function prevAt(ts: number, minute: number, tz: string): number {
-  const t = nextAt(ts - DAY * MIN, minute, tz);
-  return t > ts ? nextAt(ts - 2 * DAY * MIN, minute, tz) : t;
+  const cands = dayCandidates(ts, minute, tz, [-2, -1, 0, 1]);
+  for (let i = cands.length - 1; i >= 0; i--) {
+    if (cands[i] <= ts) return cands[i];
+  }
+  return ts - DAY * MIN;
 }
 
 /** 本地这一天的 0 点 */

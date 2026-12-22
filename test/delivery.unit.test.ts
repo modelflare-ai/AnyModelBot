@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Store, type OutboxRow } from "../src/store/db.js";
 import { Outbox } from "../src/core/outbox.js";
 import { Delivery, digestText, nudgeAt, nudgeText, type PushInput } from "../src/delivery/index.js";
-import { DEFAULT_QUIET, fmtWhen, inQuiet, minuteOf, nextAt, quietEnd, startOfDay } from "../src/domain/quiet.js";
+import { DEFAULT_QUIET, fmtWhen, inQuiet, minuteOf, nextAt, prevAt, quietEnd, quietStart, startOfDay } from "../src/domain/quiet.js";
 import { deliverWeixin } from "../src/channels/weixin/channel.js";
 import { WeixinQuota } from "../src/channels/weixin/quota.js";
 import { normalizeSettings } from "../src/agent/settings.js";
@@ -47,6 +47,26 @@ describe("免打扰时段：主人的时区", () => {
     const t = Date.parse("2026-03-07T23:00:00-05:00");
     expect(quietEnd(t, q, "America/New_York")).toBe(Date.parse("2026-03-08T08:00:00-04:00"));
     expect(nextAt(Date.parse("2026-11-01T00:30:00-04:00"), 8 * 60, "America/New_York")).toBe(Date.parse("2026-11-01T08:00:00-05:00"));
+  });
+  it("夏令时跨午夜、23 小时日和被跳过的分钟不漂移也不倒退", () => {
+    const ny = "America/New_York";
+    // Fall-back day (25h): next midnight & startOfDay on Nov 2 must land on 00:00 EST, not Nov 1 23:00 EST
+    expect(nextAt(Date.parse("2026-11-01T00:00:00-04:00"), 0, ny)).toBe(Date.parse("2026-11-02T00:00:00-05:00"));
+    expect(startOfDay(Date.parse("2026-11-02T00:30:00-05:00"), ny)).toBe(Date.parse("2026-11-02T00:00:00-05:00"));
+    // Spring-forward day (23h): prevAt/startOfDay/quietStart must not jump back 23 hours to yesterday
+    expect(startOfDay(Date.parse("2026-03-09T00:30:00-04:00"), ny)).toBe(Date.parse("2026-03-09T00:00:00-04:00"));
+    expect(fmtWhen(Date.parse("2026-03-09T09:00:00-04:00"), Date.parse("2026-03-09T00:30:00-04:00"), ny)).toBe("今天 9:00");
+    expect(quietStart(Date.parse("2026-03-08T22:30:00-04:00"), q, ny)).toBe(Date.parse("2026-03-08T22:00:00-04:00"));
+    expect(prevAt(Date.parse("2026-03-08T22:30:00-04:00"), 22 * 60, ny)).toBe(Date.parse("2026-03-08T22:00:00-04:00"));
+    // Spring-forward wraparound near 23:30
+    expect(nextAt(Date.parse("2026-03-07T23:45:00-05:00"), 23 * 60 + 30, ny)).toBe(Date.parse("2026-03-08T23:30:00-04:00"));
+    // Skipped hour (02:30 on Mar 8): nextAt must stay strictly after ts (03:30 EDT), never go backwards to 01:30 EST
+    const beforeSkip = Date.parse("2026-03-08T01:45:00-05:00");
+    const afterSkip = nextAt(beforeSkip, 2 * 60 + 30, ny);
+    expect(afterSkip).toBeGreaterThan(beforeSkip);
+    expect(afterSkip).toBe(Date.parse("2026-03-08T03:30:00-04:00"));
+    // Weixin renewal nudge across spring-forward 23h day must not drop to Infinity
+    expect(nudgeAt(Date.parse("2026-03-07T23:30:00-05:00"), Date.parse("2026-03-09T00:30:00-04:00"), q, ny)).toBe(Date.parse("2026-03-08T21:59:00-04:00"));
   });
   it("一天的开始；给用户看的时间", () => {
     expect(startOfDay(at("2026-11-06T23:00"), TZ)).toBe(at("2026-11-06T00:00"));

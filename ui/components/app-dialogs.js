@@ -307,7 +307,7 @@ function ConnectSheet({ dialog, catalog, apps, chatBot, onClose }) {
       ${methods.length > 1 && html`<${Seg} label=${t("apps.connect.method")} value=${String(mi)} onChange=${(v) => { setMi(Number(v)); setValue(""); setError(""); }}
         options=${methods.map((x, i) => [String(i), t(x.kind === "oauth" || x.kind === "notion-oauth" ? "apps.connect.methodSignIn" : "apps.connect.methodToken")])} />`}
       ${m.kind === "oauth" && variants.length > 0 && html`<${Seg} label=${name} value=${variant} onChange=${setVariant}
-        options=${[["", name], ...variants.map((v) => [v.id, v.label])]} />`}
+        options=${[["", has(`apps.catalog.${entry.id}.primaryLabel`) ? t(`apps.catalog.${entry.id}.primaryLabel`) : name], ...variants.map((v) => [v.id, v.label])]} />`}
       ${has(`apps.catalog.${entry.id}.notice`) && html`<${Notice}>${t(`apps.catalog.${entry.id}.notice`)}<//>`}
       <${Steps} items=${steps} />
       ${(m.getUrl || entry.termsUrl || entry.docs) && html`<p class="apps-links">

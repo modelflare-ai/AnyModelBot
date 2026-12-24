@@ -279,5 +279,11 @@ export default {
       steps: { oauth: { 0: "Tarayıcıda Canva oturumu aç.", 1: "Onayladıktan sonra kendiliğinden buraya dönersin." } },
       example: "Canva'da bir etkinlik afişi taslağı hazırla",
     },
+    "kling-ai": {
+      primaryLabel: "Kling AI (Çin)",
+      desc: "Video, görsel ve ses üret; öğeleri yönet ve görev durumunu takip et (Kling 4.5 Preview).",
+      steps: { oauth: { 0: "Hesap bölgeni seçip tarayıcıda Kling AI (kling.ai veya klingai.com) oturumu aç.", 1: "Onayladıktan sonra kendiliğinden buraya dönersin." } },
+      example: "Kling AI ile 5 saniyelik bir ürün tanıtım videosu oluştur",
+    },
   },
 };

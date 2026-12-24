@@ -279,5 +279,11 @@ export default {
       steps: { oauth: { 0: "ブラウザで Canva にログインします。", 1: "認可を確認すると、自動的にここへ戻ります。" } },
       example: "Canva でイベントポスターの下書きを作って",
     },
+    "kling-ai": {
+      primaryLabel: "Kling AI (中国)",
+      desc: "動画・画像・音声の生成、エレメント管理、タスク追跡を行います（Kling 4.5 Preview 対応）。",
+      steps: { oauth: { 0: "アカウント地域を選び、ブラウザで Kling AI（kling.ai または klingai.com）にログインします。", 1: "認可を確認すると、自動的にここへ戻ります。" } },
+      example: "Kling AI で 5 秒間の商品紹介動画を作って",
+    },
   },
 };

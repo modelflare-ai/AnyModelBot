@@ -66,6 +66,30 @@ const FEISHU_TOOLS: Record<string, ToolCategory> = {
   "add-comments": "write",
 };
 
+/** 可灵 AI 官方远程 MCP 工具类别：查询/读取只读，生成/修改为写入，删除元素/登出为删除 */
+const KLING_TOOLS: Record<string, ToolCategory> = {
+  who_am_i: "read",
+  query_membership_and_credits: "read",
+  query_tasks: "read",
+  motion_library_list: "read",
+  element_list: "read",
+  element_get: "read",
+  skill_catalog: "read",
+  text_to_image: "write",
+  image_to_image: "write",
+  text_to_video: "write",
+  image_to_video: "write",
+  omni_ref_video: "write",
+  motion_control: "write",
+  draft_to_final_video: "write",
+  element_create: "write",
+  element_update: "write",
+  file_upload: "write",
+  feedback: "write",
+  element_delete: "delete",
+  logout: "delete",
+};
+
 export const BUILTIN_APPS: readonly BuiltinApp[] = [
   {
     id: "feishu",
@@ -153,6 +177,15 @@ export const BUILTIN_APPS: readonly BuiltinApp[] = [
     keywords: ["canva", "可画", "设计", "設計", "海报", "幻灯片", "投影片", "design", "poster", "slides", "presentation"],
     methods: [{ kind: "oauth", url: "https://mcp.canva.com/mcp" }],
     docs: "https://www.canva.dev/docs/connect/canva-mcp-server-setup/",
+  },
+  {
+    id: "kling-ai",
+    name: { zh: "可灵 AI", "zh-TW": "可靈 AI", en: "Kling AI" },
+    region: "cn",
+    keywords: ["可灵", "可靈", "可灵 ai", "kling", "kling ai", "klingai", "视频", "影片", "生图", "文生视频", "图生视频", "文生图", "音效", "音频", "配音", "video", "image", "audio", "sfx", "storyboard", "draft_to_final_video"],
+    methods: [{ kind: "oauth", url: "https://klingai.com/mcp/plugin", variants: [{ id: "global", label: "Kling AI (Global)", url: "https://kling.ai/mcp/plugin" }] }],
+    docs: "https://kling.ai/app/mcp/guide",
+    categories: KLING_TOOLS,
   },
 ];
 

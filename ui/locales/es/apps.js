@@ -279,5 +279,11 @@ export default {
       steps: { oauth: { 0: "Inicia sesión en Canva en el navegador.", 1: "Después de aprobar, volverás aquí automáticamente." } },
       example: "Crea un borrador de póster para un evento en Canva",
     },
+    "kling-ai": {
+      primaryLabel: "Kling AI (China)",
+      desc: "Genera videos, imágenes y audio, administra elementos y sigue tus tareas (Kling 4.5 Preview).",
+      steps: { oauth: { 0: "Elige la región de tu cuenta e inicia sesión en Kling AI en el navegador (kling.ai o klingai.com).", 1: "Después de aprobar, volverás aquí automáticamente." } },
+      example: "Genera con Kling AI un video corto de 5 segundos mostrando el producto",
+    },
   },
 };

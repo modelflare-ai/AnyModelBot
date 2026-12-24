@@ -279,5 +279,11 @@ export default {
       steps: { oauth: { 0: "在瀏覽器中登入 Canva。", 1: "確認授權後，會自動回到這裡。" } },
       example: "用 Canva 做一張活動海報的初稿",
     },
+    "kling-ai": {
+      primaryLabel: "可靈 AI（中國大陸）",
+      desc: "產生影片、圖片與音訊，管理主體並追蹤生成任務（支援 Kling 4.5 Preview 與雙區）。",
+      steps: { oauth: { 0: "選擇帳號區域並在瀏覽器中登入可靈 AI（中國大陸站 klingai.com 或國際站 kling.ai）。", 1: "確認授權後，會自動回到這裡。" } },
+      example: "用可靈 AI 產生一段 5 秒的產品展示短片",
+    },
   },
 };

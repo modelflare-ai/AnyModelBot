@@ -279,5 +279,11 @@ export default {
       steps: { oauth: { 0: "Sign in to Canva in the browser.", 1: "After you approve, you’ll return here automatically." } },
       example: "Draft an event poster in Canva",
     },
+    "kling-ai": {
+      primaryLabel: "Kling AI (China)",
+      desc: "Generate videos, images and audio, manage reusable Elements, and track jobs (Kling 4.5 Preview).",
+      steps: { oauth: { 0: "Choose your account region and sign in to Kling AI in the browser (kling.ai or klingai.com).", 1: "After you approve, you’ll return here automatically." } },
+      example: "Generate a 5-second product showcase video with Kling AI",
+    },
   },
 };

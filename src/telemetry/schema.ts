@@ -54,7 +54,7 @@ export const COMPUTER_USE_TOOLS = [
 ] as const;
 
 /** 连接的应用（tools/apps/catalog.ts 的 BUILTIN_APPS）；用户自己添加的 MCP 服务只记成 custom，不带名字和地址 */
-export const APPS = ["feishu", "tencent-docs", "dingtalk", "amap", "yuque", "notion", "github", "linear", "atlassian", "canva", "custom"] as const;
+export const APPS = ["feishu", "tencent-docs", "dingtalk", "amap", "yuque", "notion", "github", "linear", "atlassian", "canva", "kling-ai", "custom"] as const;
 
 /** 官方目录里的 Bot（bots/ 下的文件夹）；用户自己建的机器人只计个数 */
 export const CATALOG_BOTS = ["castaly", "company-research", "ppt-master", "printfilm", "us-stock-research"] as const;

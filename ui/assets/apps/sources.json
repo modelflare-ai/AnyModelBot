@@ -61,6 +61,12 @@
       "file": "canva.webp",
       "source": "https://www.canva.dev/_next/static/media/apple-touch-180x180.b6aae4a9.webp",
       "page": "https://www.canva.dev/"
+    },
+    {
+      "id": "kling-ai",
+      "file": "kling-ai.png",
+      "source": "https://s16-kling.klingai.com/kos/s101/nlav112918/kling-homepage-aio/logo-180x180.png",
+      "page": "https://kling.ai/"
     }
   ]
 }

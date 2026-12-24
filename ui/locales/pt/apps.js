@@ -279,5 +279,11 @@ export default {
       steps: { oauth: { 0: "Entre no Canva pelo navegador.", 1: "Depois de aprovar, você volta para cá automaticamente." } },
       example: "Crie um rascunho de cartaz de evento no Canva",
     },
+    "kling-ai": {
+      primaryLabel: "Kling AI (China)",
+      desc: "Gerar vídeos, imagens e áudio, gerenciar elementos e acompanhar tarefas (Kling 4.5 Preview).",
+      steps: { oauth: { 0: "Escolha a região da sua conta e entre no Kling AI pelo navegador (kling.ai ou klingai.com).", 1: "Depois de aprovar, você volta para cá automaticamente." } },
+      example: "Crie com o Kling AI um vídeo curto de 5 segundos apresentando o produto",
+    },
   },
 };

@@ -585,9 +585,9 @@ describe("授权登录", () => {
 });
 
 describe("内置应用", () => {
-  it("清单：国内 5 个、海外 5 个，没有 Google；每个都有连接方式和官方文档", () => {
-    expect(BUILTIN_APPS.map((a) => a.id)).toEqual(["feishu", "tencent-docs", "dingtalk", "amap", "yuque", "notion", "github", "linear", "atlassian", "canva"]);
-    expect(BUILTIN_APPS.filter((a) => a.region === "cn")).toHaveLength(5);
+  it("清单：国内 6 个、海外 5 个，没有 Google；每个都有连接方式和官方文档", () => {
+    expect(BUILTIN_APPS.map((a) => a.id)).toEqual(["feishu", "tencent-docs", "dingtalk", "amap", "yuque", "notion", "github", "linear", "atlassian", "canva", "kling-ai"]);
+    expect(BUILTIN_APPS.filter((a) => a.region === "cn")).toHaveLength(6);
     expect(BUILTIN_APPS.some((a) => /google/i.test(a.id + a.name.en + a.keywords.join(" ")))).toBe(false);
     for (const a of BUILTIN_APPS) {
       expect(a.methods.length, a.id).toBeGreaterThan(0);
@@ -668,6 +668,33 @@ describe("内置应用", () => {
     expect(view.accounts.map((x) => [x.label, x.method, x.state])).toEqual([["飞书", "oauth", "connected"], ["飞书 2", "oauth", "connected"]]);
     expect(view.tools.map((x) => [x.name, x.category])).toEqual([["search-doc", "read"], ["create-doc", "write"], ["get-messages", "read"]]);
     expect(apps.store.list("feishu").map((c) => c.url)).toEqual(["https://mcp.feishu.cn/mcp", "https://mcp.larksuite.com/mcp"]);
+  });
+
+  it("可灵 AI（授权登录）：支持国内站与国际站双区 /mcp/plugin，并按工具清单分类", async () => {
+    const tools = [
+      { name: "who_am_i", description: "who am i", inputSchema: { type: "object" } },
+      { name: "text_to_video", description: "generate video", inputSchema: { type: "object" } },
+      { name: "element_delete", description: "delete element", inputSchema: { type: "object" } },
+    ];
+    const f = await newFake("oauth", { tools });
+    const { apps } = setup({
+      fetch: rewrite({
+        "https://klingai.com/mcp/plugin": f.url,
+        "https://kling.ai/mcp/plugin": f.url,
+        "https://klingai.com": f.origin,
+        "https://kling.ai": f.origin,
+      }),
+    });
+    const cn = (await apps.connectBuiltin("kling-ai", { redirectUri: REDIRECT })) as { flow: { id: string; url: string } };
+    const a = approve(f, cn.flow.url);
+    await apps.oauthCallback({ state: a.state, code: a.code });
+    const global = (await apps.connectBuiltin("kling-ai", { variant: "global", redirectUri: REDIRECT })) as { flow: { id: string; url: string } };
+    const b = approve(f, global.flow.url);
+    await apps.oauthCallback({ state: b.state, code: b.code });
+    const view = apps.viewOf("kling-ai")!;
+    expect(view.accounts.map((x) => [x.label, x.method, x.state])).toEqual([["可灵 AI", "oauth", "connected"], ["可灵 AI 2", "oauth", "connected"]]);
+    expect(view.tools.map((x) => [x.name, x.category])).toEqual([["who_am_i", "read"], ["text_to_video", "write"], ["element_delete", "delete"]]);
+    expect(apps.store.list("kling-ai").map((c) => c.url)).toEqual(["https://klingai.com/mcp/plugin", "https://kling.ai/mcp/plugin"]);
   });
 });
 
@@ -773,7 +800,7 @@ describe("按机器人分配与模型看到的东西", () => {
     const { apps } = await connected();
     const list = apps.listText("b1", input());
     expect(list).toContain('docs (custom connector, app "docs")');
-    expect(list).toMatch(/Not connected yet.*feishu.*canva/);
+    expect(list).toMatch(/Not connected yet.*feishu.*kling-ai/);
     const found = apps.searchTools("b1", input(), { query: "create document" });
     expect(found.split("\n")[0]).toBe("- docs / create_doc [write] (title*: string, body: string): Create a document.");
     expect(apps.searchTools("b1", input(), { query: "zzzz" })).toMatch(/No tool matches/);

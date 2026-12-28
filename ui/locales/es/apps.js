@@ -279,5 +279,10 @@ export default {
       steps: { oauth: { 0: "Inicia sesión en Canva en el navegador.", 1: "Después de aprobar, volverás aquí automáticamente." } },
       example: "Crea un borrador de póster para un evento en Canva",
     },
+    atomicmail: {
+      desc: "Busca y lee correos en tu bandeja de entrada y responde en el mismo hilo.",
+      steps: { oauth: { 0: "Inicia sesión en Atomic Mail en el navegador y elige un buzón.", 1: "Elige los permisos del bot. Para responder necesita permiso para enviar correos." } },
+      example: "Busca el último recibo en mi bandeja de entrada y dime el importe total",
+    },
   },
 };

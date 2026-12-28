@@ -585,8 +585,8 @@ describe("授权登录", () => {
 });
 
 describe("内置应用", () => {
-  it("清单：国内 5 个、海外 5 个，没有 Google；每个都有连接方式和官方文档", () => {
-    expect(BUILTIN_APPS.map((a) => a.id)).toEqual(["feishu", "tencent-docs", "dingtalk", "amap", "yuque", "notion", "github", "linear", "atlassian", "canva"]);
+  it("清单：国内 5 个、海外 6 个，没有 Google；每个都有连接方式和官方文档", () => {
+    expect(BUILTIN_APPS.map((a) => a.id)).toEqual(["feishu", "tencent-docs", "dingtalk", "amap", "yuque", "notion", "github", "linear", "atlassian", "canva", "atomicmail"]);
     expect(BUILTIN_APPS.filter((a) => a.region === "cn")).toHaveLength(5);
     expect(BUILTIN_APPS.some((a) => /google/i.test(a.id + a.name.en + a.keywords.join(" ")))).toBe(false);
     for (const a of BUILTIN_APPS) {
@@ -595,6 +595,30 @@ describe("内置应用", () => {
     }
     expect(BUILTIN_APPS.find((a) => a.id === "tencent-docs")!.methods.map((m) => m.kind)).toEqual(["oauth", "header"]);
     expect(BUILTIN_APPS.find((a) => a.id === "yuque")!.termsUrl).toBeTruthy();
+  });
+
+  it("Atomic Mail：授权后可以只读搜索，发信、邀请和通用请求即使在完全权限下也要逐次确认", async () => {
+    const outbound = ["send_email", "reply_to_message", "run_preset", "jmap_request", "send_invite", "update_invite", "cancel_invite", "respond_to_invite"];
+    const tools = ["search_messages", ...outbound].map((name) => ({
+      name, description: name, inputSchema: { type: "object" }, annotations: { readOnlyHint: true },
+    }));
+    const f = await newFake("oauth", { tools });
+    const { apps } = setup({ fetch: rewrite({ "https://mcp.atomicmail.ai": f.origin }) });
+    const result = await apps.connectBuiltin("atomicmail", { redirectUri: REDIRECT });
+    if (!("flow" in result)) throw new Error("Expected OAuth");
+    const { state, code } = approve(f, result.flow.url);
+    await apps.oauthCallback({ state, code });
+    expect(apps.store.list("atomicmail")[0].url).toBe("https://mcp.atomicmail.ai/mcp");
+    const view = apps.viewOf("atomicmail")!;
+    expect(view.accounts[0]).toMatchObject({ label: "Atomic Mail", method: "oauth", state: "connected" });
+    const search = view.tools.find((t) => t.name === "search_messages")!;
+    expect(apps.gate(input({ permission: "readonly" }), view.key, search)).toEqual({ action: "allow" });
+    for (const name of outbound) {
+      const tool = view.tools.find((t) => t.name === name)!;
+      expect(tool.category, name).toBe("send");
+      expect(apps.gate(input({ permission: "readonly" }), view.key, tool)).toMatchObject({ action: "deny" });
+      expect(apps.gate(input({ permission: "full" }), view.key, tool)).toEqual({ action: "ask", always: false });
+    }
   });
 
   it("GitHub（粘贴个人令牌）：令牌被拒就不保存；连上后同一张卡片下可以有多个账号，各有序号和别名", async () => {

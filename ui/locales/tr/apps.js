@@ -279,5 +279,10 @@ export default {
       steps: { oauth: { 0: "Tarayıcıda Canva oturumu aç.", 1: "Onayladıktan sonra kendiliğinden buraya dönersin." } },
       example: "Canva'da bir etkinlik afişi taslağı hazırla",
     },
+    atomicmail: {
+      desc: "Gelen kutunuzdaki e-postaları arayın, okuyun ve aynı ileti dizisinde yanıtlayın.",
+      steps: { oauth: { 0: "Tarayıcıda Atomic Mail hesabınıza giriş yapıp bir posta kutusu seçin.", 1: "Bota vereceğiniz izinleri seçin. Yanıtlamak için e-posta gönderme izni gerekir." } },
+      example: "Gelen kutumdaki en son makbuzu bul ve toplam tutarı söyle",
+    },
   },
 };

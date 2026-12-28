@@ -279,5 +279,10 @@ export default {
       steps: { oauth: { 0: "Sign in to Canva in the browser.", 1: "After you approve, you’ll return here automatically." } },
       example: "Draft an event poster in Canva",
     },
+    atomicmail: {
+      desc: "Search your inbox, read email and reply in the same thread.",
+      steps: { oauth: { 0: "Sign in to Atomic Mail in your browser and choose an inbox.", 1: "Choose what the bot can do. Replies need permission to send email." } },
+      example: "Find the most recent receipt in my inbox and tell me the total",
+    },
   },
 };

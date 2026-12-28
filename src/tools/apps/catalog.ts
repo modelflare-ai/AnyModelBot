@@ -1,5 +1,5 @@
 /**
- * 第一期内置的 10 个应用：国内 5 个（飞书、腾讯文档、钉钉、高德地图、语雀），海外 5 个（Notion、GitHub、Linear、Atlassian、Canva）。
+ * 内置应用按地区分组，界面按用户的语言排序。
  * 认证方式和自定义连接器是同一套（types.ts AuthMethod），这里只是替用户把地址、默认方式和说明链接填好。
  *
  * 地址和认证方式都对着线上服务核对过（2026-11-11）：飞书、腾讯文档、Linear、Atlassian、Canva 回 401 并给出授权服务器，
@@ -153,6 +153,25 @@ export const BUILTIN_APPS: readonly BuiltinApp[] = [
     keywords: ["canva", "可画", "设计", "設計", "海报", "幻灯片", "投影片", "design", "poster", "slides", "presentation"],
     methods: [{ kind: "oauth", url: "https://mcp.canva.com/mcp" }],
     docs: "https://www.canva.dev/docs/connect/canva-mcp-server-setup/",
+  },
+  {
+    id: "atomicmail",
+    name: { zh: "Atomic Mail", en: "Atomic Mail" },
+    region: "global",
+    keywords: ["atomicmail", "email", "inbox", "reply", "邮箱", "邮件", "收件箱", "郵件", "信箱", "收件匣"],
+    methods: [{ kind: "oauth", url: "https://mcp.atomicmail.ai/mcp" }],
+    docs: "https://docs.atomicmail.ai/mcp-remote",
+    // 预设和原始 JMAP 请求也能发信，不能按普通写入放行。邀请及其变更也会发邮件。
+    categories: {
+      send_email: "send",
+      reply_to_message: "send",
+      run_preset: "send",
+      jmap_request: "send",
+      send_invite: "send",
+      update_invite: "send",
+      cancel_invite: "send",
+      respond_to_invite: "send",
+    },
   },
 ];
 

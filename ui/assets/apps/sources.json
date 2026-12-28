@@ -61,6 +61,12 @@
       "file": "canva.webp",
       "source": "https://www.canva.dev/_next/static/media/apple-touch-180x180.b6aae4a9.webp",
       "page": "https://www.canva.dev/"
+    },
+    {
+      "id": "atomicmail",
+      "file": "atomicmail.png",
+      "source": "https://docs.atomicmail.ai/favicon-96x96.png",
+      "page": "https://docs.atomicmail.ai/mcp-remote"
     }
   ]
 }

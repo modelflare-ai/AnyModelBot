@@ -279,5 +279,10 @@ export default {
       steps: { oauth: { 0: "在瀏覽器中登入 Canva。", 1: "確認授權後，會自動回到這裡。" } },
       example: "用 Canva 做一張活動海報的初稿",
     },
+    atomicmail: {
+      desc: "搜尋收件匣、閱讀郵件，並在原討論串中回覆。",
+      steps: { oauth: { 0: "在瀏覽器登入 Atomic Mail，選擇信箱。", 1: "選擇要授予機器人的權限。回覆郵件需要寄信權限。" } },
+      example: "找出收件匣裡最新的收據，告訴我總金額",
+    },
   },
 };

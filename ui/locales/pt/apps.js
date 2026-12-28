@@ -279,5 +279,10 @@ export default {
       steps: { oauth: { 0: "Entre no Canva pelo navegador.", 1: "Depois de aprovar, você volta para cá automaticamente." } },
       example: "Crie um rascunho de cartaz de evento no Canva",
     },
+    atomicmail: {
+      desc: "Pesquise e leia e-mails na caixa de entrada e responda na mesma conversa.",
+      steps: { oauth: { 0: "Entre no Atomic Mail pelo navegador e escolha uma caixa de entrada.", 1: "Escolha as permissões do bot. Para responder, ele precisa de permissão para enviar e-mails." } },
+      example: "Encontre o recibo mais recente na minha caixa de entrada e me diga o valor total",
+    },
   },
 };

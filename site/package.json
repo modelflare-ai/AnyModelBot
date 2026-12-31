@@ -37,6 +37,7 @@
     "playwright-core": "1.64.0",
     "tsx": "4.20.6",
     "typescript": "5.9.3",
+    "vibegarden": "0.6.21",
     "vitest": "3.2.7"
   }
 }
